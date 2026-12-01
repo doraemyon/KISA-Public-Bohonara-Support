@@ -1,0 +1,29 @@
+Title:
+Apache Product Security Update Advisory
+
+Summary:
+Today, we will spread the contents of the KISA notice "Apache Product Security Update Advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
+
+Body:
+□ Overview
+o Apache Foundation announces security update that addresses vulnerabilities in its products [1]
+o Users using the affected version are advised to update to the latest version as per the resolution.
+
+□ Description
+o Expression Language Injection vulnerability occurring in Apache Struts' Bean Validation plugin (CVE-2026-133637) [1][2]
+
+□ Affected Products and Solutions
+Vulnerability / Product Name / Affected Version / Fixed Version
+CVE-2026-133637 / Apache Struts / 2.5.0 or later and 2.5.33 or earlier / Migrate to resolved version
+CVE-2026-133637 / Apache Struts / 6.0.0 or later and below 6.13.0 / 6.13.0 or later
+CVE-2026-133637 / Apache Struts / 7.0.0 or later and below 7.5.0 / 7.5.0 or later
+※ Check the reference site below to perform updates [1]
+
+□ Reference sites
+[1] https://cwiki.apache.org/confluence/display/WW/S2-081
+[2] https://nvd.nist.gov/vuln/detail/CVE-2026-133637
+
+□ Questions and inquiries
+o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
+
+□ Written by: Digital Threat Response Headquarters Vulnerability Management Center
