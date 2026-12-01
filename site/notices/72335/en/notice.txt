@@ -1,0 +1,27 @@
+Title:
+WordPress plugin security update advisory
+
+Summary:
+Today, we will spread the contents of the KISA notice "WordPress plugin security update advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
+
+Body:
+□ Overview
+o Announced security update to address vulnerabilities in WordPress' WP Rocket plugin [1]
+o Users using the affected version are advised to update to the latest version as per the resolution.
+
+□ Description
+o Path Traversal Vulnerability in WP Rocket (CVE-2026-125812) [1][2]
+
+□ Affected Products and Solutions
+Vulnerability / Product Name / Affected Version / Fixed Version
+CVE-2026-125812 / WP Rocket / 3.15 or later and below 3.24.2 / 3.24.2 or later
+※ Check the reference site below to perform updates [1]
+
+□ Reference sites
+[1] https://wp-rocket.me/docs/wp-rocket-security-advisory-and-mitigation-steps-for-cve-2026-125812/
+[2] https://nvd.nist.gov/vuln/detail/CVE-2026-125812
+
+□ Questions and inquiries
+o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
+
+□ Written by: Digital Threat Response Headquarters Vulnerability Management Center
