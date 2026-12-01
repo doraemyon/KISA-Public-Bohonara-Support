@@ -1,0 +1,32 @@
+Title:
+Vite Product Security Update Advisory
+
+Summary:
+Today, we will spread the contents of the KISA notice "Vite Product Security Update Advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
+
+Body:
+□ Overview
+o The Vite development team released a security update addressing vulnerabilities in their product [1]
+o Users running affected versions are advised to update to the latest version according to the mitigation measures
+
+□ Description
+o Improper Encoding or Escaping of Output vulnerability occurring in Vite and vite-plus (CVE-2026-140097) [1][2]
+
+□ Affected Products and Solutions
+Vulnerability / Product Name / Affected Versions / Fixed Version
+CVE-2026-140097 / Vite / 4.0.0 and above 6.4.6 below / 6.4.6 and above
+CVE-2026-140097 / Vite / 7.0.0 and above 7.3.8 below / 7.3.8 and above
+CVE-2026-140097 / Vite / 8.0.0 and above 8.1.7 below / 8.1.7 and above
+CVE-2026-140097 / Vite / 8.2.0 and above 8.2.5 below / 8.2.5 and above
+CVE-2026-140097 / Vite / 8.3.0 and above 8.3.7 below / 8.3.7 and above
+CVE-2026-140097 / vite-plus / 1.5.1 below / 1.5.1 and above
+※ Check the reference sites below to perform the update [1]
+
+□ Reference sites
+[1] https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7
+[2] https://nvd.nist.gov/vuln/detail/CVE-2026-140097
+
+□ Questions and inquiries
+o Korea Internet & Security Agency (KISA) Cyber Civil Response Center: 118 without area code
+
+□ Author: Vulnerability Management Center, Digital Threat Response Division
