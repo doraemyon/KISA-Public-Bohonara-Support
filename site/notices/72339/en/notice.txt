@@ -1,0 +1,60 @@
+Title:
+HPE Product Security Update Advisory
+
+Summary:
+Today, we will spread the contents of the KISA notice "HPE Product Security Update Advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
+
+Body:
+□ Overview
+o HPE announces security update that addresses vulnerabilities in its products [1]
+o Users using the affected version are advised to update to the latest version as per the resolution.
+
+□ Description
+o Use of Hard-coded Credentials Vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137285) [1][2]
+o Use of Hard-coded Credentials Vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137286) [1][3]
+o Incorrect Authorization Vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137287) [1][4]
+o Command Injection Vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137288) [1][5]
+o Deserialization of Untrusted Data vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137289) [1][6]
+o SSRF vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137290) [1][7]
+o Authentication Bypass Using an Alternate Path or Channel Vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137291) [1][8]
+o CSRF vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137292) [1][9]
+o Authentication Bypass Using an Alternate Path or Channel Vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137293) [1][10]
+o Use of Hard-coded Credentials Vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137294) [1][11]
+o Authentication Bypass Using an Alternate Path or Channel Vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137295) [1][12]
+o Authentication Bypass Using an Alternate Path or Channel Vulnerability in HPE Networking Central On-Premises (COP)(CVE-2026-137296) [1][13]
+
+□ Affected Products and Solutions
+Vulnerability / Product Name / Affected Version / Fixed Version
+CVE-2026-137285 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+CVE-2026-137286 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+CVE-2026-137287 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+CVE-2026-137288 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+CVE-2026-137289 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+CVE-2026-137290 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+CVE-2026-137291 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+CVE-2026-137292 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+CVE-2026-137293 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+CVE-2026-137294 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+CVE-2026-137295 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+CVE-2026-137296 / Networking Central On-Premises(COP) / 2.5.8.0 or later and below 2.5.8.13 / 2.5.8.13 or later
+※ Check the reference site below to perform updates [1]
+
+□ Reference sites
+[1] https://support.hpe.com/hpesc/public/docDisplay?docId=hpesbnw05189en_us&docLocale=en_US
+[2] https://nvd.nist.gov/vuln/detail/CVE-2026-137285
+[3] https://nvd.nist.gov/vuln/detail/CVE-2026-137286
+[4] https://nvd.nist.gov/vuln/detail/CVE-2026-137287
+[5] https://nvd.nist.gov/vuln/detail/CVE-2026-137288
+[6] https://nvd.nist.gov/vuln/detail/CVE-2026-137289
+[7] https://nvd.nist.gov/vuln/detail/CVE-2026-137290
+[8] https://nvd.nist.gov/vuln/detail/CVE-2026-137291
+[9] https://nvd.nist.gov/vuln/detail/CVE-2026-137292
+[10] https://nvd.nist.gov/vuln/detail/CVE-2026-137293
+[11] https://nvd.nist.gov/vuln/detail/CVE-2026-137294
+[12] https://nvd.nist.gov/vuln/detail/CVE-2026-137295
+[13] https://nvd.nist.gov/vuln/detail/CVE-2026-137296
+
+□ Questions and inquiries
+o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
+
+□ Written by: Digital Threat Response Headquarters Vulnerability Management Center
