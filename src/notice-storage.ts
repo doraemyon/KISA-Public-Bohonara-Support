@@ -1,5 +1,6 @@
 import { publicSiteUrl } from "./config";
 import { isNoticePublisher } from "./github-oidc";
+import { expiredNoticeBatch, expiredPublishedDate, retentionDay } from "./notice-retention";
 import type { Env } from "./types";
 
 const MAX_PUBLICATION_BYTES = 1_800_000;
@@ -66,12 +67,16 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
   if (!await isNoticePublisher(request, repository, audience)) return json({ ok: false }, 401);
 
   if (request.method === "GET") {
-    const [index, documents] = await env.DB.batch<{ notice_id: string; digest: string }>([
+    const [index, documents, expired, retention] = await env.DB.batch<{ notice_id: string; digest: string; value: string }>([
       env.DB.prepare("SELECT digest FROM notice_archive_index WHERE id = 1"),
       env.DB.prepare("SELECT notice_id, digest FROM notice_documents"),
+      env.DB.prepare("SELECT notice_id FROM notice_expirations"),
+      env.DB.prepare("SELECT value FROM bot_state WHERE key = 'notice_retention_day'"),
     ]);
     return json({
       index: index.results[0]?.digest ?? "",
+      expired: expired.results.map(row => row.notice_id),
+      retentionDay: retention.results[0]?.value ?? "",
       documents: Object.fromEntries(documents.results.map((row) => [row.notice_id, row.digest])),
     });
   }
@@ -89,21 +94,44 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
   if (typeof digest !== "string" || !/^[0-9a-f]{64}$/.test(digest)) return json({ ok: false }, 400);
 
   if (record.kind === "index" && nonempty(record.html)) {
-    await env.DB.prepare(
+    const index = env.DB.prepare(
       `INSERT INTO notice_archive_index (id, digest, html) VALUES (1, ?1, ?2)
        ON CONFLICT (id) DO UPDATE SET digest = excluded.digest, html = excluded.html
        WHERE notice_archive_index.digest <> excluded.digest`,
-    ).bind(digest, record.html).run();
+    ).bind(digest, record.html);
+    if (record.expired !== undefined) {
+      const expired = expiredNoticeBatch(record.expired);
+      if (!expired) return json({ ok: false }, 400);
+      const encoded = JSON.stringify(expired);
+      // D1 batch is atomic: expiry records, deletion and the public index advance together.
+      // Notification tables and their deduplication records are never touched here.
+      await env.DB.batch([
+        env.DB.prepare(`INSERT INTO notice_expirations (notice_id, published_date, expired_at)
+          SELECT json_extract(value, '$.id'), json_extract(value, '$.publishedDate'), ?2
+          FROM json_each(?1) WHERE true ON CONFLICT (notice_id) DO NOTHING`)
+          .bind(encoded, new Date().toISOString()),
+        env.DB.prepare(`DELETE FROM notice_documents
+          WHERE notice_id IN (SELECT json_extract(value, '$.id') FROM json_each(?1))`).bind(encoded),
+        index,
+        env.DB.prepare(`INSERT INTO bot_state (key, value) VALUES ('notice_retention_day', ?1)
+          ON CONFLICT (key) DO UPDATE SET value = excluded.value`).bind(retentionDay()),
+      ]);
+    } else {
+      await index.run();
+    }
   } else if (record.kind === "document") {
     const { id, koHtml, enHtml, koText, enText } = record;
     if (typeof id !== "string" || !/^\d{1,20}$/.test(id) ||
         !nonempty(koHtml) || !nonempty(enHtml) || !nonempty(koText) || !nonempty(enText)) {
       return json({ ok: false }, 400);
     }
+    if (expiredPublishedDate(record.publishedDate)) return json({ ok: true, expired: true });
     // Both languages and downloads become visible together in a single statement.
+    // A stale publisher cannot resurrect an ID already retired by the daily cleanup.
     await env.DB.prepare(
       `INSERT INTO notice_documents (notice_id, digest, ko_html, en_html, ko_text, en_text)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6
+       WHERE NOT EXISTS (SELECT 1 FROM notice_expirations WHERE notice_id = ?1)
        ON CONFLICT (notice_id) DO UPDATE SET digest = excluded.digest,
          ko_html = excluded.ko_html, en_html = excluded.en_html,
          ko_text = excluded.ko_text, en_text = excluded.en_text

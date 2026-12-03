@@ -15,6 +15,7 @@ export async function dispatchNoticePublication(env: Env): Promise<void> {
      LEFT JOIN notice_documents d ON n.notice_id = d.notice_id
      LEFT JOIN notice_dispatch_attempts a ON n.notice_id = a.notice_id
      WHERE d.notice_id IS NULL AND n.discovered_at >= ?2
+       AND NOT EXISTS (SELECT 1 FROM notice_expirations e WHERE e.notice_id = n.notice_id)
        AND (a.retry_at IS NULL OR a.retry_at <= ?3)
      ORDER BY n.discovered_at DESC, CAST(n.notice_id AS INTEGER) DESC
      LIMIT 1

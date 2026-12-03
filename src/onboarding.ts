@@ -84,6 +84,7 @@ export function renderOnboardingPage(env: Env): string {
     .eyebrow { margin:0 0 12px; color:#58a6ff; font-size:13px; font-weight:600; }
     h1 { margin:0; font-size:clamp(32px,5.2vw,52px); line-height:1.12; letter-spacing:-.045em; text-wrap:balance; }
     .lead { max-width:600px; margin:16px auto 0; color:var(--muted); font-size:16px; line-height:1.7; text-wrap:pretty; }
+    .retention-note { margin:10px 0 0; color:var(--muted); font-size:13px; line-height:1.6; }
     .steps-title { margin:0 0 12px; font-size:16px; }
     .steps { display:grid; margin:0; padding:0; gap:16px; list-style:none; }
     .step { display:grid; grid-template-columns:28px minmax(0,1fr); align-items:start; gap:12px; }
@@ -116,6 +117,7 @@ export function renderOnboardingPage(env: Env): string {
       <p class="eyebrow">비공식 KISA 보호나라 보안공지</p>
       <h1>보호나라 보안공지를 놓치지 마세요.</h1>
       <p class="lead">KISA 보호나라에 새 보안공지가 등록되면 알림을 보내드립니다.<br>Telegram 또는 Discord에서 구독을 신청하고 관리자 승인을 받으세요.</p>
+      <p class="retention-note">공지는 발행일로부터 1년간 보관합니다.</p>
     </header>
     <div class="signup-switch" role="group" aria-label="알림 플랫폼 선택">
       <input class="signup-choice" id="choose-telegram" type="radio" name="signup-platform" aria-controls="telegram" checked>

@@ -1,5 +1,6 @@
 import { NOTICE_ICON_PATH, publicSiteUrl } from "./config";
 import { findNoticeDocument, findNoticeIndex, hasNoticeDocument } from "./notice-storage";
+import { hasNoticeExpired } from "./notice-retention";
 import { noticeIdFromLink } from "./rss";
 import { renderSiteHeader, SITE_SHELL_STYLESHEET } from "./site-header";
 import type { Env, InlineKeyboard } from "./types";
@@ -34,6 +35,7 @@ async function check() {
       window.location.replace(url);
       return;
     }
+    if (response.status === 410) { window.location.reload(); return; }
     if (response.status === 503) throw new Error("Archive temporarily unavailable.");
     status.textContent = english ? "This page checks again automatically." : "아직 준비 중입니다. 잠시 후 자동으로 확인합니다.";
   } catch {
@@ -187,8 +189,29 @@ ${renderSiteHeader(archiveLabel(language), "/notice")}
 </section></main></body></html>`, { status, headers: archiveHeaders("text/html") });
 }
 
-function publicationResponse(status: 200 | 404 | 503): Response {
-  const state = status === 200 ? "ready" : status === 404 ? "pending" : "unavailable";
+function expiredNotice(id: string, language: Language, plain = false): Response {
+  const english = language === "en";
+  const title = english ? "This notice has expired" : "공지 보관기간이 만료되었습니다";
+  const description = english
+    ? "Notices are available here for one year from their publication date. Please consult the original KISA notice."
+    : "공지는 발행일로부터 1년간 보관합니다. 해당 공지는 KISA 원문에서 확인해 주세요.";
+  const original = `${KISA_ORIGIN}/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=${id}`;
+  if (plain) return new Response(`${title}\n${description}\n${original}\n`, { status:410, headers:archiveHeaders("text/plain") });
+  return new Response(`<!doctype html><html lang="${language}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title} · ${archiveLabel(language)}</title>
+<link rel="icon" href="${NOTICE_ICON_PATH}"><link rel="stylesheet" href="${STYLE_PATH}">${SITE_SHELL_STYLESHEET}
+</head><body>${renderSiteHeader(archiveLabel(language), "/notices/")}
+<main class="page-shell public-content"><section class="pending-card">
+<p class="pending-card__eyebrow">Notice archive</p><h1>${title}</h1>
+<p class="pending-card__description">${description}</p><div class="pending-card__actions">
+<a class="button button--primary" href="${original.replaceAll("&", "&amp;")}">${english ? "KISA source" : "KISA 원문"}</a>
+<a class="button" href="/notices/">${english ? "Notice list" : "공지 목록"}</a>
+</div></section></main></body></html>`, { status:410, headers:archiveHeaders("text/html") });
+}
+
+function publicationResponse(status: 200 | 404 | 410 | 503): Response {
+  const state = status === 200 ? "ready" : status === 410 ? "expired" : status === 404 ? "pending" : "unavailable";
   return new Response(JSON.stringify({ state }), {
     status, headers: archiveHeaders("application/json"),
   });
@@ -224,12 +247,15 @@ export async function serveNoticePage(url: URL, env: Env): Promise<Response | nu
 
   try {
     if (statusId) {
-      return publicationResponse(await hasNoticeDocument(env.DB, statusId) ? 200 : 404);
+      return publicationResponse(await hasNoticeDocument(env.DB, statusId) ? 200 : await hasNoticeExpired(env.DB, statusId) ? 410 : 404);
     }
     const body = index
       ? await findNoticeIndex(env.DB)
       : await findNoticeDocument(env.DB, document![1], language!, text);
-    if (body === null) return unavailable(index ? 503 : 404);
+    if (body === null) {
+      if (id && language && await hasNoticeExpired(env.DB, id)) return expiredNotice(id, language, text);
+      return unavailable(index ? 503 : 404);
+    }
     const headers = archiveHeaders(text ? "text/plain" : "text/html");
     headers.set("X-Notice-Archive", "d1");
     const response = new Response(body, { headers });

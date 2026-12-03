@@ -14,6 +14,7 @@ import urllib.parse
 import urllib.request
 
 import process_notice
+import notice_retention
 
 FILES = {
     "koHtml": "ko/index.html",
@@ -70,7 +71,7 @@ def document(path: Path) -> tuple[str, bytes]:
     files = {name: (path / relative).read_text(encoding="utf-8") for name, relative in FILES.items()}
     if not all(text.strip() for text in files.values()):
         raise RuntimeError(f"Notice {path.name} contains an empty page or download.")
-    return package({"kind": "document", "id": path.name, **files})
+    return package({"kind": "document", "id": path.name, "publishedDate": meta.get("published_date", ""), **files})
 
 
 def main() -> None:
@@ -112,24 +113,40 @@ def main() -> None:
     site = process_notice.SITE_ROOT
     pending: list[bytes] = []
     total = 0
+    expired = []
     for path in sorted((site / "notices").iterdir()):
         if not path.is_dir() or not re.fullmatch(r"[0-9]{1,20}", path.name):
+            continue
+        metadata = notice_retention.metadata_for(site, path.name)
+        if notice_retention.is_expired(metadata):
+            expired.append({"id": path.name, "publishedDate": metadata["published_date"]})
             continue
         digest, body = document(path)
         total += 1
         if manifest["documents"].get(path.name) != digest:
             pending.append(body)
-    if not total:
-        raise RuntimeError("There are no complete notices to publish.")
+
+    if not total and not expired:
+        raise RuntimeError("There are no notice records to publish safely.")
 
     # Never advance the public index until every listed document has been stored.
     with ThreadPoolExecutor(max_workers=3) as pool:
         for result in pool.map(lambda body: request_json(url, jwt, body, stage="D1 document upload"), pending):
             if result.get("ok") is not True:
                 raise RuntimeError("Worker did not acknowledge the document.")
-    digest, body = package({"kind": "index", "html": (site / "index.html").read_text(encoding="utf-8")})
-    if manifest["index"] != digest and request_json(url, jwt, body, stage="D1 index publication").get("ok") is not True:
-        raise RuntimeError("Worker did not acknowledge the index.")
+    # Rebuild from retained records, even if a stale checkout still contains expired files.
+    index = process_notice.render_notice_index(process_notice.stored_notice_entries())
+    digest, body = package({"kind": "index", "html": index})
+    unseen_expiry = any(item["id"] not in manifest.get("expired", []) for item in expired)
+    cleanup = manifest.get("retentionDay") != notice_retention.today().isoformat() or unseen_expiry
+    if cleanup:
+        payload = json.loads(body)
+        payload["expired"] = expired
+        body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        if len(body) > 1_800_000:
+            raise RuntimeError("The retained index and expiry batch exceed the publication limit.")
+    if (manifest["index"] != digest or cleanup) and request_json(url, jwt, body, stage="D1 index and retention publication").get("ok") is not True:
+        raise RuntimeError("Worker did not acknowledge the index and retention cleanup.")
     print(f"Published {len(pending)} changed bilingual notices; {total} ready in D1.")
 
 

@@ -17,6 +17,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 import notice_catalog
+import notice_retention
 import process_notice
 import recovery_queue
 
@@ -93,7 +94,9 @@ def reconcile(full_scan: bool, *, rss_only: bool = False) -> list[tuple[str, str
     previously_queued = {notice[0] for notice in queued}
     new_requests = [notice for notice in discovered if notice[0] not in previously_queued]
     candidates = {notice[0]: notice for notice in new_requests + queued}
-    missing = [notice for notice in candidates.values() if not is_complete(notice[0])]
+    missing = [notice for notice in candidates.values()
+               if not notice_retention.is_expired(notice_retention.metadata_for(process_notice.SITE_ROOT, notice[0]))
+               and not is_complete(notice[0])]
     recovery_queue.write_queue(missing)
     # Repair an index that is stale even when all document files are present.
     if discovered:
@@ -119,6 +122,9 @@ def main(
     recovered = 0
     attempted = 0
     for notice_id, title, link in missing[:limit]:
+        if notice_retention.is_expired(notice_retention.metadata_for(process_notice.SITE_ROOT, notice_id)):
+            recovery_queue.remove_notice(notice_id)
+            continue
         remaining = deadline - time.monotonic()
         if remaining < 10:
             break
@@ -131,6 +137,9 @@ def main(
                 timeout=min(NOTICE_TIMEOUT, remaining),
                 check=True,
             )
+            if notice_retention.is_expired(notice_retention.metadata_for(process_notice.SITE_ROOT, notice_id)):
+                recovery_queue.remove_notice(notice_id)
+                continue
             if not is_complete(notice_id):
                 raise RuntimeError("The complete bilingual files were not written.")
             recovery_queue.remove_notice(notice_id)

@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/publish-notices.yml"
       - "scripts/publish_archive.py"
+      - "scripts/notice_retention.py"
       - "src/github-oidc.ts"
       - "site/notices/**"
   workflow_dispatch:
@@ -92,6 +93,9 @@ jobs:
       - name: Recover pending notices
         if: steps.discover.outcome == 'success' && steps.discover.outputs.pending != '0'
         run: python3 scripts/recover_missing_notices.py --queued-only --limit 12
+
+      - name: Apply the one-year archive policy
+        run: python3 scripts/notice_retention.py
 
       - name: Save the archive and retry queue
         run: |

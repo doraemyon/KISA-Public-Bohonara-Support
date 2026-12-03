@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Callable, Iterable
 
 import offline_translation
+import notice_retention
 
 
 MAX_PAGE_BYTES = 2_000_000
@@ -1296,6 +1297,8 @@ def stored_notice_entries() -> list[dict[str, str | bool]]:
         except (OSError, json.JSONDecodeError):
             metadata = {}
 
+        if notice_retention.is_expired(metadata):
+            continue
         title = str(metadata.get("title", "")).strip()
         korean_text = metadata_path.parent / "ko" / "notice.txt"
         if not title and korean_text.exists():
@@ -1570,6 +1573,16 @@ def main() -> None:
     title, body, published_date = notice.title, notice.body, notice.published_date
     if normalize_inline(expected_title) != title:
         print("WARNING: RSS title differed from the page title; using the page title.", file=sys.stderr)
+
+    if notice_retention.is_expired({"published_date": published_date}):
+        metadata = notice_retention.metadata_for(SITE_ROOT, notice_id)
+        metadata.update(notice_id=notice_id, title=title, published_date=published_date, source_url=requested_url)
+        notice_retention.retire(SITE_ROOT, notice_id, metadata)
+        write_notice_index()
+        write_output("notice_id", notice_id)
+        write_output("generation_status", "expired")
+        print(f"Notice {notice_id} is outside the one-year archive; translation was not requested.")
+        return
 
     korean = korean_document(title, body)
     cached_ko = SITE_ROOT / "notices" / notice_id / "ko" / "notice.txt"
