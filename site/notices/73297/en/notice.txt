@@ -1,0 +1,17 @@
+Title:
+US CISA Major Exploit Information Sharing (Update. 2026-12-03)
+
+Summary:
+We are disseminating today's KISA announcement "US CISA Major Exploit Information Sharing (Update. 2026-12-03)". Please reply if you have any specific issues.
+
+Body:
+□ Overview
+o US CISA released a list of vulnerabilities currently being frequently exploited [1]
+o Users utilizing affected versions are advised to update to the latest version according to the resolution measures
+□ Affected products
+CVE / Vendor / Vulnerability / Description / Action Items
+CVE-2026-87887 / Acronis / Acronis Acronis Backup Incorrect Authorization Vulnerability / Acronis Backup plugin for cPanel & WHM and Acronis Backup extension for Plesk contain an incorrect authorization vulnerability that allows for sensitive information disclosure. / Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.
+※ Perform updates by checking the reference site below [1]
+□ Reference sites
+[1] https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+□ Written by: Vulnerability Management Center, Digital Threat Response Division
