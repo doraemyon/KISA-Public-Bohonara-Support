@@ -32,7 +32,7 @@ function signupPage(
     "Strict-Transport-Security": "max-age=31536000",
     "X-Robots-Tag": "noindex",
     "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; " +
-      (showForm ? "script-src 'self'; " : "") +
+      "script-src 'self'; " +
       "form-action 'self' https://discord.com; base-uri 'none'; frame-ancestors 'none'",
   });
   if (clearCookie) headers.set("Set-Cookie", COOKIE_NAME + "=; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0");
