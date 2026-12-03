@@ -75,3 +75,25 @@
   .site-header__actions { gap:10px; }
   .theme-toggle { width:36px; height:40px; }
 }
+
+/* Crossfade snapshots; preserve layout and scroll position while changing theme. */
+::view-transition-group(root) { animation-duration:240ms; }
+::view-transition-old(root) { animation:240ms ease-in-out both bohonara-theme-out; }
+::view-transition-new(root) { animation:240ms ease-in-out both bohonara-theme-in; }
+@keyframes bohonara-theme-out { to { opacity:0; } }
+@keyframes bohonara-theme-in { from { opacity:0; } }
+
+/* Color-only fallback for browsers without same-document View Transitions. */
+:root.theme-fading,
+:root.theme-fading :where(body, body *, body *::before, body *::after) {
+  transition-property:background-color, color, border-color, box-shadow, fill, stroke;
+  transition-duration:240ms;
+  transition-timing-function:ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation:none; }
+  :root.theme-fading,
+  :root.theme-fading :where(body, body *, body *::before, body *::after) { transition:none; }
+}

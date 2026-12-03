@@ -20,6 +20,31 @@
     });
   }
 
+  let transition;
+  let fadeTimer;
+  function applyWithFade() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      apply();
+      return;
+    }
+    if (typeof document.startViewTransition === "function") {
+      try {
+        transition?.skipTransition();
+        const current = document.startViewTransition(apply);
+        transition = current;
+        // Rapid toggles, hidden tabs and browser snapshot failures can skip a fade.
+        current.ready.catch(() => {});
+        const clear = () => { if (transition === current) transition = undefined; };
+        current.finished.then(clear, clear);
+        return;
+      } catch { /* Fall back to color transitions in older browsers. */ }
+    }
+    root.classList.add("theme-fading");
+    clearTimeout(fadeTimer);
+    apply();
+    fadeTimer = setTimeout(() => root.classList.remove("theme-fading"), 280);
+  }
+
   // Run in the head before painting; never infer the theme from the OS.
   apply();
   document.addEventListener("DOMContentLoaded", apply, { once: true });
@@ -27,6 +52,6 @@
     if (!(event.target instanceof Element) || !event.target.closest("[data-theme-toggle]")) return;
     theme = theme === "dark" ? "light" : "dark";
     try { sessionStorage.setItem(key, theme); } catch { /* In-memory switching still works. */ }
-    apply();
+    applyWithFade();
   });
 })();

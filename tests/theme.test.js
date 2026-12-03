@@ -5,12 +5,16 @@ import { renderSiteHeader, SITE_SHELL_STYLESHEET } from "../src/site-header";
 
 const script = readFileSync(new URL("../public/assets/theme.js", import.meta.url), "utf8");
 
-function page(saved = null, blocked = false, lang = "ko") {
+function page(saved = null, blocked = false, lang = "ko", { reduced = true, native = false, broken = false } = {}) {
   const values = new Map(saved ? [["bohonara-tab-theme", saved]] : []);
   const events = {};
   const attributes = {};
   const button = { hidden: true, setAttribute: (key, value) => { attributes[key] = value; } };
-  const root = { dataset: {}, lang };
+  const classes = new Set();
+  const timers = new Map();
+  let timerId = 0;
+  const root = { dataset: {}, lang, classList: { add: name => classes.add(name), remove: name => classes.delete(name) } };
+  const transitions = [];
   class Target { closest(selector) { return selector === "[data-theme-toggle]" ? button : null; } }
   const storage = {
     getItem: (key) => { if (blocked) throw new Error("disabled"); return values.get(key) ?? null; },
@@ -24,12 +28,23 @@ function page(saved = null, blocked = false, lang = "ko") {
     get cookie() { throw new Error("Theme must not read cookies"); },
     set cookie(_value) { throw new Error("Theme must not create cookies"); },
   };
+  if (native) document.startViewTransition = vi.fn(update => {
+    if (broken) throw new Error("Snapshots unavailable");
+    const ready = Promise.resolve().then(update);
+    let finish;
+    const finished = new Promise(resolve => { finish = resolve; });
+    const current = { ready, finished, skipTransition: vi.fn(finish), finish };
+    transitions.push(current);
+    return current;
+  });
   runInNewContext(script, {
     document, sessionStorage: storage, Element: Target, fetch: network,
     get localStorage() { throw new Error("Theme must not persist across sessions"); },
-    matchMedia: () => ({ matches: true }),
+    matchMedia: () => ({ matches: reduced }),
+    setTimeout: callback => { timers.set(++timerId, callback); return timerId; },
+    clearTimeout: id => timers.delete(id),
   });
-  return { root, button, attributes, values, network, ready: () => events.DOMContentLoaded(), click: () => events.click({ target: new Target() }) };
+  return { root, button, attributes, values, network, classes, timers, transitions, document, ready: () => events.DOMContentLoaded(), click: () => events.click({ target: new Target() }) };
 }
 
 describe("browser tab theme", () => {
@@ -70,6 +85,45 @@ describe("browser tab theme", () => {
     current.click();
     expect(current.attributes["aria-label"]).toBe("다크 모드로 전환");
     expect(page(null, false, "en").attributes["aria-label"]).toBe("Switch to light mode");
+  });
+
+  it("crossfades with the native API and keeps the final theme after rapid clicks", async () => {
+    const current = page(null, false, "ko", { reduced: false, native: true });
+    expect(current.transitions).toHaveLength(0); // Initial rendering never animates.
+    current.click();
+    await current.transitions[0].ready;
+    expect(current.root.dataset.theme).toBe("light");
+    current.click();
+    await current.transitions[1].ready;
+    expect(current.transitions[0].skipTransition).toHaveBeenCalledOnce();
+    expect(current.root.dataset.theme).toBe("dark");
+    current.transitions[1].finish();
+    await current.transitions[1].finished;
+    expect(current.classes.size).toBe(0);
+    expect(current.network).not.toHaveBeenCalled();
+  });
+
+  it("uses a temporary CSS fallback when native snapshots fail or are unavailable", () => {
+    for (const native of [true, false]) {
+      const current = page(null, false, "ko", { reduced: false, native, broken: true });
+      current.click();
+      expect(current.root.dataset.theme).toBe("light");
+      expect(current.classes.has("theme-fading")).toBe(true);
+      current.click();
+      expect(current.root.dataset.theme).toBe("dark");
+      expect(current.timers.size).toBe(1);
+      [...current.timers.values()][0]();
+      expect(current.classes.size).toBe(0);
+    }
+  });
+
+  it("switches instantly when reduced motion is requested", () => {
+    const current = page(null, false, "ko", { reduced: true, native: true });
+    current.click();
+    expect(current.root.dataset.theme).toBe("light");
+    expect(current.document.startViewTransition).not.toHaveBeenCalled();
+    expect(current.classes.size).toBe(0);
+    expect(current.timers.size).toBe(0);
   });
 
   it("provides one shared control and loads its same-origin script before styles", () => {
