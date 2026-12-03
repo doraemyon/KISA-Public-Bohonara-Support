@@ -72,6 +72,11 @@ export async function answerTelegramCallback(
   });
 }
 
+export function applicationReceipt(original: string | undefined, fallback: string, result: string): string {
+  const request = (original || fallback).split("\n\n처리 결과:")[0];
+  return `${request}\n\n처리 결과: ${result}`;
+}
+
 export async function editTelegramMessage(
   env: Env,
   chatId: string,
@@ -82,6 +87,7 @@ export async function editTelegramMessage(
     chat_id: chatId,
     message_id: messageId,
     text: message,
+    reply_markup: { inline_keyboard: [] },
     link_preview_options: { is_disabled: true },
   });
 }

@@ -162,7 +162,7 @@ export function renderOnboardingPage(env: Env): string {
             <h2>Telegram에서 신청</h2>
             <p class="handle">@${safeBotUsername}</p>
             <a class="button" data-platform="telegram" href="${safeBotLink}">${renderSignupPlatformIcon("telegram")}<span>Telegram 봇 열기</span></a>
-            <p class="fineprint">성명과 Telegram 프로필 정보는 관리자 승인에 사용되며, 승인 또는 거절 시 신청 데이터베이스에서 삭제됩니다.</p>
+            <p class="fineprint">성명과 Telegram 프로필 정보는 승인 판단에 사용됩니다. 처리 후 신청 데이터베이스에서는 삭제되며, 관리자 비공개 Telegram에는 기록이 보관됩니다.</p>
           </aside>
         </div>
         ${discordCard}
@@ -225,7 +225,7 @@ function renderDiscordCard(signupUrl: string | undefined): string {
         <div class="qr">${renderSignupQr(signupUrl, "discord")}</div>
         <h2>Discord에서 신청</h2>
         <a class="button" data-platform="discord" href="${escapeHtml(signupUrl)}">${renderSignupPlatformIcon("discord")}<span>Discord에서 신청</span></a>
-        <p class="fineprint">신청 성명은 관리자 승인에 사용되며 신청 처리 후 삭제됩니다.</p>
+        <p class="fineprint">신청 성명은 승인 판단에 사용됩니다. 처리 후 신청 데이터베이스에서는 삭제되며, 관리자 비공개 Telegram에는 기록이 보관됩니다.</p>
       </aside>
     </section>`;
 }

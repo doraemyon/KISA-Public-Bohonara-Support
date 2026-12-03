@@ -1,7 +1,7 @@
 import { maxSubscribers } from "./config";
 import { discordApi, discordId, discordSignupConfig, openWebhook, removeWebhook, webhookPath } from "./discord-connection";
 import { noticeKeyboard } from "./notice-pages";
-import { answerTelegramCallback, editTelegramMessage, sendTelegramMessage } from "./telegram";
+import { applicationReceipt, answerTelegramCallback, editTelegramMessage, sendTelegramMessage } from "./telegram";
 import type { Env, TelegramCallbackQuery } from "./types";
 
 interface Pending { id: number; applicant_name: string; discord_user_id: string; requested_at: string; }
@@ -30,7 +30,8 @@ export async function handleDiscordAdminCommand(env: Env, chatId: string, name: 
     const row = await env.DB.prepare(
       "DELETE FROM discord_webhook_subscriptions WHERE id = ?1 RETURNING sealed_webhook",
     ).bind(id).first<{ sealed_webhook: string }>();
-    if (row) await removeStoredWebhook(env, row.sealed_webhook);
+    if (!row) return true;
+    await removeStoredWebhook(env, row.sealed_webhook);
     await sendTelegramMessage(env, chatId, row ? "Discord 연결을 해제했습니다." : "해당 번호의 Discord 연결이 없습니다.");
     return true;
   }
@@ -103,7 +104,8 @@ export async function handleDiscordCallback(env: Env, callback: TelegramCallback
     label = "승인됨";
     await answerTelegramCallback(env, callback.id, label);
   }
-  await editTelegramMessage(env, admin, callback.message.message_id, "[Discord 알림 구독 신청]\n신청 번호: " + id + "\n처리: " + label);
+  await editTelegramMessage(env, admin, callback.message.message_id,
+    applicationReceipt(callback.message.text, "[Discord 알림 구독 신청]\n신청 번호: " + id, label));
   return true;
 }
 

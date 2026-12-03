@@ -8,6 +8,7 @@ import {
 } from "./config";
 import {
   answerTelegramCallback,
+  applicationReceipt,
   editTelegramMessage,
   isPermanentRecipientError,
   sendTelegramMessage,
@@ -330,7 +331,11 @@ export async function handleApplicationCallback(
       env,
       String(callback.message.chat.id),
       callback.message.message_id,
-      `[KISA 알림 봇 가입 신청]\nChat ID: ${parsed.chatId}\n처리 결과: ${applicationDecisionLabel(decision)}`,
+      applicationReceipt(
+        callback.message.text,
+        `[KISA 알림 봇 가입 신청]\nChat ID: ${parsed.chatId}`,
+        applicationDecisionLabel(decision),
+      ),
     );
   }
   return true;

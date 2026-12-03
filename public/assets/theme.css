@@ -54,9 +54,21 @@
 :root[data-theme="light"] .pending-card .button--primary:hover { background:#196a32; }
 :root[data-theme="light"] .copy-status { color:#196a32; }
 :root[data-theme="light"] .notice-card__status { background:#f8fafc; }
-:root[data-theme="light"] .code-view { font-size:14px; line-height:1.85; }
-:root[data-theme="light"] .code-line { min-height:25.9px; }
-:root[data-theme="light"] .code-line::before { background:#edf1f6; border-right:1px solid #dce3eb; color:#526278; }
+/* Paint the gutter across the entire reading surface, including its padding. */
+:root[data-theme="light"] .code-view {
+  --line-number-width:64px;
+  font-size:14px;
+  line-height:1.85;
+  background:linear-gradient(to right,
+    #edf1f6 0 calc(var(--line-number-width) - 1px),
+    #dce3eb calc(var(--line-number-width) - 1px) var(--line-number-width),
+    #fff var(--line-number-width));
+}
+:root[data-theme="light"] .code-line { min-height:25.9px; grid-template-columns:var(--line-number-width) minmax(0,1fr); }
+:root[data-theme="light"] .code-line::before { color:#526278; }
+@media (max-width:760px) {
+  :root[data-theme="light"] .code-view { --line-number-width:52px; }
+}
 :root[data-theme="light"] .line-content { padding-left:16px; }
 :root[data-theme="light"] .notice-list__header { background:#dfe6ef; color:#34465e; }
 :root[data-theme="light"] .notice-list__row:nth-child(odd) { background:#f6f8fb; }
