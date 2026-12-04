@@ -18,6 +18,7 @@ import xml.etree.ElementTree as ET
 
 import notice_catalog
 import notice_retention
+import notice_source
 import process_notice
 import recovery_queue
 
@@ -71,7 +72,9 @@ def is_complete(notice_id: str) -> bool:
     except (OSError, json.JSONDecodeError):
         return False
     return (
-        metadata.get("notice_id") == notice_id
+        not notice_source.withdrawn(metadata)
+        and not metadata.get("source_refresh_required")
+        and metadata.get("notice_id") == notice_id
         and metadata.get("translation_status", "complete") == "complete"
     )
 
@@ -79,13 +82,27 @@ def is_complete(notice_id: str) -> bool:
 def reconcile(full_scan: bool, *, rss_only: bool = False) -> list[tuple[str, str, str]]:
     if rss_only:
         discovered = recent_notices()
+        # RSS is not a deletion feed. The first board page supplies a safe, complete
+        # date interval; its oldest day is excluded because it can continue on page two.
+        try:
+            first_page = notice_catalog.fetch_page(1)
+            numbered = [entry for entry in first_page if entry.ordinal is not None]
+            if not numbered or any(a.ordinal != b.ordinal + 1 or a.published < b.published
+                                   for a,b in zip(numbered,numbered[1:])):
+                raise RuntimeError("The first source page changed during verification.")
+            source_since = min(entry.published for entry in numbered) + timedelta(days=1)
+            notice_source.reconcile(first_page, source_since, datetime.now(KOREA).date())
+        except (OSError, RuntimeError, ValueError) as error:
+            print(f"::warning::Source verification skipped; no removals applied: {error}")
     else:
         today = datetime.now(KOREA).date()
-        since = three_months_before(today) if full_scan else today - timedelta(days=14)
+        recovery_since = three_months_before(today) if full_scan else today - timedelta(days=14)
+        since = notice_source.full_scan_since(today, recovery_since) if full_scan else recovery_since
         try:
             catalog = notice_catalog.official_notices(since, today)
-            notice_catalog.update_board_numbers(catalog)
-            discovered = [entry.request() for entry in catalog]
+            if catalog:
+                notice_source.reconcile(catalog, since, today)
+            discovered = [entry.request() for entry in catalog if not full_scan or entry.published >= recovery_since]
         except (OSError, RuntimeError, ValueError) as error:
             print(f"::warning::Official KISA list scan failed: {error}. Trying RSS and the saved queue.")
             discovered = recent_notices()
@@ -95,7 +112,8 @@ def reconcile(full_scan: bool, *, rss_only: bool = False) -> list[tuple[str, str
     new_requests = [notice for notice in discovered if notice[0] not in previously_queued]
     candidates = {notice[0]: notice for notice in new_requests + queued}
     missing = [notice for notice in candidates.values()
-               if not notice_retention.is_expired(notice_retention.metadata_for(process_notice.SITE_ROOT, notice[0]))
+               if not notice_source.withdrawn(notice_retention.metadata_for(process_notice.SITE_ROOT, notice[0]))
+               and not notice_retention.is_expired(notice_retention.metadata_for(process_notice.SITE_ROOT, notice[0]))
                and not is_complete(notice[0])]
     recovery_queue.write_queue(missing)
     # Repair an index that is stale even when all document files are present.
@@ -122,7 +140,8 @@ def main(
     recovered = 0
     attempted = 0
     for notice_id, title, link in missing[:limit]:
-        if notice_retention.is_expired(notice_retention.metadata_for(process_notice.SITE_ROOT, notice_id)):
+        if (notice_source.withdrawn(notice_retention.metadata_for(process_notice.SITE_ROOT, notice_id)) or
+                notice_retention.is_expired(notice_retention.metadata_for(process_notice.SITE_ROOT, notice_id))):
             recovery_queue.remove_notice(notice_id)
             continue
         remaining = deadline - time.monotonic()

@@ -39,7 +39,7 @@ class NoticeRetentionTests(unittest.TestCase):
                 self.assertTrue(old["retention_expired"])
                 self.assertFalse((site/"notices/111/en/notice.txt").exists())
                 self.assertTrue((site/"notices/222/en/notice.txt").exists())
-                with mock.patch.object(recovery_queue,"QUEUE_PATH",Path(temp)/"queue.json"), mock.patch.object(recover_missing_notices,"recent_notices",return_value=[("111","제목","https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=111")]):
+                with mock.patch.object(recover_missing_notices.notice_catalog,"fetch_page",side_effect=RuntimeError("offline")), mock.patch.object(recovery_queue,"QUEUE_PATH",Path(temp)/"queue.json"), mock.patch.object(recover_missing_notices,"recent_notices",return_value=[("111","제목","https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=111")]):
                     self.assertEqual(recover_missing_notices.reconcile(False,rss_only=True),[])
 
     def test_manual_request_for_an_expired_notice_never_translates_or_creates_bilingual_pages(self):

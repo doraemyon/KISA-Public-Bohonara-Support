@@ -15,6 +15,7 @@ import urllib.request
 
 import process_notice
 import notice_retention
+import notice_source
 
 FILES = {
     "koHtml": "ko/index.html",
@@ -71,7 +72,10 @@ def document(path: Path) -> tuple[str, bytes]:
     files = {name: (path / relative).read_text(encoding="utf-8") for name, relative in FILES.items()}
     if not all(text.strip() for text in files.values()):
         raise RuntimeError(f"Notice {path.name} contains an empty page or download.")
-    return package({"kind": "document", "id": path.name, "publishedDate": meta.get("published_date", ""), **files})
+    payload = {"kind": "document", "id": path.name, "publishedDate": meta.get("published_date", ""), **files}
+    if meta.get("source_restored_at"):
+        payload["restoreWithdrawnAt"] = meta["source_restored_at"]
+    return package(payload)
 
 
 def main() -> None:
@@ -114,10 +118,15 @@ def main() -> None:
     pending: list[bytes] = []
     total = 0
     expired = []
+    withdrawn = []
     for path in sorted((site / "notices").iterdir()):
         if not path.is_dir() or not re.fullmatch(r"[0-9]{1,20}", path.name):
             continue
         metadata = notice_retention.metadata_for(site, path.name)
+        if notice_source.withdrawn(metadata):
+            withdrawn.append({"id": path.name, "at": metadata["source_withdrawn_at"],
+                              "replacementId": metadata.get("replacement_notice_id")})
+            continue
         if notice_retention.is_expired(metadata):
             expired.append({"id": path.name, "publishedDate": metadata["published_date"]})
             continue
@@ -126,7 +135,7 @@ def main() -> None:
         if manifest["documents"].get(path.name) != digest:
             pending.append(body)
 
-    if not total and not expired:
+    if not total and not expired and not withdrawn:
         raise RuntimeError("There are no notice records to publish safely.")
 
     # Never advance the public index until every listed document has been stored.
@@ -139,13 +148,17 @@ def main() -> None:
     digest, body = package({"kind": "index", "html": index})
     unseen_expiry = any(item["id"] not in manifest.get("expired", []) for item in expired)
     cleanup = manifest.get("retentionDay") != notice_retention.today().isoformat() or unseen_expiry
-    if cleanup:
+    source_changes = any(manifest.get("withdrawn", {}).get(item["id"]) != item["at"] for item in withdrawn)
+    if cleanup or source_changes:
         payload = json.loads(body)
-        payload["expired"] = expired
+        if cleanup:
+            payload["expired"] = expired
+        if source_changes:
+            payload["withdrawn"] = withdrawn
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         if len(body) > 1_800_000:
             raise RuntimeError("The retained index and expiry batch exceed the publication limit.")
-    if (manifest["index"] != digest or cleanup) and request_json(url, jwt, body, stage="D1 index and retention publication").get("ok") is not True:
+    if (manifest["index"] != digest or cleanup or source_changes) and request_json(url, jwt, body, stage="D1 index and retention publication").get("ok") is not True:
         raise RuntimeError("Worker did not acknowledge the index and retention cleanup.")
     print(f"Published {len(pending)} changed bilingual notices; {total} ready in D1.")
 

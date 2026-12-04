@@ -1,6 +1,6 @@
 import { NOTICE_ICON_PATH, publicSiteUrl } from "./config";
 import { findNoticeDocument, findNoticeIndex, hasNoticeDocument } from "./notice-storage";
-import { hasNoticeExpired } from "./notice-retention";
+import { findNoticeRemoval } from "./notice-source";
 import { noticeIdFromLink } from "./rss";
 import { renderSiteHeader, SITE_SHELL_STYLESHEET } from "./site-header";
 import type { Env, InlineKeyboard } from "./types";
@@ -189,13 +189,20 @@ ${renderSiteHeader(archiveLabel(language), "/notice")}
 </section></main></body></html>`, { status, headers: archiveHeaders("text/html") });
 }
 
-function expiredNotice(id: string, language: Language, plain = false): Response {
+function expiredNotice(id: string, language: Language, plain = false, removal?:{reason:string;replacement_id:string|null}): Response {
   const english = language === "en";
-  const title = english ? "This notice has expired" : "공지 보관기간이 만료되었습니다";
-  const description = english
-    ? "Notices are available here for one year from their publication date. Please consult the original KISA notice."
-    : "공지는 발행일로부터 1년간 보관합니다. 해당 공지는 KISA 원문에서 확인해 주세요.";
-  const original = `${KISA_ORIGIN}/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=${id}`;
+  const withdrawn = removal?.reason === "withdrawn";
+  const replacement = withdrawn && /^\d{1,20}$/.test(removal?.replacement_id ?? "") ? removal!.replacement_id : null;
+  const title = withdrawn
+    ? (english ? "This notice is no longer available" : "현재 제공되지 않는 공지입니다")
+    : (english ? "This notice has expired" : "공지 보관기간이 만료되었습니다");
+  const description = withdrawn
+    ? (english ? "This notice is no longer listed on the official KISA board. Please consult the latest notice." : "KISA 보안공지 목록에서 확인되지 않아 문서 제공을 중단했습니다. 최신 공지를 확인해 주세요.")
+    : (english ? "Notices are available here for one year from their publication date. Please consult the original KISA notice." : "공지는 발행일로부터 1년간 보관합니다. 해당 공지는 KISA 원문에서 확인해 주세요.");
+  const original = withdrawn
+    ? (replacement ? `/notices/${replacement}/${language}/` : `${KISA_ORIGIN}/kr/bbs/list.do?bbsId=B0000133&menuNo=205020`)
+    : `${KISA_ORIGIN}/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=${id}`;
+  const sourceLabel = replacement ? (english ? "Latest notice" : "최신 공지 열기") : withdrawn ? (english ? "KISA notice board" : "KISA 공지 목록") : (english ? "KISA source" : "KISA 원문");
   if (plain) return new Response(`${title}\n${description}\n${original}\n`, { status:410, headers:archiveHeaders("text/plain") });
   return new Response(`<!doctype html><html lang="${language}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -205,13 +212,13 @@ function expiredNotice(id: string, language: Language, plain = false): Response 
 <main class="page-shell public-content"><section class="pending-card">
 <p class="pending-card__eyebrow">Notice archive</p><h1>${title}</h1>
 <p class="pending-card__description">${description}</p><div class="pending-card__actions">
-<a class="button button--primary" href="${original.replaceAll("&", "&amp;")}">${english ? "KISA source" : "KISA 원문"}</a>
+<a class="button button--primary" href="${original.replaceAll("&", "&amp;")}">${sourceLabel}</a>
 <a class="button" href="/notices/">${english ? "Notice list" : "공지 목록"}</a>
 </div></section></main></body></html>`, { status:410, headers:archiveHeaders("text/html") });
 }
 
-function publicationResponse(status: 200 | 404 | 410 | 503): Response {
-  const state = status === 200 ? "ready" : status === 410 ? "expired" : status === 404 ? "pending" : "unavailable";
+function publicationResponse(status: 200 | 404 | 410 | 503, withdrawn = false): Response {
+  const state = status === 200 ? "ready" : status === 410 ? (withdrawn ? "withdrawn" : "expired") : status === 404 ? "pending" : "unavailable";
   return new Response(JSON.stringify({ state }), {
     status, headers: archiveHeaders("application/json"),
   });
@@ -247,13 +254,16 @@ export async function serveNoticePage(url: URL, env: Env): Promise<Response | nu
 
   try {
     if (statusId) {
-      return publicationResponse(await hasNoticeDocument(env.DB, statusId) ? 200 : await hasNoticeExpired(env.DB, statusId) ? 410 : 404);
+      if (await hasNoticeDocument(env.DB,statusId)) return publicationResponse(200);
+      const removal = await findNoticeRemoval(env.DB,statusId);
+      return publicationResponse(removal ? 410 : 404,removal?.reason === "withdrawn");
     }
     const body = index
       ? await findNoticeIndex(env.DB)
       : await findNoticeDocument(env.DB, document![1], language!, text);
     if (body === null) {
-      if (id && language && await hasNoticeExpired(env.DB, id)) return expiredNotice(id, language, text);
+      const removal = id ? await findNoticeRemoval(env.DB,id) : null;
+      if (id && language && removal) return expiredNotice(id, language, text, removal);
       return unavailable(index ? 503 : 404);
     }
     const headers = archiveHeaders(text ? "text/plain" : "text/html");

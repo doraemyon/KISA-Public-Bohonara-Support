@@ -8,5 +8,10 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2656
+  "board_number": 2656,
+  "source_verified_at": "2026-12-04T00:50:31Z",
+  "source_status": "active",
+  "source_expected_title": "SolarWinds 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-30",
+  "source_body_sha256": "8e86df18e0b9093689d6e8db54f163cac66646a49ff87b58804555f3d0262726"
 }

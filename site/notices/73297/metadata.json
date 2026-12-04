@@ -8,5 +8,11 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2664
+  "board_number": 2664,
+  "source_status": "withdrawn",
+  "source_missing_since": "2026-12-04T00:50:31Z",
+  "source_missing_checks": 2,
+  "source_body_sha256": "3475da983a2b4158af7a1dc2781eec68d04227d7b85fa1f5900d4a1dfa87fd88",
+  "source_withdrawn_at": "2026-12-04T00:52:50Z",
+  "replacement_notice_id": null
 }

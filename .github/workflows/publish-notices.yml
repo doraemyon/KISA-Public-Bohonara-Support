@@ -7,6 +7,8 @@ on:
       - ".github/workflows/publish-notices.yml"
       - "scripts/publish_archive.py"
       - "scripts/notice_retention.py"
+      - "scripts/notice_source.py"
+      - "scripts/notice_catalog.py"
       - "src/github-oidc.ts"
       - "site/notices/**"
   workflow_dispatch:

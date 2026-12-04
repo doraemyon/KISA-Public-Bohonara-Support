@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2655
+  "board_number": 2655,
+  "source_verified_at": "2026-12-04T00:50:31Z",
+  "source_status": "active",
+  "source_expected_title": "Palo Alto Networks 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-27",
+  "source_body_sha256": "dd698047705ac83f7cca15e5631a975709fcbc0bb9c22b70bbd136d6abd1dcc3"
 }

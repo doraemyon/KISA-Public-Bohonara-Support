@@ -8,5 +8,11 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2664
+  "board_number": 2664,
+  "source_status": "withdrawn",
+  "source_missing_since": "2026-12-04T00:50:31Z",
+  "source_missing_checks": 2,
+  "source_body_sha256": "3a4055b6e18650ac9787c1755f13bd43bbc12eb09b398472cf441727f052644b",
+  "source_withdrawn_at": "2026-12-04T00:52:50Z",
+  "replacement_notice_id": "73298"
 }

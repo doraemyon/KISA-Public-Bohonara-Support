@@ -114,6 +114,36 @@ describe("one-year notice retention", () => {
     db.sql.close();
   });
 
+  it("withdraws source documents atomically, blocks stale uploads and links only identical replacements", async () => {
+    const db=database();
+    db.sql.exec(`INSERT INTO subscribers VALUES ('2','2026-01-01');
+      INSERT INTO deliveries(notice_id,chat_id,status,next_attempt_at) VALUES ('111','2','pending','2026-12-04');
+      INSERT INTO discord_webhook_subscriptions(id,discord_user_id,channel_id,sealed_webhook,requested_at,notify_after,approved_at)
+      VALUES (1,'123456789012345678','223456789012345678','test-only','2026-01-01','2026-01-01','2026-01-01');
+      INSERT INTO discord_webhook_deliveries(subscription_id,notice_id,next_attempt_at) VALUES (1,'111','2026-12-04');`);
+    const source={kind:"index",html:"current list",digest:"c".repeat(64),withdrawn:[{id:"111",at:"2026-12-04T00:00:00Z",replacementId:"222"}]};
+    expect((await handleNoticePublication(request(source),envFor(db))).status).toBe(200);
+    expect(db.sql.prepare("SELECT reason,replacement_id FROM notice_expirations WHERE notice_id='111'").get()).toMatchObject({reason:"withdrawn",replacement_id:"222"});
+    const page=await serveNoticePage(new URL("/notices/111/ko/",origin),envFor(db));
+    expect(page.status).toBe(410);const html=await page.text();expect(html).toContain("현재 제공되지 않는 공지");expect(html).toContain('/notices/222/ko/');
+    const status=await serveNoticePage(new URL("/notices/111/status.json",origin),envFor(db));
+    expect(await status.json()).toEqual({state:"withdrawn"});
+    const stale={kind:"document",id:"111",digest:"d".repeat(64),koHtml:"ko",enHtml:"en",koText:"ko",enText:"en"};
+    await handleNoticePublication(request(stale),envFor(db));
+    expect(db.sql.prepare("SELECT 1 FROM notice_documents WHERE notice_id='111'").get()).toBeUndefined();
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM notices").get().n).toBe(1);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries").get().n).toBe(2);
+    expect(db.sql.prepare("SELECT status FROM deliveries WHERE chat_id='1'").get().status).toBe("sent");
+    expect(db.sql.prepare("SELECT status FROM deliveries WHERE chat_id='2'").get().status).toBe("skipped");
+    expect(db.sql.prepare("SELECT skip_reason FROM discord_webhook_deliveries").get().skip_reason).toBe("source withdrawn");
+    await handleNoticePublication(request({...stale,restoreWithdrawnAt:"2026-12-04T00:01:00Z"}),envFor(db));
+    expect(db.sql.prepare("SELECT 1 FROM notice_documents WHERE notice_id='111'").get()).toBeDefined();
+    expect(db.sql.prepare("SELECT 1 FROM notice_expirations WHERE notice_id='111'").get()).toBeUndefined();
+    expect(db.sql.prepare("SELECT status FROM deliveries WHERE chat_id='2'").get().status).toBe("pending");
+    expect(db.sql.prepare("SELECT sent_at,skip_reason FROM discord_webhook_deliveries").get()).toMatchObject({sent_at:null,skip_reason:null});
+    db.sql.close();
+  });
+
   it("returns an expiry page, source link and 410 for both languages, downloads and status without polling", async () => {
     const db = database(); await handleNoticePublication(request(expiry()), envFor(db));
     for (const language of ["ko", "en"]) {

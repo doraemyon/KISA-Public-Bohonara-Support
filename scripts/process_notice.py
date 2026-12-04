@@ -1297,7 +1297,7 @@ def stored_notice_entries() -> list[dict[str, str | bool]]:
         except (OSError, json.JSONDecodeError):
             metadata = {}
 
-        if notice_retention.is_expired(metadata):
+        if notice_retention.is_expired(metadata) or metadata.get("source_status") == "withdrawn":
             continue
         title = str(metadata.get("title", "")).strip()
         korean_text = metadata_path.parent / "ko" / "notice.txt"
@@ -1305,7 +1305,7 @@ def stored_notice_entries() -> list[dict[str, str | bool]]:
             lines = korean_text.read_text(encoding="utf-8").splitlines()
             if len(lines) >= 2 and lines[0].strip() == "제목:":
                 title = lines[1].strip()
-        number = metadata.get("board_number")
+        number = metadata.get("board_number") if metadata.get("source_status") != "missing" else "—"
         board_number = str(number) if type(number) is int and number > 0 else "—"
         if "board_number" in metadata and number is None:
             board_number = "공지"
@@ -1313,6 +1313,7 @@ def stored_notice_entries() -> list[dict[str, str | bool]]:
             {
                 "notice_id": notice_id,
                 "board_number": board_number,
+                "number_verified_at": str(metadata.get("source_verified_at", "")),
                 "title": title or f"보안공지 {notice_id}",
                 "published_date": str(metadata.get("published_date", "")).strip(),
                 "has_attachments": bool(stored_attachments(metadata)),
@@ -1321,6 +1322,18 @@ def stored_notice_entries() -> list[dict[str, str | bool]]:
             }
         )
 
+    # Partial board scans can meet older numbering at a page boundary after a
+    # deletion. Keep every document, but never display a duplicated stale ordinal.
+    numbered: dict[str, list[dict]] = {}
+    for entry in entries:
+        number = str(entry["board_number"])
+        if number.isdecimal(): numbered.setdefault(number, []).append(entry)
+    for group in numbered.values():
+        if len(group) < 2: continue
+        latest = max(str(entry["number_verified_at"]) for entry in group)
+        confirmed = [entry for entry in group if latest and entry["number_verified_at"] == latest]
+        for entry in group:
+            if len(confirmed) != 1 or entry is not confirmed[0]: entry["board_number"] = "—"
     entries.sort(key=lambda entry: int(str(entry["notice_id"])), reverse=True)
     return entries
 
@@ -1553,6 +1566,10 @@ def write_notice(
         "translation_status": translation_status,
         "attachments": attachments,
     }
+    # Keep authoritative-source evidence across retranslation and file regeneration.
+    previous = notice_retention.metadata_for(SITE_ROOT, notice_id)
+    metadata.update({key: value for key, value in previous.items() if key.startswith("source_")})
+    metadata["source_refresh_required"] = False
     if board_number_known:
         metadata["board_number"] = board_number
     notice_directory = SITE_ROOT / "notices" / notice_id
@@ -1568,6 +1585,12 @@ def write_notice(
 
 def main() -> None:
     requested_url, notice_id = validate_notice_url(required_env("NOTICE_URL"))
+    saved = notice_retention.metadata_for(SITE_ROOT, notice_id)
+    if saved.get("source_status") == "withdrawn":
+        write_output("notice_id", notice_id)
+        write_output("generation_status", "withdrawn")
+        print(f"Notice {notice_id} is no longer on the official board; skipped.")
+        return
     expected_title = required_env("NOTICE_TITLE")
     notice = fetch_notice(requested_url)
     title, body, published_date = notice.title, notice.body, notice.published_date

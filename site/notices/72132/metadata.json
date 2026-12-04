@@ -8,5 +8,10 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": null
+  "board_number": null,
+  "source_verified_at": "2026-12-04T00:50:31Z",
+  "source_status": "active",
+  "source_expected_title": "개발 운영 환경의 자격증명 노출에 따른 침해사고 예방 강화 요청",
+  "source_published_date": "2026-07-16",
+  "source_body_sha256": "8dc8af1a6a8907a4375625a3ca11215e0a3f31008f4e9cc346055624ad9095ee"
 }

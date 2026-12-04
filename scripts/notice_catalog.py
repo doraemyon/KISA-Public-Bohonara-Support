@@ -9,7 +9,7 @@ import urllib.request
 import process_notice
 
 BOARD_URL = "https://www.boho.or.kr/kr/bbs/list.do?bbsId=B0000133&menuNo=205020"
-MAX_PAGES = 36
+MAX_PAGES = 160
 
 
 @dataclass(frozen=True)
@@ -58,7 +58,7 @@ def parse_page(html: str) -> list[Notice]:
 def fetch_page(page: int, *, timeout: int = 12) -> list[Notice]:
     request = urllib.request.Request(
         f"{BOARD_URL}&pageIndex={page}",
-        headers={"User-Agent": "kisa-notice-formatter/3.0 (+GitHub Actions)"},
+        headers={"User-Agent": "kisa-notice-formatter/3.0 (+GitHub Actions)", "Cache-Control": "no-cache"},
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
         body = response.read(process_notice.MAX_PAGE_BYTES + 1)

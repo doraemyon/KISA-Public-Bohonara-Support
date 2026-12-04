@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": null
+  "board_number": null,
+  "source_verified_at": "2026-12-04T00:50:31Z",
+  "source_status": "active",
+  "source_expected_title": "최근 사이버공격 대비 기업 보안강화 권고",
+  "source_published_date": "2026-10-03",
+  "source_body_sha256": "05151f412d95a55c268302338744ba4e090ddda2e92379f583ec71d34a348c59"
 }
