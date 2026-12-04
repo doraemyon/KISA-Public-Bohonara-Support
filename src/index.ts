@@ -23,7 +23,6 @@ import { completeDiscordSignup, resumeDiscordSignup, startDiscordSignup, submitD
 import { dispatchNoticePublication } from "./notice-dispatch";
 import { noticeKeyboard, serveNoticePage } from "./notice-pages";
 import { handleNoticePublication } from "./notice-storage";
-import { handleManagement } from "./management";
 import { renderOnboardingPage } from "./onboarding";
 import { fetchKisaAttachmentIds, parseKisaRss } from "./rss";
 import {
@@ -544,9 +543,6 @@ export default {
       }
       url.protocol = "https:";
       return Response.redirect(url.href, 308);
-    }
-    if (url.pathname === "/dash" || url.pathname.startsWith("/dash/")) {
-      return handleManagement(request, env, _ctx);
     }
     if (url.pathname === "/internal/notice-publication") {
       return handleNoticePublication(request, env);

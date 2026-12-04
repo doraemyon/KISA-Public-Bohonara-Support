@@ -339,10 +339,6 @@ npm run check
 
 이 공개 저장소의 표준 Ubuntu 러너는 [GitHub Actions 무료 대상](https://docs.github.com/en/billing/concepts/product-billing/github-actions)입니다. 정기 실행은 하루 337회(5분 288회 + 30분 48회 + 일일 1회)이며 새 공지의 즉시 실행은 별도입니다. 기존 게시 확인에서 문서 150개의 해시를 매번 읽는다고 가정하면 약 50,550행/일로, D1 무료 읽기 500만 행/일의 약 1.01%입니다. 실제 DB 사용량에는 다른 조회·구독·알림 처리와 인덱스 조회도 포함됩니다. [D1 무료 한도](https://developers.cloudflare.com/d1/platform/pricing/)는 읽기 500만 행/일·쓰기 10만 행/일이며, [Workers 무료 요청 한도](https://developers.cloudflare.com/workers/platform/limits/)는 10만 회/일입니다. 검증을 위해 새 유료 서비스나 별도 Worker 예약 작업을 추가하지 않습니다.
 
-## 비공개 구독 관리
+## 신청 정보 관리
 
-관리 경로는 `/dash`이며 하위 API도 전부 같은 Access 보호 범위에 포함합니다. Zero Trust의 self-hosted Access application에서 `notice.bohonara.workers.dev/dash`와 `notice.bohonara.workers.dev/dash/*`를 보호하고, 관리자 본인 이메일 한 개만 허용합니다. Independent MFA에서 Authenticator application(TOTP)을 필수로 설정합니다. 신청 페이지, 공지 목록, Telegram 웹훅과 Discord OAuth 경로를 보호 범위에 넣지 않습니다.
-
-Worker Secret `MANAGEMENT_ADMIN_EMAIL`에는 허용한 본인 이메일을 넣고, Access Application의 AUD를 `MANAGEMENT_ACCESS_AUD`에, 팀 도메인(`https://<팀>.cloudflareaccess.com`)을 `MANAGEMENT_ACCESS_ISSUER`에 넣고, Access 및 MFA 확인 후 `MANAGEMENT_ENABLED=true`를 설정합니다. Static Assets 라우터에서는 `ctx.access`가 전달되지 않으므로, Worker는 Cloudflare 팀의 공개 키로 Access JWT 서명·발급자·대상 앱·유효기간을 직접 검증한 뒤 지정 이메일과 대조합니다. 이메일 헤더나 서명 없는 JWT는 인정하지 않습니다. 자격 설정이 없거나 Access를 통과하지 않은 요청은 DB 조회 전에 거부됩니다. 직접 호출·미리보기 주소도 운영 origin 검사를 통과해야 합니다.
-
-`0015_management_directory.sql`은 기존 식별자와 상태를 관리 목록에 옮기되 이미 삭제된 이름을 만들거나 복구하지 않습니다. 기존 구독자의 이름은 관리자 화면에서 보완할 수 있습니다. 승인·거절·해지·성명 수정은 동일 origin POST와 세션에 묶인 CSRF 검증을 거칩니다. 구독 정보·검색어·자격 증명을 서버 로그나 GitHub에 출력하지 않습니다.
+관리자 웹 화면과 관리 API는 제공하지 않습니다. 가입 신청은 지정된 Telegram 관리자에게 전달되며, 승인·거절 후에도 원래 신청 정보와 처리 결과를 같은 메시지에 보존합니다. 운영 DB의 신청·구독 기록과 보관기간 정책은 공개 공지 목록과 분리합니다.
