@@ -14,5 +14,9 @@
   "source_current_body_sha256": "3bd0ef5ccadcab6f5cd4049ad6d2532879ca29de839089b02397559ebbbf3f59",
   "source_body_verified_at": "2026-12-04T06:20:28.104Z",
   "source_identity_verified_for": "333978277ce9dffd808682dcfa49870da252b3f3291ccba1df4348d5ddb7903b",
-  "board_number": 2668
+  "board_number": 2668,
+  "source_verified_at": "2026-12-04T08:22:39.077Z",
+  "source_status": "active",
+  "source_expected_title": "TeamViewer 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-04"
 }

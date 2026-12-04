@@ -14,5 +14,9 @@
   "source_current_body_sha256": "b34435c2c4cedd158285e6cac55b03936fc181dbdecb04a389a60715f71fb07d",
   "source_body_verified_at": "2026-12-04T06:23:27.514Z",
   "source_identity_verified_for": "ff31f34ae2f402056d48743371f5221aae61a06f4715965d413486a2dcc5d785",
-  "board_number": 2665
+  "board_number": 2665,
+  "source_verified_at": "2026-12-04T08:22:39.077Z",
+  "source_status": "active",
+  "source_expected_title": "Django 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-04"
 }

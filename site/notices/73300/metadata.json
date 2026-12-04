@@ -14,5 +14,9 @@
   "source_current_body_sha256": "c95a23c84d1f6d747bd7d14bc71813086798f60ef8092f2ee8f263764695af18",
   "source_body_verified_at": "2026-12-04T06:22:33.145Z",
   "source_identity_verified_for": "e343b34348791dc55772b385552a5ef7686c5899ca3f45b784dbc76624f1523c",
-  "board_number": 2666
+  "board_number": 2666,
+  "source_verified_at": "2026-12-04T08:22:39.077Z",
+  "source_status": "active",
+  "source_expected_title": "IBM 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-04"
 }

@@ -14,5 +14,9 @@
   "source_current_body_sha256": "83abfacd38ad77c8d9542eaecc374610a5e5a06e7c9625812577491f47731707",
   "source_body_verified_at": "2026-12-04T06:21:30.164Z",
   "source_identity_verified_for": "ad5a028b6c9d2ccdce8c332c578bd9c04069e00574ece015d885edd4ade87640",
-  "board_number": 2667
+  "board_number": 2667,
+  "source_verified_at": "2026-12-04T08:22:39.077Z",
+  "source_status": "active",
+  "source_expected_title": "Veeam 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-04"
 }
