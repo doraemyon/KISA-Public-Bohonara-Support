@@ -154,22 +154,17 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
         except (TypeError, ValueError): continue
         if not since <= published <= until or notice_retention.is_expired(metadata) or withdrawn(metadata): continue
         path = root / notice_id
-        result = probe(notice_id, metadata.get("source_url", ""))
-        if result.state == "unknown":
-            metadata.update(source_status="missing", source_missing_evidence=result.evidence)
-            metadata.setdefault("source_missing_since", stamp)
-            metadata.pop("source_missing_checks", None)
-        else:
-            # A validated complete board range plus a fresh source response is enough
-            # in this execution; no second scheduled run or arbitrary waiting period.
-            cached = stored_fingerprint(path)
-            if cached: metadata["source_body_sha256"] = cached
-            metadata.update(source_status="withdrawn", source_withdrawn_at=stamp,
-                            source_removal_evidence=result.evidence,
-                            replacement_notice_id=fingerprints.get(cached) if cached else None)
-            metadata.pop("source_missing_checks", None)
-            remove_public_files(path)
-            removed.append(notice_id)
+        # The complete, validated board range is the deletion authority. One
+        # absence is enough, independently of the detail page's availability.
+        cached = stored_fingerprint(path)
+        if cached: metadata["source_body_sha256"] = cached
+        metadata.update(source_status="withdrawn", source_withdrawn_at=stamp,
+                        source_removal_evidence="absent from validated complete board range",
+                        replacement_notice_id=fingerprints.get(cached) if cached else None)
+        for key in ("source_missing_since", "source_missing_checks", "source_missing_evidence"):
+            metadata.pop(key, None)
+        remove_public_files(path)
+        removed.append(notice_id)
         if metadata != original: write(path / "metadata.json", metadata)
     return removed
 

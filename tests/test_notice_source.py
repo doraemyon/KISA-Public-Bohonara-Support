@@ -53,12 +53,12 @@ class NoticeSourceTests(unittest.TestCase):
   self.save("111",body="version 1 / version 2");self.save("333",body="version 3 / version 4")
   self.reconcile([self.entry()]);self.reconcile([self.entry()],61)
   self.assertIsNone(self.meta("111")["replacement_notice_id"])
- def test_temporarily_missing_notice_recovers_without_deletion_and_stable_scan_does_not_commit_churn(self):
+ def test_one_absence_retires_the_notice_and_reappearance_requires_a_new_generation(self):
   self.save("111");self.save("333")
   original=self.source_response
   self.probe.side_effect=lambda url: notice_source.SourceProbe("unknown",evidence="HTTP 503") if url.endswith("nttId=111") else original(url)
   self.reconcile([self.entry()])
-  self.assertTrue((self.site/"notices/111/ko/notice.txt").exists())
+  self.assertFalse((self.site/"notices/111/ko/notice.txt").exists())
   self.probe.side_effect=lambda url: notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","CVE-1 / version 1 / version 2","2026-12-03",[])) if url.endswith("nttId=111") else original(url)
   self.reconcile([self.entry("111",2665),self.entry()],61)
   self.assertEqual(self.meta("111")["source_status"],"active")
@@ -149,11 +149,11 @@ class NoticeSourceTests(unittest.TestCase):
  def test_an_unverified_repost_is_not_restored_or_reused_during_a_source_outage(self):
   self.save("111");self.save("333")
   self.probe.return_value=notice_source.SourceProbe("unknown",evidence="HTTP 429");self.probe.side_effect=None
-  self.assertEqual(self.reconcile([self.entry()]),[])
+  self.assertEqual(self.reconcile([self.entry()]),["111"])
   self.assertTrue(self.meta("333")["source_verification_pending"])
   self.assertTrue(self.meta("333")["source_refresh_required"])
-  self.assertEqual(self.meta("111")["source_status"],"missing")
-  self.assertTrue((self.site/"notices/111/en/notice.txt").exists())
+  self.assertEqual(self.meta("111")["source_status"],"withdrawn")
+  self.assertFalse((self.site/"notices/111/en/notice.txt").exists())
 
  def test_stable_scans_do_not_refetch_bodies_or_call_translation(self):
   self.save("111");self.save("333");self.reconcile([self.entry()]);self.probe.reset_mock()
@@ -163,13 +163,23 @@ class NoticeSourceTests(unittest.TestCase):
   self.probe.assert_not_called();translation.assert_not_called()
   self.assertEqual(before,(self.site/"notices/333/metadata.json").read_text())
 
- def test_source_probe_budget_defers_uncertain_candidates_without_removing_them(self):
-  for id in range(1000,1025):self.save(str(id))
-  self.save("333")
-  removed=self.reconcile([self.entry()])
+ def test_repost_probe_budget_holds_unverified_active_records(self):
+  rows=[]
+  for index in range(25):
+   id=str(1000+index);self.save(id,number=2600+index)
+   rows.append(self.entry(id,2600+index,"Changed title"))
+  self.probe.side_effect=None
+  self.probe.return_value=notice_source.SourceProbe("present",process_notice.NoticeDocument("Changed title","new source body with revised versions","2026-12-03",[]))
+  self.assertEqual(self.reconcile(rows),[])
   self.assertEqual(self.probe.call_count,notice_source.MAX_SOURCE_PROBES)
-  self.assertLess(len(removed),25)
-  self.assertTrue(any(self.meta(str(id))["source_status"]=="missing" for id in range(1000,1025)))
+  self.assertEqual(sum(bool(self.meta(str(1000+i)).get("source_verification_pending")) for i in range(25)),5)
+
+ def test_one_absence_removes_without_requiring_the_detail_page(self):
+  self.save("111");self.save("333")
+  self.probe.side_effect=None;self.probe.return_value=notice_source.SourceProbe("unknown",evidence="HTTP 503")
+  self.assertEqual(self.reconcile([self.entry()]),["111"])
+  self.assertFalse(any(call.args[0].endswith("nttId=111") for call in self.probe.call_args_list))
+  self.assertEqual(self.meta("111")["source_status"],"withdrawn")
 
  def test_a_mismatched_board_title_prevents_generation_before_translation(self):
   self.save("333");meta=self.meta("333");meta["source_expected_title"]="Verified board title"
