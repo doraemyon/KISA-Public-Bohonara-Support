@@ -8,5 +8,10 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2610
+  "board_number": 2610,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Zyxel 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-05",
+  "source_body_sha256": "bd6e600ba3f22c3de30c6f08f1c2509628c9b05876184fd6a071117cd7a67bb1"
 }

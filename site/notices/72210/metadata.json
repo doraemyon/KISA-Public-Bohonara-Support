@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2558
+  "board_number": 2558,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "보안인증 소프트웨어 취약점 관련 클리닝 서비스 가동 안내",
+  "source_published_date": "2026-10-06",
+  "source_body_sha256": "d95b718c23e7c654b26b13c783ee1bc57f7ef194c7f8e10de114a3b0a30821c3"
 }

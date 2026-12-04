@@ -7,5 +7,10 @@
   "translation_provider": "mymemory",
   "published_date": "2026-11-07",
   "attachments": [],
-  "board_number": 2617
+  "board_number": 2617,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "인피니트헬스케어 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-07",
+  "source_body_sha256": "df9e3fe37af3ab1441558a1f8b75f0e99f2a19488653b45a9ddfc104be971f12"
 }

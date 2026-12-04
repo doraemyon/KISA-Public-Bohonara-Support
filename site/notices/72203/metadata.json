@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2552
+  "board_number": 2552,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Apache 제품 보안 업데이트 권고",
+  "source_published_date": "2026-09-30",
+  "source_body_sha256": "d56a6233ec8cde417f9a0eff331da8e09bb08fbca1d74ec4465b992eb2b7f56d"
 }

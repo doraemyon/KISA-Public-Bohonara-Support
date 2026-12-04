@@ -8,5 +8,10 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2537
+  "board_number": 2537,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Linux 제품 보안 업데이트 권고",
+  "source_published_date": "2026-09-10",
+  "source_body_sha256": "27a1871edcdb00ed3c883b26c4f2965165660ed8ee81c10a14672a12a303e82b"
 }

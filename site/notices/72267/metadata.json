@@ -10,5 +10,10 @@
   "attachments": [
     "Synology NAS 대상 랜섬웨어 공격 주의 권고.pdf"
   ],
-  "board_number": 2605
+  "board_number": 2605,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Synology NAS 대상 랜섬웨어 공격 주의 권고",
+  "source_published_date": "2026-11-03",
+  "source_body_sha256": "cd22a26562ecab7f39f6d7eb15b9ea9585232de28a9e2e4fd98fb9c280619f0f"
 }

@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2547
+  "board_number": 2547,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "WordPress 제품 보안 업데이트 권고",
+  "source_published_date": "2026-09-23",
+  "source_body_sha256": "1ddd9fbbc1a8621aeaade997390f5228626e1d7d9e6cb4ea14603aeee7eb5b9c"
 }

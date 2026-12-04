@@ -10,5 +10,10 @@
   "attachments": [
     "261016_코인_탈취를_위한_악성URL_유포에_따른_스미싱_주의.pdf"
   ],
-  "board_number": 2567
+  "board_number": 2567,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "코인 탈취를 위한 악성URL 유포에 따른 스미싱 주의",
+  "source_published_date": "2026-10-16",
+  "source_body_sha256": "573a9d00f33a83117f0b2aa8489140dac47867b65d69887fd6524f9a1a5a89d1"
 }

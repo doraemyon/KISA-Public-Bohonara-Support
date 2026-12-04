@@ -8,5 +8,10 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2600
+  "board_number": 2600,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "다우기술 제품 보안 업데이트 권고",
+  "source_published_date": "2026-10-30",
+  "source_body_sha256": "f22b090d30abf0b46ae10efebfbf05b453dbf5df11532fc0e74115efb4618375"
 }

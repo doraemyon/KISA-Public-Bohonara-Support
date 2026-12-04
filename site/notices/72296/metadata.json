@@ -7,5 +7,10 @@
   "translation_provider": "mymemory",
   "published_date": "2026-11-11",
   "attachments": [],
-  "board_number": 2624
+  "board_number": 2624,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "MongoDB 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-11",
+  "source_body_sha256": "c5e087dd7a0dccb8394ea51e2e61a896ea574c0bf0b70b3c00ee1f4009672ddc"
 }

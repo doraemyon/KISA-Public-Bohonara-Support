@@ -8,5 +8,10 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2611
+  "board_number": 2611,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Debian 및 Ubuntu 패키지 매니저 APT 보안 업데이트 권고",
+  "source_published_date": "2026-11-05",
+  "source_body_sha256": "91b5cd536c3aee6108506a6d671884621346829a6dcaeaa16593e06a38da5f45"
 }

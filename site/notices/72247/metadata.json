@@ -8,5 +8,10 @@
   "translation_provider": "mymemory",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2587
+  "board_number": 2587,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Adobe 제품 보안 업데이트 권고",
+  "source_published_date": "2026-10-29",
+  "source_body_sha256": "d7ecc32ed2e36e9528de5ab7d002eefc29a3518488c1fd2322e83e6aa567c7c5"
 }

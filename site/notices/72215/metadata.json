@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2563
+  "board_number": 2563,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "GitLab 제품 보안 업데이트 권고",
+  "source_published_date": "2026-10-14",
+  "source_body_sha256": "49bc3d265e9e2cf18346b307b5e388dd36f109dc61e120d7e3586271bf8736c2"
 }

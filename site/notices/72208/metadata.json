@@ -8,5 +8,10 @@
   "translation_provider": "mymemory",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2556
+  "board_number": 2556,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Apache 제품 보안 업데이트 권고",
+  "source_published_date": "2026-10-06",
+  "source_body_sha256": "d586c628ff0ec6bdbc5bf4243fc7e6f612a0681fb0d0248499806c1ed3a63704"
 }

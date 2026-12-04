@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2554
+  "board_number": 2554,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Cisco 제품 보안 업데이트 권고",
+  "source_published_date": "2026-10-01",
+  "source_body_sha256": "1f6cccfca4939640ee68f14fef622cb0793d790ef165271aff96218ac562be5f"
 }

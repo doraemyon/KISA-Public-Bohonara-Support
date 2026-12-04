@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2532
+  "board_number": 2532,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Metabase 제품 보안 업데이트 권고",
+  "source_published_date": "2026-09-03",
+  "source_body_sha256": "4c5deb0609a22c402030c19a7727dc6eb56e1a78c8bac460d6a9d736baa63766"
 }

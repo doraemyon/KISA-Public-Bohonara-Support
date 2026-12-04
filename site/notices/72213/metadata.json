@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2561
+  "board_number": 2561,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "SonicWall 제품 보안 업데이트 권고",
+  "source_published_date": "2026-10-13",
+  "source_body_sha256": "e583ef554acf892312a09be682bacdd4eae06fa559a1966500fb5e7b5776021f"
 }

@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2640
+  "board_number": 2640,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Oracle 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-18",
+  "source_body_sha256": "8b631e8952ed83363f60b815c850846120bc5c92b770e17f173476ab7c554918"
 }

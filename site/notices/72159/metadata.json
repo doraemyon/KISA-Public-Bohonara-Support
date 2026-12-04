@@ -7,5 +7,11 @@
   "source_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=12&categoryCode=&nttId=72159",
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
-  "attachments": []
+  "attachments": [],
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Cisco 제품 보안 업데이트 권고",
+  "source_published_date": "2026-08-14",
+  "board_number": 2516,
+  "source_body_sha256": "1a19520cbadd24092b42e6708e4b01c711fb94852197b4580352a26f1838db4a"
 }

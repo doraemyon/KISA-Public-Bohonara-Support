@@ -8,5 +8,10 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2541
+  "board_number": 2541,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "추석 명절 대비 기업 보안점검·모니터링 강화",
+  "source_published_date": "2026-09-17",
+  "source_body_sha256": "95043141ddf5152e88f210b2271d5454f21d047ff40725b5c9f911906761f1d1"
 }

@@ -10,5 +10,10 @@
   "attachments": [
     "260929_공공기관 사칭 해킹메일을 통한 사기 시도 사례 보고.pdf"
   ],
-  "board_number": 2551
+  "board_number": 2551,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "공공기관 사칭 해킹메일을 통한 사기 시도 사례 보고",
+  "source_published_date": "2026-09-29",
+  "source_body_sha256": "e9887e9c8dd161dc826daf6037f5a3def809c1aca2e5558f4d00ee0c1793e2cb"
 }

@@ -8,5 +8,10 @@
   "translation_provider": "mymemory",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2530
+  "board_number": 2530,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Linux 제품 보안 업데이트 권고",
+  "source_published_date": "2026-08-31",
+  "source_body_sha256": "2d86584c1b89ba85d3a418096e98492dbeb3f2fb31899a6baee7908d78939dab"
 }

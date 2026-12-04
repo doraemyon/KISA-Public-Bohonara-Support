@@ -7,5 +7,10 @@
   "translation_provider": "mymemory",
   "published_date": "2026-11-10",
   "attachments": [],
-  "board_number": 2621
+  "board_number": 2621,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "WordPress 플러그인 보안 업데이트 권고",
+  "source_published_date": "2026-11-10",
+  "source_body_sha256": "ae6c96715845ec7faf2ecabd7cf44692e327a59f8bd2e88c9bcb42c566fb9cc0"
 }

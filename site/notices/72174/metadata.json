@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2528
+  "board_number": 2528,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Langflow 제품 보안 업데이트 권고",
+  "source_published_date": "2026-08-31",
+  "source_body_sha256": "c2cef00763feecad60f173dcef5f91fb7cde3b4f2a9e307753046926105f2657"
 }

@@ -8,5 +8,10 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2536
+  "board_number": 2536,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "PostgreSQL 제품 보안 업데이트 권고",
+  "source_published_date": "2026-09-10",
+  "source_body_sha256": "2532142ec373e1a9a374e02e93349a23d12579503ed1b7e636ff1ff2ddac3c21"
 }

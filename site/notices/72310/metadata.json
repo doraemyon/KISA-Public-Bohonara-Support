@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2637
+  "board_number": 2637,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "PostgreSQL 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-17",
+  "source_body_sha256": "d6515c4b2bf47335ae7623d02650312f2d70b158d61838535a2f4f361e350913"
 }

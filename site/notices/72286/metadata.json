@@ -7,5 +7,10 @@
   "english_title": "Apache product security update advisories",
   "published_date": "2026-11-06",
   "attachments": [],
-  "board_number": 2614
+  "board_number": 2614,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Apache 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-06",
+  "source_body_sha256": "da1b05b304ce9817a3a5dba899fa9532f81cf3ef6b02ef55c200ca0126418f88"
 }

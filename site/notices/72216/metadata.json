@@ -8,5 +8,10 @@
   "translation_provider": "mymemory",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2564
+  "board_number": 2564,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "MS 10월 보안 위협에 따른 정기 보안 업데이트 권고",
+  "source_published_date": "2026-10-15",
+  "source_body_sha256": "21e43ab52112383ce10786793e4abae9eaa5de6d29c5775a934bde27544042d0"
 }

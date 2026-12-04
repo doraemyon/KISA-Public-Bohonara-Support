@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2641
+  "board_number": 2641,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "NGINX 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-19",
+  "source_body_sha256": "938fcb8b7872606494d8b48975220e1e4c73f55635a4f02f198dd42147029e18"
 }

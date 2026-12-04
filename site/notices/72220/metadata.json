@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2568
+  "board_number": 2568,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "사이버이메지네이션 제품 보안 업데이트 권고",
+  "source_published_date": "2026-10-20",
+  "source_body_sha256": "3a273ef11225b05f425863e1ecdf2a17b73b92f78a0eed7e70bb7bd17842cde0"
 }

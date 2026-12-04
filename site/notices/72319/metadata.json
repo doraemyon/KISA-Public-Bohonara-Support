@@ -8,5 +8,10 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2645
+  "board_number": 2645,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "VMware 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-20",
+  "source_body_sha256": "768f40e2ad2ad941560db0a990bc114fbf1998e836cf1246ecbe634845130ce1"
 }

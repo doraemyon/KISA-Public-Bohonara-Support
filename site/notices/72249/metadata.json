@@ -8,5 +8,10 @@
   "translation_provider": "mymemory",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2589
+  "board_number": 2589,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Juniper Networks 제품 보안 업데이트 권고",
+  "source_published_date": "2026-10-29",
+  "source_body_sha256": "e08b83bd652ac9d3fb5328a65e3cd3e8084d8a09523c58d6a1c2c2c31d7ee2aa"
 }

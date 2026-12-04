@@ -7,5 +7,10 @@
   "translation_provider": "mymemory",
   "published_date": "2026-11-07",
   "attachments": [],
-  "board_number": 2616
+  "board_number": 2616,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "OpenSSH 보안 업데이트 권고",
+  "source_published_date": "2026-11-07",
+  "source_body_sha256": "7d72460ab1ab93eafec5a0387cf65f54931dc51762b5ee9df7478dd92c915fb0"
 }

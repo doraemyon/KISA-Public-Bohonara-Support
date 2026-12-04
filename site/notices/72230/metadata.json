@@ -1,12 +1,17 @@
 {
   "format_version": 6,
   "notice_id": "72230",
-  "title": "PHP 보안취약점(PHP2Shell) 관련 기업 보안 대응 수칙",
-  "english_title": "Corporate Security Response Guidelines for PHP Vulnerabilities (PHP2Shell)",
+  "title": "PHP 보안취약점(PHP2Shell) 관련 기업 보안 대응 수칙 (CVE-2026-109618, CVE-2026-109619)",
+  "english_title": "PHP2Shell (PHP2Shell)CVE-2026-109618, CVE-2026-109619)",
   "published_date": "2026-10-22",
   "source_url": "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=72230",
-  "translation_provider": "mymemory",
+  "translation_provider": "offline-opus-mt",
   "translation_status": "complete",
   "attachments": [],
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "PHP 보안취약점(PHP2Shell) 관련 기업 보안 대응 수칙 (CVE-2026-109618, CVE-2026-109619)",
+  "source_published_date": "2026-10-22",
+  "source_refresh_required": false,
   "board_number": 2575
 }

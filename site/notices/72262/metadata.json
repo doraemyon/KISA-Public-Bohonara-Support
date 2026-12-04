@@ -8,5 +8,10 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2601
+  "board_number": 2601,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "WordPress 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-02",
+  "source_body_sha256": "990e422384df6952ae6cd4fed6aa998320ae4be3cca1e438fe477b13302c87ce"
 }

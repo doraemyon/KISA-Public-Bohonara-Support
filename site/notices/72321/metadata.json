@@ -8,5 +8,10 @@
   "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2646
+  "board_number": 2646,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Ascensio System 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-23",
+  "source_body_sha256": "7219294dde8c0988b3dba55260c2b9c8c9b7f4aab3f9c60968960e2adafc1011"
 }

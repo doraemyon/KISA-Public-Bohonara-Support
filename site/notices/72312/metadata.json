@@ -8,5 +8,10 @@
   "translation_provider": "mymemory",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2639
+  "board_number": 2639,
+  "source_verified_at": "2026-12-04T01:06:28Z",
+  "source_status": "active",
+  "source_expected_title": "Citrix 제품 보안 업데이트 권고",
+  "source_published_date": "2026-11-17",
+  "source_body_sha256": "23356ca715cf1010055c0576a839ee1a2837fa017faf7c891ea7f8757f6e86da"
 }
