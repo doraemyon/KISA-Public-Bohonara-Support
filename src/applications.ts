@@ -21,6 +21,8 @@ import type {
   TelegramUser,
 } from "./types";
 
+// D1 meta.changes includes directory-trigger writes; guarded primary-key writes
+// succeed when positive, rather than only when exactly one physical row changed.
 export type ApplicationAction = "approve" | "reject";
 export type ApplicationDecision =
   | "approved"
@@ -75,7 +77,7 @@ export async function sendApplicationInstructions(env: Env, chatId: string): Pro
      ON CONFLICT(chat_id) DO UPDATE SET prompted_at = excluded.prompted_at
      WHERE application_prompts.prompted_at <= ?3`,
   ).bind(chatId, now.toISOString(), cutoff).run();
-  if ((result.meta.changes ?? 0) !== 1) return;
+  if ((result.meta.changes ?? 0) < 1) return;
 
   await sendTelegramMessage(
     env,
@@ -132,7 +134,7 @@ export async function submitApplication(
       maxApplicationsPerHour(env),
     )
     .run();
-  return (result.meta.changes ?? 0) === 1;
+  return (result.meta.changes ?? 0) > 0;
 }
 
 function adminApplicationMessage(application: PendingApplication): string {
@@ -151,7 +153,7 @@ function adminApplicationMessage(application: PendingApplication): string {
 
 async function notifyAdmin(env: Env, application: PendingApplication): Promise<void> {
   const adminId = required(env.ADMIN_TELEGRAM_USER_ID, "ADMIN_TELEGRAM_USER_ID");
-  await sendTelegramMessage(env, adminId, adminApplicationMessage(application), [
+  const messageId = await sendTelegramMessage(env, adminId, adminApplicationMessage(application), [
     [
       {
         text: "승인",
@@ -163,6 +165,8 @@ async function notifyAdmin(env: Env, application: PendingApplication): Promise<v
       },
     ],
   ]);
+  await env.DB.prepare("UPDATE applications SET admin_message_id = ?1 WHERE chat_id = ?2")
+    .bind(messageId, application.chat_id).run();
 }
 
 export async function processPendingApplicationNotifications(env: Env): Promise<void> {
@@ -245,7 +249,7 @@ export async function decideApplication(
     )
       .bind(now, adminId, chatId)
       .run();
-    if ((result.meta.changes ?? 0) !== 1) {
+    if ((result.meta.changes ?? 0) < 1) {
       const existing = await env.DB.prepare(
         "SELECT status FROM applications WHERE chat_id = ?1",
       )
@@ -274,7 +278,7 @@ export async function decideApplication(
        ON CONFLICT(chat_id) DO NOTHING`,
     ).bind(now, chatId),
   ]);
-  if ((decision.meta.changes ?? 0) !== 1) {
+  if ((decision.meta.changes ?? 0) < 1) {
     const existing = await env.DB.prepare(
       `SELECT status, COALESCE(applicant_name, solution_account) IS NOT NULL AS has_application
        FROM applications WHERE chat_id = ?1`,
@@ -357,5 +361,5 @@ export async function reopenApplication(env: Env, chatId: string): Promise<boole
   )
     .bind(chatId)
     .run();
-  return (result.meta.changes ?? 0) === 1;
+  return (result.meta.changes ?? 0) > 0;
 }

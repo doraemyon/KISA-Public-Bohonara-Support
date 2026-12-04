@@ -291,7 +291,7 @@ npm run check
 
 - 모든 Secret은 GitHub 또는 Cloudflare의 Secret 저장소에만 입력합니다.
 - 구독자 목록을 저장소, 로그, Artifact에 출력하지 않습니다.
-- 승인 판단에 사용한 계정명과 Telegram 프로필 정보는 신청 처리 즉시 D1에서 지웁니다.
+- 성명·플랫폼 프로필은 비공개 구독 관리 기록에 보관하며, 구독 종료 후 30일이 지나면 삭제합니다.
 - 공개 가입 페이지에는 관리자 기능이나 D1 접근 경로를 두지 않습니다.
 - 초대 링크는 필요한 사람에게만 전달하고 넉넉한 다회용 링크를 만들지 않습니다.
 - `MAX_SUBSCRIBERS`와 `BROADCAST_BATCH_SIZE`를 불필요하게 높이지 않습니다.
@@ -320,6 +320,7 @@ npm run check
 알림 중복 방지를 위한 공지번호와 발송 기록은 이 정리 대상에 포함하지 않습니다. 만료된 HTML/TXT 링크와 상태 확인 주소는 HTTP 410을 반환하며 KISA 원문을 안내합니다. 만료 기록은 오래된 게시 작업의 문서 복원을 차단합니다.
 
 
+
 ## 원문 삭제·재등록 동기화
 
 화면의 공지 번호는 KISA 게시판의 현재 순번이며 고정 식별자가 아닙니다. 저장·발송 중복 판단에는 원문 URL의 `nttId`를 사용합니다. KISA가 공지를 내리거나 재등록하면 순번이 재사용될 수 있습니다.
@@ -329,3 +330,11 @@ npm run check
 제목만 같은 공지는 합치지 않습니다. 제목과 본문 전체를 공백 정규화한 SHA-256이 일치하고 현재 원문 목록에 있는 경우에만 대체 문서를 연결합니다. 내려간 공지는 목록·국문·영문 HTML/TXT에서 제외하고 D1에서도 본문을 삭제합니다. 원문 이탈 기록과 새 목록은 한 트랜잭션으로 반영하며 이전 작업이 문서를 복원하지 못하도록 합니다. 이미 발송된 알림과 중복 방지 기록은 삭제하지 않으며, 아직 발송되지 않은 이탈 공지는 전송을 중단합니다.
 
 원문이 다시 목록에 나타나면 최신 검증 시각을 기록하고 번역·게시 복구 대상으로 돌립니다. 같은 ID의 제목 변경은 새 문서를 생성하도록 표시합니다. KISA 게시일과 RSS 날짜가 다르면 화면의 날짜는 공식 목록의 게시일을 우선합니다.
+
+## 비공개 구독 관리
+
+관리 경로는 `/dash`이며 하위 API도 전부 같은 Access 보호 범위에 포함합니다. Zero Trust의 self-hosted Access application에서 `notice.bohonara.workers.dev/dash`와 `notice.bohonara.workers.dev/dash/*`를 보호하고, 관리자 본인 이메일 한 개만 허용합니다. Independent MFA에서 Authenticator application(TOTP)을 필수로 설정합니다. 신청 페이지, 공지 목록, Telegram 웹훅과 Discord OAuth 경로를 보호 범위에 넣지 않습니다.
+
+Worker Secret `MANAGEMENT_ADMIN_EMAIL`에는 허용한 본인 이메일을 넣고, Access Application의 AUD를 `MANAGEMENT_ACCESS_AUD`에, 팀 도메인(`https://<팀>.cloudflareaccess.com`)을 `MANAGEMENT_ACCESS_ISSUER`에 넣고, Access 및 MFA 확인 후 `MANAGEMENT_ENABLED=true`를 설정합니다. Static Assets 라우터에서는 `ctx.access`가 전달되지 않으므로, Worker는 Cloudflare 팀의 공개 키로 Access JWT 서명·발급자·대상 앱·유효기간을 직접 검증한 뒤 지정 이메일과 대조합니다. 이메일 헤더나 서명 없는 JWT는 인정하지 않습니다. 자격 설정이 없거나 Access를 통과하지 않은 요청은 DB 조회 전에 거부됩니다. 직접 호출·미리보기 주소도 운영 origin 검사를 통과해야 합니다.
+
+`0015_management_directory.sql`은 기존 식별자와 상태를 관리 목록에 옮기되 이미 삭제된 이름을 만들거나 복구하지 않습니다. 기존 구독자의 이름은 관리자 화면에서 보완할 수 있습니다. 승인·거절·해지·성명 수정은 동일 origin POST와 세션에 묶인 CSRF 검증을 거칩니다. 구독 정보·검색어·자격 증명을 서버 로그나 GitHub에 출력하지 않습니다.

@@ -11,13 +11,15 @@ interface Delivery {
 }
 
 async function sendRequest(env: Env, admin: string, row: Pending): Promise<void> {
-  await sendTelegramMessage(env, admin, [
+  const messageId = await sendTelegramMessage(env, admin, [
     "[Discord 알림 구독 신청]", "신청 번호: " + row.id, "성명: " + row.applicant_name,
     "Discord 사용자 ID: " + row.discord_user_id, "접수: " + row.requested_at,
   ].join("\n"), [[
     { text: "승인", callback_data: "discord-name:approve:" + row.id },
     { text: "거절", callback_data: "discord-name:reject:" + row.id },
   ]]);
+  await env.DB.prepare("UPDATE discord_webhook_subscriptions SET admin_message_id = ?1 WHERE id = ?2")
+    .bind(messageId, row.id).run();
 }
 
 export async function handleDiscordAdminCommand(env: Env, chatId: string, name: string, args: string[]): Promise<boolean> {
@@ -45,7 +47,7 @@ export async function handleDiscordAdminCommand(env: Env, chatId: string, name: 
   return true;
 }
 
-async function removeStoredWebhook(env: Env, sealed: string): Promise<boolean> {
+export async function removeStoredWebhook(env: Env, sealed: string): Promise<boolean> {
   if (!env.DISCORD_WEBHOOK_KEY) return false;
   try {
     return await removeWebhook(await openWebhook(sealed, env.DISCORD_WEBHOOK_KEY));
@@ -97,7 +99,7 @@ export async function handleDiscordCallback(env: Env, callback: TelegramCallback
       "WHERE id = ?1 AND approved_at IS NULL AND applicant_name IS NOT NULL " +
       "AND (SELECT COUNT(*) FROM discord_webhook_subscriptions WHERE approved_at IS NOT NULL) < ?3",
     ).bind(id, new Date().toISOString(), maxSubscribers(env)).run();
-    if (result.meta.changes !== 1) {
+    if ((result.meta.changes ?? 0) < 1) {
       await answerTelegramCallback(env, callback.id, "이미 처리됐거나 Discord 구독 한도에 도달했습니다.");
       return true;
     }
@@ -121,7 +123,7 @@ async function notifyAdmin(env: Env, now: string): Promise<void> {
       "UPDATE discord_webhook_subscriptions SET notify_after = ?2 " +
       "WHERE id = ?1 AND approved_at IS NULL AND notified_at IS NULL AND notify_after <= ?3",
     ).bind(row.id, new Date(Date.now() + 120_000).toISOString(), now).run();
-    if (lease.meta.changes !== 1) continue;
+    if ((lease.meta.changes ?? 0) < 1) continue;
     try {
       await sendRequest(env, admin, row);
       await env.DB.prepare("UPDATE discord_webhook_subscriptions SET notified_at = ?2 WHERE id = ?1")
@@ -157,7 +159,7 @@ async function deliver(env: Env, delivery: Delivery, key: string, now: string): 
     "UPDATE discord_webhook_deliveries SET attempts = attempts + 1, next_attempt_at = ?3 " +
     "WHERE subscription_id = ?1 AND notice_id = ?2 AND attempts = ?4 AND sent_at IS NULL AND next_attempt_at <= ?5",
   ).bind(delivery.subscription_id, delivery.notice_id, new Date(Date.now() + 120_000).toISOString(), delivery.attempts, now).run();
-  if (lease.meta.changes !== 1) return;
+  if ((lease.meta.changes ?? 0) < 1) return;
   let retry = Math.min(3600, 60 * 2 ** Math.min(delivery.attempts, 6));
   try {
     const hook = await openWebhook(delivery.sealed_webhook, key);

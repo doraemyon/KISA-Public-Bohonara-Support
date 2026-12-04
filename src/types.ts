@@ -1,5 +1,9 @@
 export interface Env {
   DB: D1Database;
+  MANAGEMENT_ENABLED?: string;
+  MANAGEMENT_ADMIN_EMAIL?: string;
+  MANAGEMENT_ACCESS_AUD?: string;
+  MANAGEMENT_ACCESS_ISSUER?: string;
   DISCORD_SIGNUP_LIMITER: RateLimit;
   TELEGRAM_SIGNUP_LIMITER: RateLimit;
   TELEGRAM_BOT_TOKEN: string;

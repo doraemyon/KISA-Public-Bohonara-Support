@@ -23,6 +23,7 @@ import { completeDiscordSignup, resumeDiscordSignup, startDiscordSignup, submitD
 import { dispatchNoticePublication } from "./notice-dispatch";
 import { noticeKeyboard, serveNoticePage } from "./notice-pages";
 import { handleNoticePublication } from "./notice-storage";
+import { handleManagement } from "./management";
 import { renderOnboardingPage } from "./onboarding";
 import { fetchKisaAttachmentIds, parseKisaRss } from "./rss";
 import {
@@ -107,7 +108,7 @@ async function subscribeWithCode(env: Env, chatId: string, code: string): Promis
   )
     .bind(chatId, now, maxSubscribers(env))
     .run();
-  if ((inserted.meta.changes ?? 0) !== 1) {
+  if ((inserted.meta.changes ?? 0) < 1) {
     await env.DB.prepare(
       "UPDATE invite_codes SET used_count = MAX(0, used_count - 1) WHERE code_hash = ?1",
     )
@@ -497,6 +498,11 @@ async function processPendingDeliveries(env: Env): Promise<void> {
 async function cleanupExpiredData(env: Env): Promise<void> {
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   await env.DB.batch([
+    env.DB.prepare(`UPDATE directory_records SET applicant_name=NULL,display_name=NULL,username=NULL
+      WHERE ended_at < ?1 AND (applicant_name IS NOT NULL OR display_name IS NOT NULL OR username IS NOT NULL)`)
+      .bind(thirtyDaysAgo),
+    env.DB.prepare("DELETE FROM management_audit WHERE created_at < ?1")
+      .bind(new Date(Date.now() - 90 * 86400_000).toISOString()),
     env.DB.prepare(
       "DELETE FROM invite_codes WHERE expires_at < ?1 OR revoked_at < ?1",
     ).bind(thirtyDaysAgo),
@@ -537,6 +543,9 @@ export default {
       }
       url.protocol = "https:";
       return Response.redirect(url.href, 308);
+    }
+    if (url.pathname === "/dash" || url.pathname.startsWith("/dash/")) {
+      return handleManagement(request, env, _ctx);
     }
     if (url.pathname === "/internal/notice-publication") {
       return handleNoticePublication(request, env);

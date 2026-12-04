@@ -145,7 +145,7 @@ export async function startDiscordSignup(request: Request, env: Env): Promise<Re
     "INSERT INTO discord_signup_states (state_hash, expires_at) SELECT ?1, ?2 " +
     "WHERE (SELECT COUNT(*) FROM discord_signup_states WHERE expires_at > ?3) < 100",
   ).bind(await sha256(state), new Date(now + STATE_TTL_SECONDS * 1000).toISOString(), new Date(now).toISOString()).run();
-  if (stored.meta.changes !== 1) return signupPage("신청 대기 중", "잠시 후 다시 시도해 주세요.", 429);
+  if ((stored.meta.changes ?? 0) < 1) return signupPage("신청 대기 중", "잠시 후 다시 시도해 주세요.", 429);
 
   const authorize = new URL("/oauth2/authorize", DISCORD_ORIGIN);
   authorize.search = new URLSearchParams({
@@ -210,7 +210,7 @@ export async function submitDiscordName(request: Request, env: Env): Promise<Res
     "WHERE name_state_hash = ?1 AND name_expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now') " +
     "AND applicant_name IS NULL AND approved_at IS NULL",
   ).bind(hash, name, new Date().toISOString()).run();
-  return stored.meta.changes === 1 ? signupAccepted() : expired();
+  return (stored.meta.changes ?? 0) > 0 ? signupAccepted() : expired();
 }
 
 async function registerChannel(env: Env, config: SignupConfig, code: string, name: string | null): Promise<Response> {
@@ -252,7 +252,7 @@ async function registerChannel(env: Env, config: SignupConfig, code: string, nam
         "WHERE id = ?1 AND approved_at IS NULL AND applicant_name IS NULL AND name_state_hash IS NULL " +
         "AND (SELECT COUNT(*) FROM discord_webhook_subscriptions WHERE requested_at >= ?8 AND id <> ?1) < ?9",
       ).bind(legacy.id, hook.channel_id, sealed, name, requestedAt, nameStateHash, nameExpiresAt, oneHourAgo, hourlyLimit).run();
-      saved = result.meta.changes === 1;
+      saved = (result.meta.changes ?? 0) > 0;
       if (saved) {
         try {
           await removeWebhook(await openWebhook(legacy.sealed_webhook, config.key));
@@ -272,7 +272,7 @@ async function registerChannel(env: Env, config: SignupConfig, code: string, nam
         identity.id, hook.channel_id, sealed, name, requestedAt, nameStateHash, nameExpiresAt,
         maxPendingApplications(env), oneHourAgo, hourlyLimit,
       ).run();
-      saved = result.meta.changes === 1;
+      saved = (result.meta.changes ?? 0) > 0;
     }
     if (!saved) {
       return signupPage("알림 신청을 추가할 수 없음", "이미 신청한 계정이나 채널인지 확인해 주세요. 신규 신청 한도에 도달한 경우 나중에 다시 시도할 수 있습니다.", 409, { clearCookie: true });
@@ -333,7 +333,7 @@ export async function completeDiscordSignup(request: Request, env: Env): Promise
       "UPDATE discord_signup_states SET sealed_callback_code = COALESCE(sealed_callback_code, ?2) " +
       "WHERE state_hash = ?1 AND expires_at > ?3",
     ).bind(hash, sealed, new Date().toISOString()).run();
-    if (stored.meta.changes === 1) return signupRedirect(DISCORD_RESUME_PATH);
+    if ((stored.meta.changes ?? 0) > 0) return signupRedirect(DISCORD_RESUME_PATH);
     return signupPage("신청 시간이 만료됨", "가입 페이지에서 다시 신청해 주세요.", 400);
   }
   const record = await env.DB.prepare(
