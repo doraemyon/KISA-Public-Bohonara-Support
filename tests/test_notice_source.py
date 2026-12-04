@@ -19,7 +19,15 @@ class NoticeSourceTests(unittest.TestCase):
   self.patch=mock.patch.object(process_notice,"SITE_ROOT",self.site);self.patch.start()
   self.clock=mock.patch.object(notice_retention,"today",return_value=date(2026,12,4));self.clock.start()
   self.now=datetime(2026,12,4,0,0,tzinfo=timezone.utc)
- def tearDown(self): self.clock.stop();self.patch.stop();self.temp.cleanup()
+  self.probe_patch=mock.patch.object(notice_source,"probe_source",side_effect=self.source_response)
+  self.probe=self.probe_patch.start()
+ def tearDown(self): self.probe_patch.stop();self.clock.stop();self.patch.stop();self.temp.cleanup()
+ def source_response(self,url):
+  _,id=process_notice.validate_notice_url(url)
+  if id!="333":return notice_source.SourceProbe("removed",evidence="KISA empty notice template")
+  text=(self.site/"notices/333/ko/notice.txt").read_text(encoding="utf-8")
+  _,body=process_notice.korean_document_parts(text)
+  return notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring",body,"2026-12-03",[]),"valid source document")
  def save(self,id,title="Spring",body="CVE-1 / version 1 / version 2",published="2026-12-03",number=2664):
   directory=self.site/"notices"/id;directory.mkdir(parents=True)
   meta={"notice_id":id,"title":title,"english_title":title,"published_date":published,"board_number":number,
@@ -33,16 +41,11 @@ class NoticeSourceTests(unittest.TestCase):
   return notice_catalog.Notice(id,title,f"https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId={id}",published,number)
  def meta(self,id):return notice_retention.metadata_for(self.site,id)
  def reconcile(self,rows,seconds=0):return notice_source.reconcile(rows,date(2026,11,28),date(2026,12,4),now=self.now+timedelta(seconds=seconds))
- def test_repost_keeps_current_id_and_retires_old_duplicate_after_two_spaced_checks(self):
+ def test_repost_and_removed_source_are_reflected_in_the_same_periodic_check(self):
   self.save("111");self.save("222",title="CISA",body="CVE-2 other body");self.save("333")
-  rows=[self.entry()]
-  self.assertEqual(self.reconcile(rows),[])
-  self.assertEqual(self.reconcile(rows,30),[])
-  self.assertTrue((self.site/"notices/111/ko/notice.txt").exists())
-  self.assertEqual(self.reconcile(rows,61),["111","222"])
+  self.assertEqual(self.reconcile([self.entry()]),["111","222"])
   self.assertEqual(self.meta("111")["replacement_notice_id"],"333")
   self.assertIsNone(self.meta("222")["replacement_notice_id"])
-  self.assertEqual(self.meta("222")["title"],"CISA")
   self.assertFalse((self.site/"notices/111/ko/notice.txt").exists())
   self.assertTrue((self.site/"notices/333/en/notice.txt").exists())
   self.assertEqual([row["notice_id"] for row in process_notice.stored_notice_entries()],["333"])
@@ -52,7 +55,12 @@ class NoticeSourceTests(unittest.TestCase):
   self.assertIsNone(self.meta("111")["replacement_notice_id"])
  def test_temporarily_missing_notice_recovers_without_deletion_and_stable_scan_does_not_commit_churn(self):
   self.save("111");self.save("333")
-  self.reconcile([self.entry()]);self.reconcile([self.entry("111",2665),self.entry()],61)
+  original=self.source_response
+  self.probe.side_effect=lambda url: notice_source.SourceProbe("unknown",evidence="HTTP 503") if url.endswith("nttId=111") else original(url)
+  self.reconcile([self.entry()])
+  self.assertTrue((self.site/"notices/111/ko/notice.txt").exists())
+  self.probe.side_effect=lambda url: notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","CVE-1 / version 1 / version 2","2026-12-03",[])) if url.endswith("nttId=111") else original(url)
+  self.reconcile([self.entry("111",2665),self.entry()],61)
   self.assertEqual(self.meta("111")["source_status"],"active")
   self.assertNotIn("source_missing_since",self.meta("111"))
   before=(self.site/"notices/111/metadata.json").read_text()
@@ -76,9 +84,12 @@ class NoticeSourceTests(unittest.TestCase):
   self.reconcile([self.entry()]);self.reconcile([self.entry()],61)
   with mock.patch.dict("os.environ",{"NOTICE_URL":self.entry("111").url}),mock.patch.object(process_notice,"fetch_notice") as fetch:
    process_notice.main();fetch.assert_not_called()
+  original=self.source_response
+  self.probe.side_effect=lambda url: notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","CVE-1 / version 1 / version 2","2026-12-03",[])) if url.endswith("nttId=111") else original(url)
   self.reconcile([self.entry("111",2665),self.entry()],122)
   self.assertEqual(self.meta("111")["source_status"],"active")
-  self.assertIn("source_restored_at",self.meta("111"))
+  self.assertIn("source_hold_at",self.meta("111"))
+  self.assertNotIn("source_restored_at",self.meta("111"))
   self.assertFalse(recover_missing_notices.is_complete("111"))
  def test_title_changes_in_the_current_board_force_refresh(self):
   self.save("333",title="Old title")
@@ -109,5 +120,110 @@ class NoticeSourceTests(unittest.TestCase):
   self.assertEqual([row["id"] for row in requests if row["kind"]=="document"],["333"])
   self.assertEqual(requests[-1]["withdrawn"][0]["id"],"111")
   self.assertNotIn('data-notice-id="111"',requests[-1]["html"])
+
+ def test_same_id_restored_with_identical_title_date_and_number_is_still_reverified(self):
+  self.save("111");self.save("333")
+  meta=self.meta("111");meta["source_identity_verified_for"]=notice_source.identity_key(self.entry("111"))
+  notice_source.write(self.site/"notices/111/metadata.json",meta)
+  self.reconcile([self.entry()]);self.probe.reset_mock()
+  original=self.source_response
+  self.probe.side_effect=lambda url: notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","CVE-999 / changed fixed version","2026-12-03",[])) if url.endswith("nttId=111") else original(url)
+  self.reconcile([self.entry("111"),self.entry("333",2663)],300)
+  self.assertTrue(any(call.args[0].endswith("nttId=111") for call in self.probe.call_args_list))
+  meta=self.meta("111")
+  self.assertTrue(meta["source_refresh_required"]);self.assertIn("source_hold_at",meta)
+  self.assertNotEqual(meta["source_body_sha256"],meta["source_current_body_sha256"])
+
+ def test_reused_number_always_checks_live_body_even_when_title_and_id_look_unchanged(self):
+  self.save("111");self.save("333")
+  self.probe.side_effect=lambda url: notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","CVE-999 / version 3 / version 4","2026-12-03",[])) if url.endswith("nttId=333") else notice_source.SourceProbe("removed",evidence="HTTP 404")
+  self.reconcile([self.entry()])
+  meta=self.meta("333")
+  self.assertTrue(meta["source_refresh_required"])
+  self.assertNotEqual(meta["source_current_body_sha256"],meta["source_body_sha256"])
+  self.assertIsNone(self.meta("111")["replacement_notice_id"])
+  self.assertFalse(recover_missing_notices.is_complete("333"))
+  self.assertEqual(process_notice.stored_notice_entries(),[])
+  with self.assertRaises(RuntimeError):publish_archive.document(self.site/"notices/333")
+
+ def test_an_unverified_repost_is_not_restored_or_reused_during_a_source_outage(self):
+  self.save("111");self.save("333")
+  self.probe.return_value=notice_source.SourceProbe("unknown",evidence="HTTP 429");self.probe.side_effect=None
+  self.assertEqual(self.reconcile([self.entry()]),[])
+  self.assertTrue(self.meta("333")["source_verification_pending"])
+  self.assertTrue(self.meta("333")["source_refresh_required"])
+  self.assertEqual(self.meta("111")["source_status"],"missing")
+  self.assertTrue((self.site/"notices/111/en/notice.txt").exists())
+
+ def test_stable_scans_do_not_refetch_bodies_or_call_translation(self):
+  self.save("111");self.save("333");self.reconcile([self.entry()]);self.probe.reset_mock()
+  before=(self.site/"notices/333/metadata.json").read_text()
+  with mock.patch.object(process_notice,"english_document") as translation:
+   self.reconcile([self.entry()],300)
+  self.probe.assert_not_called();translation.assert_not_called()
+  self.assertEqual(before,(self.site/"notices/333/metadata.json").read_text())
+
+ def test_source_probe_budget_defers_uncertain_candidates_without_removing_them(self):
+  for id in range(1000,1025):self.save(str(id))
+  self.save("333")
+  removed=self.reconcile([self.entry()])
+  self.assertEqual(self.probe.call_count,notice_source.MAX_SOURCE_PROBES)
+  self.assertLess(len(removed),25)
+  self.assertTrue(any(self.meta(str(id))["source_status"]=="missing" for id in range(1000,1025)))
+
+ def test_a_mismatched_board_title_prevents_generation_before_translation(self):
+  self.save("333");meta=self.meta("333");meta["source_expected_title"]="Verified board title"
+  notice_source.write(self.site/"notices/333/metadata.json",meta)
+  with mock.patch.dict("os.environ",{"NOTICE_URL":self.entry().url,"NOTICE_TITLE":"RSS title"}),mock.patch.object(process_notice,"fetch_notice",return_value=process_notice.NoticeDocument("Different title","valid sufficiently long body","2026-12-03",[])),mock.patch.object(process_notice,"english_document") as translation:
+   with self.assertRaisesRegex(RuntimeError,"title changed"):process_notice.main()
+   translation.assert_not_called()
+
+ def test_refresh_hold_is_cleared_only_after_writing_both_languages(self):
+  self.save("333",title="Old title");self.reconcile([self.entry()])
+  hold=self.meta("333")["source_hold_at"]
+  process_notice.write_notice("333",self.entry().url,"Spring","Spring","2026-12-03",process_notice.korean_document("Spring","CVE-1 / version 1 / version 2"),"Title:\nSpring\nSummary:\nEnglish summary\nBody:\nValid English body", "test",attachments=[],board_number=2664,board_number_known=True)
+  meta=self.meta("333")
+  self.assertFalse(meta["source_refresh_required"])
+  self.assertNotIn("source_hold_at",meta)
+  self.assertGreater(datetime.fromisoformat(meta["source_restored_at"].replace("Z","+00:00")),datetime.fromisoformat(hold.replace("Z","+00:00")))
+  self.assertTrue(recover_missing_notices.is_complete("333"))
+
+ def test_an_unknown_html_error_is_not_a_deletion_but_kisa_empty_template_is(self):
+  self.probe_patch.stop()
+  response=mock.MagicMock();response.__enter__.return_value=response;response.geturl.return_value=self.entry().url
+  with mock.patch.object(notice_source.urllib.request,"urlopen",return_value=response):
+   response.read.return_value=b'<html>upstream unavailable</html>'
+   self.assertEqual(notice_source.probe_source(self.entry().url).state,"unknown")
+   response.read.return_value=b'<section id="View"><input name="nttId" value="0"></section>'
+   self.assertEqual(notice_source.probe_source(self.entry().url).state,"removed")
+  self.probe_patch.start()
+
+ def test_generator_rejects_a_different_html_notice_id(self):
+  response=mock.MagicMock();response.__enter__.return_value=response;response.geturl.return_value=self.entry().url
+  response.read.return_value=b'<section id="View"><input name="nttId" value="444"></section>'
+  with mock.patch.object(process_notice.urllib.request,"urlopen",return_value=response):
+   with self.assertRaisesRegex(RuntimeError,"identity"):process_notice.fetch_notice(self.entry().url)
+
+ def test_pending_source_list_verification_cannot_clear_a_refresh_hold(self):
+  self.save("333");meta=self.meta("333");meta.update(source_status="missing",source_refresh_required=True,source_hold_at="2026-12-04T00:00:00Z")
+  notice_source.write(self.site/"notices/333/metadata.json",meta)
+  with mock.patch.dict("os.environ",{"NOTICE_URL":self.entry().url,"NOTICE_TITLE":"Spring"}),mock.patch.object(process_notice,"fetch_notice") as fetch:
+   with self.assertRaisesRegex(RuntimeError,"source-list verification"):process_notice.main()
+   fetch.assert_not_called()
+
+ def test_old_pinned_rows_do_not_create_new_recovery_requests(self):
+  self.save("333")
+  pinned=self.entry("222",None,"Old pinned notice",date(2026,1,1))
+  with mock.patch.object(notice_catalog,"fetch_page",return_value=[pinned,self.entry()]),mock.patch.object(recover_missing_notices,"recent_notices",return_value=[]),mock.patch.object(recover_missing_notices.recovery_queue,"QUEUE_PATH",Path(self.temp.name)/"queue.json"):
+   self.assertEqual(recover_missing_notices.reconcile(False,rss_only=True),[])
+   self.assertEqual(recover_missing_notices.recovery_queue.load_queue(),[])
+
+ def test_http_429_and_503_are_deferred_but_404_is_removed(self):
+  self.probe_patch.stop()
+  import urllib.error
+  for code,state in ((429,"unknown"),(503,"unknown"),(403,"unknown"),(404,"removed"),(410,"removed")):
+   with mock.patch.object(notice_source.urllib.request,"urlopen",side_effect=urllib.error.HTTPError(self.entry().url,code,"test",{},None)):
+    self.assertEqual(notice_source.probe_source(self.entry().url).state,state)
+  self.probe_patch.start()
 
 if __name__=="__main__":unittest.main()

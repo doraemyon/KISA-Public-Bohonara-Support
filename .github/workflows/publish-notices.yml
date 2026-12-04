@@ -69,6 +69,10 @@ jobs:
           fi
           python3 scripts/recover_missing_notices.py "${args[@]}"
 
+      - name: Reflect verified source removals before translation
+        if: steps.discover.outputs.source_changes == 'true'
+        run: python3 scripts/publish_archive.py
+
       - name: Try online translation immediately
         id: fast
         if: env.NOTICE_URL != ''

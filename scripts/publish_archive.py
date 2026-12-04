@@ -67,7 +67,7 @@ def package(payload: dict) -> tuple[str, bytes]:
 
 def document(path: Path) -> tuple[str, bytes]:
     meta = json.loads((path / "metadata.json").read_text(encoding="utf-8"))
-    if meta.get("notice_id") != path.name or meta.get("translation_status", "complete") != "complete":
+    if meta.get("notice_id") != path.name or meta.get("translation_status", "complete") != "complete" or meta.get("source_refresh_required"):
         raise RuntimeError(f"Notice {path.name} does not have a complete bilingual record.")
     files = {name: (path / relative).read_text(encoding="utf-8") for name, relative in FILES.items()}
     if not all(text.strip() for text in files.values()):
@@ -119,6 +119,7 @@ def main() -> None:
     total = 0
     expired = []
     withdrawn = []
+    updating = []
     for path in sorted((site / "notices").iterdir()):
         if not path.is_dir() or not re.fullmatch(r"[0-9]{1,20}", path.name):
             continue
@@ -130,12 +131,15 @@ def main() -> None:
         if notice_retention.is_expired(metadata):
             expired.append({"id": path.name, "publishedDate": metadata["published_date"]})
             continue
+        if metadata.get("source_refresh_required"):
+            updating.append({"id": path.name, "at": metadata["source_hold_at"]})
+            continue
         digest, body = document(path)
         total += 1
         if manifest["documents"].get(path.name) != digest:
             pending.append(body)
 
-    if not total and not expired and not withdrawn:
+    if not total and not expired and not withdrawn and not updating:
         raise RuntimeError("There are no notice records to publish safely.")
 
     # Never advance the public index until every listed document has been stored.
@@ -149,16 +153,19 @@ def main() -> None:
     unseen_expiry = any(item["id"] not in manifest.get("expired", []) for item in expired)
     cleanup = manifest.get("retentionDay") != notice_retention.today().isoformat() or unseen_expiry
     source_changes = any(manifest.get("withdrawn", {}).get(item["id"]) != item["at"] for item in withdrawn)
-    if cleanup or source_changes:
+    refresh_changes = any(manifest.get("updating", {}).get(item["id"]) != item["at"] for item in updating)
+    if cleanup or source_changes or refresh_changes:
         payload = json.loads(body)
         if cleanup:
             payload["expired"] = expired
         if source_changes:
             payload["withdrawn"] = withdrawn
+        if refresh_changes:
+            payload["updating"] = updating
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         if len(body) > 1_800_000:
             raise RuntimeError("The retained index and expiry batch exceed the publication limit.")
-    if (manifest["index"] != digest or cleanup or source_changes) and request_json(url, jwt, body, stage="D1 index and retention publication").get("ok") is not True:
+    if (manifest["index"] != digest or cleanup or source_changes or refresh_changes) and request_json(url, jwt, body, stage="D1 index and retention publication").get("ok") is not True:
         raise RuntimeError("Worker did not acknowledge the index and retention cleanup.")
     print(f"Published {len(pending)} changed bilingual notices; {total} ready in D1.")
 

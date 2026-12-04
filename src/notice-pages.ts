@@ -256,13 +256,14 @@ export async function serveNoticePage(url: URL, env: Env): Promise<Response | nu
     if (statusId) {
       if (await hasNoticeDocument(env.DB,statusId)) return publicationResponse(200);
       const removal = await findNoticeRemoval(env.DB,statusId);
-      return publicationResponse(removal ? 410 : 404,removal?.reason === "withdrawn");
+      return publicationResponse(removal?.reason === "updating" ? 404 : removal ? 410 : 404,removal?.reason === "withdrawn");
     }
     const body = index
       ? await findNoticeIndex(env.DB)
       : await findNoticeDocument(env.DB, document![1], language!, text);
     if (body === null) {
       const removal = id ? await findNoticeRemoval(env.DB,id) : null;
+      if (removal?.reason === "updating") return unavailable(503);
       if (id && language && removal) return expiredNotice(id, language, text, removal);
       return unavailable(index ? 503 : 404);
     }

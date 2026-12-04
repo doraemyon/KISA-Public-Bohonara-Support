@@ -144,6 +144,42 @@ describe("one-year notice retention", () => {
     db.sql.close();
   });
 
+  it("holds changed source pages, blocks stale translations and restores both languages together", async () => {
+    const db=database();
+    db.sql.exec("INSERT INTO notices VALUES('222','Current notice','https://www.boho.or.kr/','2026-12-04','2026-12-04'); INSERT INTO deliveries(notice_id,chat_id,status,next_attempt_at) VALUES('222','1','pending','2026-12-04');");
+    const held={kind:"index",html:"verified list only",digest:"e".repeat(64),updating:[{id:"222",at:"2026-12-04T00:00:00.100Z"}]};
+    expect((await handleNoticePublication(request(held),envFor(db))).status).toBe(200);
+    expect(db.sql.prepare("SELECT 1 FROM notice_documents WHERE notice_id='222'").get()).toBeUndefined();
+    expect(db.sql.prepare("SELECT status FROM deliveries WHERE notice_id='222'").get().status).toBe("pending");
+    const page=await serveNoticePage(new URL("/notices/222/ko/",origin),envFor(db));
+    expect(page.status).toBe(503);expect(await page.text()).toContain("공지 문서를 준비");
+    const status=await serveNoticePage(new URL("/notices/222/status.json",origin),envFor(db));
+    expect(status.status).toBe(404);expect(await status.json()).toEqual({state:"pending"});
+    const manifest=await handleNoticePublication(new Request(origin+"/internal/notice-publication"),envFor(db));
+    expect(await manifest.json()).toMatchObject({expired:[],updating:{"222":"2026-12-04T00:00:00.100Z"}});
+    const stale={kind:"document",id:"222",digest:"f".repeat(64),koHtml:"new-ko",enHtml:"new-en",koText:"new-ko-text",enText:"new-en-text"};
+    await handleNoticePublication(request(stale),envFor(db));
+    expect(db.sql.prepare("SELECT 1 FROM notice_documents WHERE notice_id='222'").get()).toBeUndefined();
+    await handleNoticePublication(request({...stale,restoreWithdrawnAt:"2026-12-04T00:00:00.099Z"}),envFor(db));
+    expect(db.sql.prepare("SELECT 1 FROM notice_documents WHERE notice_id='222'").get()).toBeUndefined();
+    expect((await handleNoticePublication(request({...stale,enText:"",restoreWithdrawnAt:"2026-12-04T00:00:00.101Z"}),envFor(db))).status).toBe(400);
+    await handleNoticePublication(request({...stale,restoreWithdrawnAt:"2026-12-04T00:00:00.101Z"}),envFor(db));
+    expect(db.sql.prepare("SELECT ko_html,en_html FROM notice_documents WHERE notice_id='222'").get()).toMatchObject({ko_html:"new-ko",en_html:"new-en"});
+    expect(db.sql.prepare("SELECT 1 FROM notice_expirations WHERE notice_id='222'").get()).toBeUndefined();
+    expect(db.sql.prepare("SELECT status FROM deliveries WHERE notice_id='111'").get().status).toBe("sent");
+    db.sql.close();
+  });
+
+  it("rejects contradictory source states and allows retention to supersede a temporary update hold", async () => {
+    const db=database();const at="2026-12-04T00:00:00Z";
+    const held={kind:"index",html:"list",digest:"e".repeat(64),updating:[{id:"111",at}]};
+    expect((await handleNoticePublication(request({...held,withdrawn:[{id:"111",at,replacementId:null}]}),envFor(db))).status).toBe(400);
+    expect((await handleNoticePublication(request({...held,updating:[{id:"../111",at}]}),envFor(db))).status).toBe(400);
+    await handleNoticePublication(request(held),envFor(db));await handleNoticePublication(request(expiry()),envFor(db));
+    expect(db.sql.prepare("SELECT reason FROM notice_expirations WHERE notice_id='111'").get().reason).toBe("retention");
+    db.sql.close();
+  });
+
   it("returns an expiry page, source link and 410 for both languages, downloads and status without polling", async () => {
     const db = database(); await handleNoticePublication(request(expiry()), envFor(db));
     for (const language of ["ko", "en"]) {

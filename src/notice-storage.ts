@@ -1,7 +1,7 @@
 import { publicSiteUrl } from "./config";
 import { isNoticePublisher } from "./github-oidc";
 import { expiredNoticeBatch, expiredPublishedDate, retentionDay } from "./notice-retention";
-import { sourceWithdrawals } from "./notice-source";
+import { sourceWithdrawals, sourceRefreshes } from "./notice-source";
 import type { Env } from "./types";
 
 const MAX_PUBLICATION_BYTES = 1_800_000;
@@ -76,8 +76,9 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
     ]);
     return json({
       index: index.results[0]?.digest ?? "",
-      expired: expired.results.filter(row => row.reason !== "withdrawn").map(row => row.notice_id),
+      expired: expired.results.filter(row => row.reason === "retention").map(row => row.notice_id),
       withdrawn: Object.fromEntries(expired.results.filter(row => row.reason === "withdrawn").map(row => [row.notice_id,row.expired_at])),
+      updating: Object.fromEntries(expired.results.filter(row => row.reason === "updating").map(row => [row.notice_id,row.expired_at])),
       retentionDay: retention.results[0]?.value ?? "",
       documents: Object.fromEntries(documents.results.map((row) => [row.notice_id, row.digest])),
     });
@@ -101,23 +102,33 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
        ON CONFLICT (id) DO UPDATE SET digest = excluded.digest, html = excluded.html
        WHERE notice_archive_index.digest <> excluded.digest`,
     ).bind(digest, record.html);
-    if (record.expired !== undefined || record.withdrawn !== undefined) {
+    if (record.expired !== undefined || record.withdrawn !== undefined || record.updating !== undefined) {
       const expired = expiredNoticeBatch(record.expired ?? []);
       const withdrawn = sourceWithdrawals(record.withdrawn ?? []);
-      if (!expired || !withdrawn) return json({ ok: false }, 400);
+      const updating = sourceRefreshes(record.updating ?? []);
+      if (!expired || !withdrawn || !updating) return json({ ok: false }, 400);
+      const updatingIds = new Set(updating.map(item => item.id));
+      if (withdrawn.some(item => updatingIds.has(item.id))) return json({ok:false},400);
       const encoded = JSON.stringify(expired);
       const source = JSON.stringify(withdrawn);
       // D1 batch is atomic: expiry records, deletion and the public index advance together.
-      // Notification tables and their deduplication records are never touched here.
+      // Sent records stay intact; only unsent withdrawn notices are suppressed.
       await env.DB.batch([
         env.DB.prepare(`INSERT INTO notice_expirations (notice_id, published_date, expired_at)
           SELECT json_extract(value, '$.id'), json_extract(value, '$.publishedDate'), ?2
-          FROM json_each(?1) WHERE true ON CONFLICT (notice_id) DO NOTHING`)
+          FROM json_each(?1) WHERE true ON CONFLICT (notice_id) DO UPDATE SET
+          published_date=excluded.published_date,expired_at=excluded.expired_at,reason='retention',replacement_id=NULL
+          WHERE notice_expirations.reason='updating'`)
           .bind(encoded, new Date().toISOString()),
         env.DB.prepare(`INSERT INTO notice_expirations (notice_id,published_date,expired_at,reason,replacement_id)
           SELECT json_extract(value,'$.id'),'',json_extract(value,'$.at'),'withdrawn',json_extract(value,'$.replacementId')
           FROM json_each(?1) WHERE true ON CONFLICT(notice_id) DO UPDATE SET expired_at=excluded.expired_at,
-          replacement_id=excluded.replacement_id WHERE notice_expirations.reason='withdrawn' AND notice_expirations.expired_at < excluded.expired_at`).bind(source),
+          replacement_id=excluded.replacement_id,reason='withdrawn' WHERE notice_expirations.reason IN ('withdrawn','updating') AND julianday(notice_expirations.expired_at) < julianday(excluded.expired_at)`).bind(source),
+        env.DB.prepare(`INSERT INTO notice_expirations(notice_id,published_date,expired_at,reason)
+          SELECT json_extract(value,'$.id'),'',json_extract(value,'$.at'),'updating' FROM json_each(?1) WHERE true
+          ON CONFLICT(notice_id) DO UPDATE SET expired_at=excluded.expired_at,reason='updating',replacement_id=NULL
+          WHERE notice_expirations.reason IN ('withdrawn','updating') AND julianday(notice_expirations.expired_at) < julianday(excluded.expired_at)`).bind(JSON.stringify(updating)),
+        env.DB.prepare(`DELETE FROM notice_documents WHERE notice_id IN (SELECT json_extract(value,'$.id') FROM json_each(?1))`).bind(JSON.stringify(updating)),
         env.DB.prepare(`DELETE FROM notice_documents WHERE notice_id IN
           (SELECT json_extract(value,'$.id') FROM json_each(?1) UNION SELECT json_extract(value,'$.id') FROM json_each(?2))`).bind(encoded,source),
         env.DB.prepare(`UPDATE deliveries SET status='skipped',sent_at=?2,last_error='source withdrawn'
@@ -152,10 +163,10 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
        WHERE notice_documents.digest <> excluded.digest`,
     ).bind(id, digest, koHtml, enHtml, koText, enText);
     const restored = record.restoreWithdrawnAt;
-    if (typeof restored === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(restored) &&
+    if (typeof restored === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(restored) &&
         Number.isFinite(Date.parse(restored)) && Date.parse(restored) <= Date.now()+60000) {
       await env.DB.batch([
-        env.DB.prepare("DELETE FROM notice_expirations WHERE notice_id=?1 AND reason='withdrawn' AND expired_at < ?2").bind(id,restored),
+        env.DB.prepare("DELETE FROM notice_expirations WHERE notice_id=?1 AND reason IN ('withdrawn','updating') AND julianday(expired_at) < julianday(?2)").bind(id,restored),
         document,
         env.DB.prepare(`UPDATE deliveries SET status='pending',sent_at=NULL,last_error=NULL,next_attempt_at=?2
           WHERE notice_id=?1 AND status='skipped' AND last_error='source withdrawn'

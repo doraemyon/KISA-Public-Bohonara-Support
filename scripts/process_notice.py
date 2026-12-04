@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import html
+from hashlib import sha256
+from datetime import datetime, timezone, timedelta
 import json
 import os
 import re
@@ -372,10 +374,17 @@ def parse_notice_document(document: str) -> NoticeDocument:
     return NoticeDocument(title, body, published_date, parse_notice_attachments(view))
 
 
+def notice_fingerprint(title: str, body: str) -> str:
+    return sha256((normalize_inline(title) + "\n" + normalize_inline(body)).encode("utf-8")).hexdigest()
+
+def document_source_ids(root: Node) -> set[str]:
+    return {node.attrs.get("value", "") for node in walk(root)
+            if node.tag == "input" and "nttId" in (node.attrs.get("name"), node.attrs.get("id"))}
+
 def fetch_notice(url: str) -> NoticeDocument:
     request = urllib.request.Request(
         url,
-        headers={"User-Agent": "kisa-notice-formatter/1.0 (+GitHub Actions)"},
+        headers={"User-Agent": "kisa-notice-formatter/1.0 (+GitHub Actions)", "Cache-Control": "no-cache"},
     )
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
@@ -392,6 +401,10 @@ def fetch_notice(url: str) -> NoticeDocument:
         document = raw.decode("utf-8-sig")
     except UnicodeDecodeError as error:
         fail(f"KISA page was not valid UTF-8: {error}")
+    parser = DocumentParser(); parser.feed(document)
+    identities = document_source_ids(parser.root)
+    if identities != {validate_notice_url(url)[1]}:
+        fail("KISA returned a different or removed source notice identity.")
     return parse_notice_document(document)
 
 
@@ -1297,7 +1310,7 @@ def stored_notice_entries() -> list[dict[str, str | bool]]:
         except (OSError, json.JSONDecodeError):
             metadata = {}
 
-        if notice_retention.is_expired(metadata) or metadata.get("source_status") == "withdrawn":
+        if notice_retention.is_expired(metadata) or metadata.get("source_status") == "withdrawn" or metadata.get("source_refresh_required"):
             continue
         title = str(metadata.get("title", "")).strip()
         korean_text = metadata_path.parent / "ko" / "notice.txt"
@@ -1570,6 +1583,19 @@ def write_notice(
     previous = notice_retention.metadata_for(SITE_ROOT, notice_id)
     metadata.update({key: value for key, value in previous.items() if key.startswith("source_")})
     metadata["source_refresh_required"] = False
+    metadata["source_verification_pending"] = False
+    original_title, original_body = korean_document_parts(korean)
+    metadata["source_body_sha256"] = notice_fingerprint(original_title, original_body)
+    metadata["source_current_body_sha256"] = metadata["source_body_sha256"]
+    metadata["source_body_verified_at"] = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    if board_number_known:
+        identity = [notice_id, board_number, korean_title, published_date]
+        metadata["source_identity_verified_for"] = sha256(json.dumps(identity, ensure_ascii=False).encode("utf-8")).hexdigest()
+    hold = previous.get("source_hold_at") or previous.get("source_withdrawn_at")
+    if hold:
+        restored_at = max(datetime.now(timezone.utc), datetime.fromisoformat(hold.replace("Z", "+00:00")) + timedelta(milliseconds=1))
+        metadata["source_restored_at"] = restored_at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        metadata.pop("source_hold_at", None)
     if board_number_known:
         metadata["board_number"] = board_number
     notice_directory = SITE_ROOT / "notices" / notice_id
@@ -1591,9 +1617,15 @@ def main() -> None:
         write_output("generation_status", "withdrawn")
         print(f"Notice {notice_id} is no longer on the official board; skipped.")
         return
+    if saved.get("source_status") == "missing":
+        fail("The notice is awaiting periodic source-list verification.")
     expected_title = required_env("NOTICE_TITLE")
     notice = fetch_notice(requested_url)
     title, body, published_date = notice.title, notice.body, notice.published_date
+    if saved.get("source_expected_title") and title != saved["source_expected_title"]:
+        fail("The source title changed after board verification; retry discovery before publication.")
+    if saved.get("source_published_date") and published_date != saved["source_published_date"]:
+        fail("The source date changed after board verification; retry discovery before publication.")
     if normalize_inline(expected_title) != title:
         print("WARNING: RSS title differed from the page title; using the page title.", file=sys.stderr)
 
@@ -1658,6 +1690,9 @@ def main() -> None:
             )
         except (OSError, RuntimeError, ValueError) as error:
             print(f"WARNING: Could not read the KISA board number: {error}", file=sys.stderr)
+
+    if board_entry and (board_entry.title != title or board_entry.published.isoformat() != published_date):
+        fail("The source changed during generation; retry discovery before publication.")
 
     write_notice(
         notice_id,

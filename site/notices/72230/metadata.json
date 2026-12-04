@@ -13,5 +13,6 @@
   "source_expected_title": "PHP 보안취약점(PHP2Shell) 관련 기업 보안 대응 수칙 (CVE-2026-109618, CVE-2026-109619)",
   "source_published_date": "2026-10-22",
   "source_refresh_required": false,
-  "board_number": 2575
+  "board_number": 2575,
+  "source_body_sha256": "8758ba18690587d3dfd6b66aad61aa6630acae88114f74d36eb814c77920aaa1"
 }

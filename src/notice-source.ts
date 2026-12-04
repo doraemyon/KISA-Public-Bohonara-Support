@@ -14,3 +14,9 @@ export function sourceWithdrawals(value:unknown):SourceWithdrawal[]|null {
 export async function findNoticeRemoval(db:D1Database,id:string):Promise<{reason:string;replacement_id:string|null}|null>{
  return db.prepare("SELECT reason,replacement_id FROM notice_expirations WHERE notice_id=?1").bind(id).first();
 }
+
+export function sourceRefreshes(value:unknown):{id:string;at:string}[]|null {
+ if(!Array.isArray(value))return null;
+ const checked=sourceWithdrawals(value.map(item=>item&&typeof item==="object"?{...item,replacementId:null}:item));
+ return checked?.map(({id,at})=>({id,at}))??null;
+}

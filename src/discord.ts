@@ -206,7 +206,7 @@ export async function processDiscordNotices(env: Env): Promise<void> {
       "SELECT s.id, n.notice_id, n.discovered_at FROM discord_webhook_subscriptions s " +
       "JOIN notices n ON n.discovered_at >= s.approved_at " +
       "WHERE n.discovered_at > (SELECT value FROM bot_state WHERE key = 'rss_initialized') " +
-      "AND NOT EXISTS (SELECT 1 FROM notice_expirations e WHERE e.notice_id=n.notice_id AND e.reason='withdrawn')",
+      "AND NOT EXISTS (SELECT 1 FROM notice_expirations e WHERE e.notice_id=n.notice_id AND e.reason IN ('withdrawn','updating'))",
     ),
   ]);
   const due = await env.DB.prepare(

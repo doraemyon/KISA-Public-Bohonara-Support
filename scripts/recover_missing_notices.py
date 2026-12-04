@@ -26,7 +26,8 @@ import recovery_queue
 RSS_URL = "https://www.boho.or.kr/kr/rss.do?bbsId=B0000133"
 KOREA = timezone(timedelta(hours=9))
 NOTICE_TIMEOUT = 120
-RUN_BUDGET = 18 * 60
+# Reserve job time for bounded source probes, offline setup and D1 publication.
+RUN_BUDGET = 15 * 60
 
 
 def three_months_before(day: date) -> date:
@@ -92,6 +93,7 @@ def reconcile(full_scan: bool, *, rss_only: bool = False) -> list[tuple[str, str
                 raise RuntimeError("The first source page changed during verification.")
             source_since = min(entry.published for entry in numbered) + timedelta(days=1)
             notice_source.reconcile(first_page, source_since, datetime.now(KOREA).date())
+            discovered.extend(entry.request() for entry in first_page if entry.ordinal is not None)
         except (OSError, RuntimeError, ValueError) as error:
             print(f"::warning::Source verification skipped; no removals applied: {error}")
     else:
@@ -126,8 +128,10 @@ def main(
     *, full_scan: bool = False, limit: int = 12,
     discover_only: bool = False, queued_only: bool = False, rss_only: bool = False,
 ) -> None:
+    before_source = notice_source.publication_state() if discover_only else {}
     missing = recovery_queue.load_queue() if queued_only else reconcile(full_scan, rss_only=rss_only)
     if discover_only:
+        recovery_queue.write_output("source_changes", str(before_source != notice_source.publication_state()).lower())
         recovery_queue.write_output("pending", str(len(missing)))
         print(f"Discovered {len(missing)} pending KISA notice(s).")
         return

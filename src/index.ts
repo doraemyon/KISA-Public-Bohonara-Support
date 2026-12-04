@@ -483,6 +483,7 @@ async function processPendingDeliveries(env: Env): Promise<void> {
      FROM deliveries d
      JOIN notices n ON n.notice_id = d.notice_id
      WHERE d.status = 'pending' AND d.next_attempt_at <= ?1
+       AND NOT EXISTS (SELECT 1 FROM notice_expirations e WHERE e.notice_id=d.notice_id)
      ORDER BY n.discovered_at, d.chat_id
      LIMIT ?2`,
   )
