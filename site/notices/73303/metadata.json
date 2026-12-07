@@ -14,5 +14,9 @@
   "source_current_body_sha256": "8ef552c2207d0338d03adfa59fd29a441d99ff42fce5ab8cd8c421b2d46a1ee0",
   "source_body_verified_at": "2026-12-07T12:00:37.339Z",
   "source_identity_verified_for": "38a17f271945c088c7603bde6ec3f1f8bce5260314f9ba5e95567c9ff21252f8",
-  "board_number": 2669
+  "board_number": 2669,
+  "source_verified_at": "2026-12-07T13:05:53.890Z",
+  "source_status": "active",
+  "source_expected_title": "NVIDIA 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-07"
 }
