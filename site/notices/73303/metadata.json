@@ -1,0 +1,18 @@
+{
+  "format_version": 6,
+  "notice_id": "73303",
+  "title": "NVIDIA 제품 보안 업데이트 권고",
+  "english_title": "NVIDIA Product Security Update Advisory",
+  "published_date": "2026-12-07",
+  "source_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73303",
+  "translation_provider": "google-translate-web",
+  "translation_status": "complete",
+  "attachments": [],
+  "source_refresh_required": false,
+  "source_verification_pending": false,
+  "source_body_sha256": "8ef552c2207d0338d03adfa59fd29a441d99ff42fce5ab8cd8c421b2d46a1ee0",
+  "source_current_body_sha256": "8ef552c2207d0338d03adfa59fd29a441d99ff42fce5ab8cd8c421b2d46a1ee0",
+  "source_body_verified_at": "2026-12-07T12:00:37.339Z",
+  "source_identity_verified_for": "38a17f271945c088c7603bde6ec3f1f8bce5260314f9ba5e95567c9ff21252f8",
+  "board_number": 2669
+}
