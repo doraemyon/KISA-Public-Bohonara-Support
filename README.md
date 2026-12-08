@@ -29,4 +29,4 @@ Cloudflare나 Gemini에 필요한 키가 설정된 경우 해당 서비스를 �
 
 ## 문서
 
-[설치·운영 안내](docs/operations.md) · [개인정보 처리 안내](PRIVACY.md) · [보안 정책](SECURITY.md) · [MIT 라이선스](LICENSE)
+[다른 팀 설치 안내](docs/self-hosting.md) · [운영 안내](docs/operations.md) · [개인정보 처리 안내](PRIVACY.md) · [보안 정책](SECURITY.md) · [MIT 라이선스](LICENSE)
