@@ -6,8 +6,6 @@ KISA 보호나라에 새 보안공지가 올라오면 Telegram 또는 Discord로
 
 ![KISA RSS 확인부터 Telegram·Discord 알림, 국문·영문 문서 생성과 D1 게시까지의 흐름도](WorkFlow.png)
 
-[흐름도 크게 보기](WorkFlow.png)
-
 ## 주요 기능
 
 - **Telegram**에서 봇의 개인 메시지로 새 공지 알림을 받습니다.
