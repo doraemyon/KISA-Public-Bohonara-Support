@@ -1,6 +1,6 @@
 # 보호나라 보안공지 알리미
 
-![Discord 알림 신청 절차와 QR 코드](docs/images/notices2.jpg)
+![Discord 알림 신청 절차와 QR 코드](docs/images/main.jpg)
 
 KISA 보호나라에 새 보안공지가 올라오면 Telegram 또는 Discord로 알려주는 비공식 서비스입니다. 알림은 관리자 승인 후 받을 수 있습니다. 공개 공지 목록에서는 가입 없이 공지를 찾아보고 국문·영문 문서를 읽을 수 있습니다.
 
