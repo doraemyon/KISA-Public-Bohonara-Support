@@ -4,8 +4,6 @@ KISA 보호나라에 새 보안공지가 올라오면 Telegram 또는 Discord로
 
 [알림 신청](https://notice.bohonara.workers.dev/) · [공지 목록](https://notice.bohonara.workers.dev/notices/)
 
-![KISA RSS 확인부터 Telegram·Discord 알림, 국문·영문 문서 생성과 D1 게시까지의 흐름도](WorkFlow.png)
-
 ## 주요 기능
 
 - **Telegram**에서 봇의 개인 메시지로 새 공지 알림을 받습니다.
@@ -39,6 +37,8 @@ KISA 보호나라에 새 보안공지가 올라오면 Telegram 또는 Discord로
 ## 공지 감지부터 번역·게시까지
 
 Cloudflare나 Gemini에 필요한 키가 설정된 경우 해당 서비스를 시도합니다. 번역 검증에서는 문서의 제목·요약·본문과 CVE 번호, 버전, 링크 등 핵심 정보가 보존됐는지 확인합니다. 알림은 문서 게시와 별도로 Telegram 구독자와 구독자가 연결한 Discord 비공개 채널에 발송합니다. 문서가 준비되는 동안 국문·영문 링크에는 준비 상태가 표시됩니다.
+
+![KISA RSS 확인부터 Telegram·Discord 알림, 국문·영문 문서 생성과 D1 게시까지의 흐름도](WorkFlow.png)
 
 ## 문서
 
