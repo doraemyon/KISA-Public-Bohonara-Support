@@ -14,5 +14,9 @@
   "source_current_body_sha256": "bef9e3b9dd1790bc2f26c56311181a9e57816b1d3a95202048c70421d467621f",
   "source_body_verified_at": "2026-12-09T04:10:34.466Z",
   "source_identity_verified_for": "d57162788c7ebd97997271d9cece68b7cd9c342b14070657876e2a149f2b54a9",
-  "board_number": 2672
+  "board_number": 2672,
+  "source_verified_at": "2026-12-09T12:38:28.723Z",
+  "source_status": "active",
+  "source_expected_title": "SAP 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-09"
 }

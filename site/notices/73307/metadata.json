@@ -14,5 +14,9 @@
   "source_current_body_sha256": "36ed1abe10b5455d8435a99355eb2eb4216bd321258fa316126db2d2b6099f6f",
   "source_body_verified_at": "2026-12-09T04:40:36.891Z",
   "source_identity_verified_for": "00c757c3b8304e8a73eb8a2c8938de088ed95cb5a5876eb4697e21a08874c733",
-  "board_number": 2673
+  "board_number": 2673,
+  "source_verified_at": "2026-12-09T12:38:28.723Z",
+  "source_status": "active",
+  "source_expected_title": "Microsoft 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-09"
 }
