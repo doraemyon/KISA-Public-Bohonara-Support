@@ -1,0 +1,60 @@
+Title:
+TeamViewer Product Security Update Advisory
+
+Summary:
+Today, we will spread the contents of the KISA notice "TeamViewer Product Security Update Advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
+
+Body:
+□ Overview
+o TeamViewer has released security updates to address vulnerabilities occurring in its products [1]
+o Users running affected versions are advised to update to the latest version in accordance with the mitigation measures
+
+□ Description
+o Remote code execution vulnerabilities occurring in TeamViewer Full Client, Host, Quick Support, Portable, Windows ARM Client, Assist AR (Pilot), Assist AR Smartglasses, and Android TeamViewerSDK (CVE-2026-125690) [1][2]
+
+□ Affected Products and Solutions
+Vulnerability / Product Name / Affected Version / Fixed Version
+CVE-2026-125690 / Full Client (Windows, Linux, macOS) / Less than 15.84.7 / 15.84.7 or later
+CVE-2026-125690 / Host (Windows, Linux, macOS) / Less than 15.84.7 / 15.84.7 or later
+CVE-2026-125690 / Quick Support (Windows, Linux, macOS) / Less than 15.84.7 / 15.84.7 or later
+CVE-2026-125690 / Portable (Windows) / Less than 15.84.7 / 15.84.7 or later
+CVE-2026-125690 / Windows ARM Client / Less than 15.84.7 / 15.84.7 or later
+CVE-2026-125690 / Quick Support (Android) / Less than 15.84.325 / 15.84.325 or later
+CVE-2026-125690 / Quick Support (iOS) / Less than 15.84.419 / 15.84.419 or later
+CVE-2026-125690 / Host (Android) / Less than 15.84.326 / 15.84.326 or later
+CVE-2026-125690 / Assist AR (Pilot) (Android) / Less than 15.84.322 / 15.84.322 or later
+CVE-2026-125690 / Assist AR (Pilot) (iOS) / Less than 15.84.425 / 15.84.425 or later
+CVE-2026-125690 / Assist AR Smartglasses (Android) / Less than 15.84.317 / 15.84.317 or later
+CVE-2026-125690 / Android TeamViewerSDK / Less than 15.84.316 / 15.84.316 or later
+CVE-2026-125690 / Full Client v15.64 (Windows 7 & 8) / 15.64.0 or later and less than 15.64.12 / 15.64.12 or later
+CVE-2026-125690 / Host v15.64 (Windows 7 & 8) / 15.64.0 or later and less than 15.64.12 / 15.64.12 or later
+CVE-2026-125690 / Quick Support v15.64 (Windows 7 & 8) / 15.64.0 or later and less than 15.64.12 / 15.64.12 or later
+CVE-2026-125690 / Portable v15.64 (Windows 7 & 8) / 15.64.0 or later and less than 15.64.12 / 15.64.12 or later
+CVE-2026-125690 / Full Client v14.7 (Windows) / 14.7.0 or later and less than 14.7.48883 / 14.7.48883 or later
+CVE-2026-125690 / Full Client v14.7 (Linux) / 14.7.0 or later and less than 14.7.48883 / 14.7.48883 or later
+CVE-2026-125690 / Full Client v14.7 (macOS) / 14.7.0 or later and less than 14.7.48883 / 14.7.48883 or later
+CVE-2026-125690 / Quick Support v14.7 (Windows) / 14.7.0 or later and less than 14.7.48883 / 14.7.48883 or later
+CVE-2026-125690 / Quick Support v14.7 (Linux) / 14.7.0 or later and less than 14.7.48883 / 14.7.48883 or later
+CVE-2026-125690 / Quick Support v14.7 (macOS) / 14.7.0 or later and less than 14.7.48883 / 14.7.48883 or later
+CVE-2026-125690 / Host v14.7 (Windows) / 14.7.0 or later and less than 14.7.48883 / 14.7.48883 or later
+CVE-2026-125690 / Host v14.7 (Linux) / 14.7.0 or later and less than 14.7.48883 / 14.7.48883 or later
+CVE-2026-125690 / Host v14.7 (macOS) / 14.7.0 or later and less than 14.7.48883 / 14.7.48883 or later
+CVE-2026-125690 / Full Client v13.2 (Windows) / 13.2.0 or later and less than 13.2.36233 / 13.2.36233 or later
+CVE-2026-125690 / Full Client v13.2 (Linux) / 13.2.0 or later and less than 13.2.154025 / 13.2.154025 or later
+CVE-2026-125690 / Full Client v13.2 (macOS) / 13.2.0 or later and less than 13.2.154024 / 13.2.154024 or later
+CVE-2026-125690 / Quick Support v13.2 (Windows) / 13.2.0 or later and less than 13.2.36233 / 13.2.36233 or later
+CVE-2026-125690 / Quick Support v13.2 (Linux) / 13.2.0 or later and less than 13.2.154025 / 13.2.154025 or later
+CVE-2026-125690 / Quick Support v13.2 (macOS) / 13.2.0 or later and less than 13.2.154024 / 13.2.154024 or later
+CVE-2026-125690 / Host v13.2 (Windows) / 13.2.0 or later and less than 13.2.36233 / 13.2.36233 or later
+CVE-2026-125690 / Host v13.2 (Linux) / 13.2.0 or later and less than 13.2.154025 / 13.2.154025 or later
+CVE-2026-125690 / Host v13.2 (macOS) / 13.2.0 or later and less than 13.2.154024 / 13.2.154024 or later
+※ Perform the update by checking the reference websites below [1]
+
+□ Reference sites
+[1] https://www.teamviewer.com/en/resources/trust-center/security-bulletins/tv-2026-1017/
+[2] https://nvd.nist.gov/vuln/detail/CVE-2026-125690
+
+□ Questions and inquiries
+o Korea Internet & Security Agency (KISA) Cyber Civil Response Center: Dial 118 without an area code
+
+□ Written by: Vulnerability Management Center, Digital Threat Response Division
