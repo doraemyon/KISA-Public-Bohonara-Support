@@ -1,0 +1,33 @@
+Title:
+Microsoft Product Security Update Advisory
+
+Summary:
+Today, we will spread the contents of the KISA notice "Microsoft Product Security Update Advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
+
+Body:
+□ Overview
+o Microsoft releases security updates to address vulnerabilities in its .NET Framework [1]
+o Users running affected versions are advised to update to the latest version according to the workaround.
+
+□ Description
+o Code Injection Vulnerability in Microsoft .NET Framework (CVE-2026-142748) [1][2]
+
+□ Affected Products and Solutions
+Vulnerability / Product Name / Operating system / Fixed Version
+CVE-2026-142748 / .NET Framework 3.5 / Windows 11 26H1 / 2.0.50727.9192
+CVE-2026-142748 / .NET Framework 3.5, 4.6.2/4.7/4.7.1/4.7.2 / Windows 10 1607, Windows Server 2016, Windows Server 2019 / 2.0.50727.8990 and 4.7.4152.0
+CVE-2026-142748 / .NET Framework 3.5, 4.7.2 / Windows 10 1809 / 2.0.50727.9077 and 4.7.4152.0
+CVE-2026-142748 / .NET Framework 3.5, 4.8 / Windows 10 1809/21H2/22H2, Windows Server 2019, Windows Server 2022 / 2.0.50727.9077 and 4.8.4813.0
+CVE-2026-142748 / .NET Framework 3.5, 4.8.1 / Windows 10 21H2/22H2, Windows 11 23H2/24H2/25H2/26H2, Windows Server 2022, Windows Server 2025 / 2.0.50727.9192 and 4.8.9366.0
+CVE-2026-142748 / .NET Framework 4.8 / Windows 10 1607, Windows Server 2016 / 4.8.4813.0
+CVE-2026-142748 / .NET Framework 4.8.1 / Windows 11 26H1 / 4.8.9366.0
+※ Perform updates by referring to the sites listed below. [1]
+
+□ Reference sites
+[1] https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+[2] https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+
+□ Questions and inquiries
+o Korea Internet & Security Agency Cyber Complaint Center: 118 (no area code)
+
+□ Prepared by: Vulnerability Management Center, Digital Threat Response Headquarters
