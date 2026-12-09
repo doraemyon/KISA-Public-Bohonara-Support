@@ -1,0 +1,18 @@
+{
+  "format_version": 6,
+  "notice_id": "73306",
+  "title": "SAP 제품 보안 업데이트 권고",
+  "english_title": "SAP Product Security Update Advisory",
+  "published_date": "2026-12-09",
+  "source_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73306",
+  "translation_provider": "google-translate-web",
+  "translation_status": "complete",
+  "attachments": [],
+  "source_refresh_required": false,
+  "source_verification_pending": false,
+  "source_body_sha256": "bef9e3b9dd1790bc2f26c56311181a9e57816b1d3a95202048c70421d467621f",
+  "source_current_body_sha256": "bef9e3b9dd1790bc2f26c56311181a9e57816b1d3a95202048c70421d467621f",
+  "source_body_verified_at": "2026-12-09T04:10:34.466Z",
+  "source_identity_verified_for": "d57162788c7ebd97997271d9cece68b7cd9c342b14070657876e2a149f2b54a9",
+  "board_number": 2672
+}
