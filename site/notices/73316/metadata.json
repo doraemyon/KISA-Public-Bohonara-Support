@@ -1,0 +1,18 @@
+{
+  "format_version": 6,
+  "notice_id": "73316",
+  "title": "Adobe 제품 보안 업데이트 권고",
+  "english_title": "Adobe Product Security Update Advisory",
+  "published_date": "2026-12-10",
+  "source_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73316",
+  "translation_provider": "google-translate-web",
+  "translation_status": "complete",
+  "attachments": [],
+  "source_refresh_required": false,
+  "source_verification_pending": false,
+  "source_body_sha256": "cac13cb19be036c16b757c71534b597a747bc4d46954641006441e6be391f3a5",
+  "source_current_body_sha256": "cac13cb19be036c16b757c71534b597a747bc4d46954641006441e6be391f3a5",
+  "source_body_verified_at": "2026-12-10T07:51:32.920Z",
+  "source_identity_verified_for": "6ec6b23f0b92feee0cd2c124c91c8338efa394525b468208ca7025a30b5e8971",
+  "board_number": 2679
+}
