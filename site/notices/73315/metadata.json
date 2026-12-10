@@ -1,0 +1,18 @@
+{
+  "format_version": 6,
+  "notice_id": "73315",
+  "title": "MongoDB 제품 보안 업데이트 권고",
+  "english_title": "MongoDB Product Security Update Advisory",
+  "published_date": "2026-12-10",
+  "source_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73315",
+  "translation_provider": "google-translate-web",
+  "translation_status": "complete",
+  "attachments": [],
+  "source_refresh_required": false,
+  "source_verification_pending": false,
+  "source_body_sha256": "7e7aca39e8d2020f1f1c8b69368b0e1923439f7c2a1452f74ef8b6d3d24e1bdc",
+  "source_current_body_sha256": "7e7aca39e8d2020f1f1c8b69368b0e1923439f7c2a1452f74ef8b6d3d24e1bdc",
+  "source_body_verified_at": "2026-12-10T06:40:29.218Z",
+  "source_identity_verified_for": "145942aefc6e726b148f351d0c28a43887eff8d8ec6e67a11bf1b8772b63e819",
+  "board_number": 2678
+}
