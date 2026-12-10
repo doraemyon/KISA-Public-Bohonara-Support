@@ -14,5 +14,9 @@
   "source_current_body_sha256": "69f9b96170aae0fc4b18ae08fe36c449bf8bcd706cf18b46b97f5f5f23590245",
   "source_body_verified_at": "2026-12-10T06:41:28.586Z",
   "source_identity_verified_for": "9b953e124a3be0214d2adb70e1824139695e408df8c1f7885f2d5fcb554b8d56",
-  "board_number": 2677
+  "board_number": 2677,
+  "source_verified_at": "2026-12-10T06:55:34.494Z",
+  "source_status": "active",
+  "source_expected_title": "Linux 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-10"
 }
