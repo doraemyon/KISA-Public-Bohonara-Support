@@ -14,5 +14,9 @@
   "source_current_body_sha256": "7d4592556eda30b97bf32eb827a4fc76bee5e637003736e2c9d5b9809371775f",
   "source_body_verified_at": "2026-12-09T23:30:27.731Z",
   "source_identity_verified_for": "7f79904df09878375c3e380da8e1ae0e0f4103379b90eb42816b5fe8debfb21d",
-  "board_number": 2676
+  "board_number": 2676,
+  "source_verified_at": "2026-12-10T03:36:41.304Z",
+  "source_status": "active",
+  "source_expected_title": "Fortinet 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-10"
 }
