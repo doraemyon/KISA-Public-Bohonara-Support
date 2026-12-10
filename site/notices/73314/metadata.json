@@ -1,0 +1,18 @@
+{
+  "format_version": 6,
+  "notice_id": "73314",
+  "title": "Linux 제품 보안 업데이트 권고",
+  "english_title": "Linux Product Security Update Advisory",
+  "published_date": "2026-12-10",
+  "source_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73314",
+  "translation_provider": "google-translate-web",
+  "translation_status": "complete",
+  "attachments": [],
+  "source_refresh_required": false,
+  "source_verification_pending": false,
+  "source_body_sha256": "69f9b96170aae0fc4b18ae08fe36c449bf8bcd706cf18b46b97f5f5f23590245",
+  "source_current_body_sha256": "69f9b96170aae0fc4b18ae08fe36c449bf8bcd706cf18b46b97f5f5f23590245",
+  "source_body_verified_at": "2026-12-10T06:41:28.586Z",
+  "source_identity_verified_for": "9b953e124a3be0214d2adb70e1824139695e408df8c1f7885f2d5fcb554b8d56",
+  "board_number": 2677
+}
