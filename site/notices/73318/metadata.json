@@ -14,5 +14,9 @@
   "source_current_body_sha256": "62c9c8b34b11de137b22a1277d55c707b7cd6602bde4dd9fd301901c59a010f8",
   "source_body_verified_at": "2026-12-11T00:00:28.669Z",
   "source_identity_verified_for": "f6f5bb8df1e79c00ac07a7d8ba21107084eddd4cc58c126dda81d112f9f52f30",
-  "board_number": 2681
+  "board_number": 2681,
+  "source_verified_at": "2026-12-11T08:34:09.516Z",
+  "source_status": "active",
+  "source_expected_title": "F5 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-11"
 }

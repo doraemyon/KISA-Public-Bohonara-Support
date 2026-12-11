@@ -14,5 +14,9 @@
   "source_current_body_sha256": "ead7556f1e163c27f4ae0664701d570b6e85e642a97af16dbe61cdcf09d87d8d",
   "source_body_verified_at": "2026-12-11T06:40:34.688Z",
   "source_identity_verified_for": "5a6797f6a960c86f4cc94ec5aa8692f5745211f4cdb4f7c6d8eeff6841a6bc65",
-  "board_number": 2685
+  "board_number": 2685,
+  "source_verified_at": "2026-12-11T08:34:09.516Z",
+  "source_status": "active",
+  "source_expected_title": "Citrix 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-11"
 }

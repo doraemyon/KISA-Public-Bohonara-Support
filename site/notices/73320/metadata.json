@@ -14,5 +14,9 @@
   "source_current_body_sha256": "ea58a5ec47353d7a88ad4fe04242eb6481fdca452f60bb976deb2a6275614c7f",
   "source_body_verified_at": "2026-12-11T02:20:37.026Z",
   "source_identity_verified_for": "c7a13391e07eeb0387ed138df5aa3941d03621f41112c9ea2f31a725a7456cd0",
-  "board_number": 2683
+  "board_number": 2683,
+  "source_verified_at": "2026-12-11T08:34:09.516Z",
+  "source_status": "active",
+  "source_expected_title": "GeoServer 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-11"
 }
