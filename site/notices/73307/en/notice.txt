@@ -6,28 +6,38 @@ Today, we will spread the contents of the KISA notice "Microsoft Product Securit
 
 Body:
 □ Overview
-o Microsoft releases security updates to address vulnerabilities in its .NET Framework [1]
-o Users running affected versions are advised to update to the latest version according to the workaround.
+o Microsoft announces security update that resolves vulnerabilities occurring in its .NET Framework [1]
+o Users using the affected version are advised to update to the latest version as per the resolution.
 
 □ Description
-o Code Injection Vulnerability in Microsoft .NET Framework (CVE-2026-142748) [1][2]
+o Code Injection vulnerability occurring in Microsoft .NET Framework (CVE-2026-142748) [1][2]
 
 □ Affected Products and Solutions
-Vulnerability / Product Name / Operating system / Fixed Version
-CVE-2026-142748 / .NET Framework 3.5 / Windows 11 26H1 / 2.0.50727.9192
-CVE-2026-142748 / .NET Framework 3.5, 4.6.2/4.7/4.7.1/4.7.2 / Windows 10 1607, Windows Server 2016, Windows Server 2019 / 2.0.50727.8990 and 4.7.4152.0
-CVE-2026-142748 / .NET Framework 3.5, 4.7.2 / Windows 10 1809 / 2.0.50727.9077 and 4.7.4152.0
-CVE-2026-142748 / .NET Framework 3.5, 4.8 / Windows 10 1809/21H2/22H2, Windows Server 2019, Windows Server 2022 / 2.0.50727.9077 and 4.8.4813.0
-CVE-2026-142748 / .NET Framework 3.5, 4.8.1 / Windows 10 21H2/22H2, Windows 11 23H2/24H2/25H2/26H2, Windows Server 2022, Windows Server 2025 / 2.0.50727.9192 and 4.8.9366.0
-CVE-2026-142748 / .NET Framework 4.8 / Windows 10 1607, Windows Server 2016 / 4.8.4813.0
-CVE-2026-142748 / .NET Framework 4.8.1 / Windows 11 26H1 / 4.8.9366.0
-※ Perform updates by referring to the sites listed below. [1]
+Vulnerability / Product Name / operating system / Affected Version / Fixed Version
+CVE-2026-142748 / .NET Framework 3.5 / Windows 11 26H1 / Below 2.0.50727.9192 / 2.0.50727.9192
+CVE-2026-142748 / .NET Framework 3.5, 4.6.2/4.7/4.7.1/4.7.2 / Windows 10 1607, Windows Server 2016, Windows Server 2019 / 2.0.50727.8990 less than and 4.7.4152.0 under / 2.0.50727.8990 and 4.7.4152.0
+CVE-2026-142748 / .NET Framework 3.5, 4.7.2 / Windows 10 1809 / 2.0.50727.9077 less than and 4.7.4152.0 under / 2.0.50727.9077 and 4.7.4152.0
+CVE-2026-142748 / .NET Framework 3.5, 4.8 / Windows 10 1809/21H2/22H2, Windows Server 2019, Windows Server 2022 / 2.0.50727.9077 less than and 4.8.4813.0 under / 2.0.50727.9077 and 4.8.4813.0
+CVE-2026-142748 / .NET Framework 3.5, 4.8.1 / Windows 10 21H2/22H2, Windows 11 23H2/24H2/25H2/26H2 Windows Server 2022, Windows Server 2025 / 2.0.50727.9192 less than and 4.8.9366.0 under / 2.0.50727.9192 and 4.8.9366.0
+CVE-2026-142748 / .NET Framework 4.8 / Windows 10 1607, Windows Server 2016 / Below 4.8.4813.0 / 4.8.4813.0
+CVE-2026-142748 / .NET Framework 4.8.1 / Windows 11 26H1 / Below 4.8.9366.0 / 4.8.9366.0
+※ Check the reference site below to perform updates [1]
+
+□ Frequently asked questions (FAQ) provided by Microsoft's official site
+[Q1] How could an attacker exploit this vulnerability?
+[A1] An unauthenticated attacker could send specially crafted requests to an affected ASP.NET application running on the .NET Framework, which allows runtime compilation. A successful exploit could allow the attacker to execute code with the privileges of the affected web application. No user interaction is required.
+[Q2] What is Microsoft ASP.NET?
+[A2] ASP.NET is a web framework built on top of the Microsoft .NET Framework. It provides three different frameworks to help developers build web applications: Web Forms, MVC, and Web Pages. It is provided as part of the .NET Framework and is not a separate download.
+[Q3] Is the impact of this vulnerability limited to Microsoft ASP.NET applications?
+[A3] No. This vulnerability is in the ASP.NET runtime compilation pipeline. This pipeline can be used by third-party applications and third-party web development frameworks. Any application that uses the runtime compilation pipeline may be affected. Customers should apply the .NET Framework security update described in this CVE to all affected Windows and Windows Server You need to install it on your system and then restart that system.
+[Q4] Are .NET 5+ and .NET Core affected?
+[A4] No. .NET 5+ and .NET Core are not affected.
 
 □ Reference sites
 [1] https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
 [2] https://nvd.nist.gov/vuln/detail/CVE-2026-142748
 
 □ Questions and inquiries
-o Korea Internet & Security Agency Cyber Complaint Center: 118 (no area code)
+o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
 
-□ Prepared by: Vulnerability Management Center, Digital Threat Response Headquarters
+□ Written by: Digital Threat Response Headquarters Vulnerability Management Center
