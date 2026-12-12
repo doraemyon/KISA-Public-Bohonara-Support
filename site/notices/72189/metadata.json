@@ -13,5 +13,14 @@
   "source_status": "active",
   "source_expected_title": "추석 명절 대비 기업 보안점검·모니터링 강화",
   "source_published_date": "2026-09-17",
-  "source_body_sha256": "95043141ddf5152e88f210b2271d5454f21d047ff40725b5c9f911906761f1d1"
+  "source_body_sha256": "95043141ddf5152e88f210b2271d5454f21d047ff40725b5c9f911906761f1d1",
+  "source_body_checked_at": "2026-12-12T18:52:18.705Z",
+  "source_body_verified_at": "2026-12-12T18:52:18.705Z",
+  "source_current_body_sha256": "95043141ddf5152e88f210b2271d5454f21d047ff40725b5c9f911906761f1d1",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-12T18:52:18.705Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "c2c16c92f1e20cbace11b484fe6b3e4e3e968d4f65dbfc0de562f5776dbb84c5",
+  "source_observed_content_sha256": "c2c16c92f1e20cbace11b484fe6b3e4e3e968d4f65dbfc0de562f5776dbb84c5"
 }

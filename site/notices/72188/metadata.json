@@ -13,5 +13,14 @@
   "source_status": "active",
   "source_expected_title": "Gitea 제품 보안 업데이트 권고",
   "source_published_date": "2026-09-15",
-  "source_body_sha256": "92149c4c44db7d5a46435cb55f80d3ecf53c513284bf1cad35dbda64ddad284f"
+  "source_body_sha256": "92149c4c44db7d5a46435cb55f80d3ecf53c513284bf1cad35dbda64ddad284f",
+  "source_body_checked_at": "2026-12-12T18:52:18.705Z",
+  "source_body_verified_at": "2026-12-12T18:52:18.705Z",
+  "source_current_body_sha256": "92149c4c44db7d5a46435cb55f80d3ecf53c513284bf1cad35dbda64ddad284f",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-12T18:52:18.705Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "53c0ee835624840d4af26c5a5269b486f39a4524bd8b05706b1402985d3ac401",
+  "source_observed_content_sha256": "53c0ee835624840d4af26c5a5269b486f39a4524bd8b05706b1402985d3ac401"
 }

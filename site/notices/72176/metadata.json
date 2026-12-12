@@ -13,5 +13,14 @@
   "source_status": "active",
   "source_expected_title": "Linux 제품 보안 업데이트 권고",
   "source_published_date": "2026-08-31",
-  "source_body_sha256": "2d86584c1b89ba85d3a418096e98492dbeb3f2fb31899a6baee7908d78939dab"
+  "source_body_sha256": "2d86584c1b89ba85d3a418096e98492dbeb3f2fb31899a6baee7908d78939dab",
+  "source_body_checked_at": "2026-12-12T18:52:18.705Z",
+  "source_body_verified_at": "2026-12-12T18:52:18.705Z",
+  "source_current_body_sha256": "2d86584c1b89ba85d3a418096e98492dbeb3f2fb31899a6baee7908d78939dab",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-12T18:52:18.705Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "7883ea4bfd24df4e834f39d870203b023491fcfb9000c1aee6f995a5865d96dc",
+  "source_observed_content_sha256": "7883ea4bfd24df4e834f39d870203b023491fcfb9000c1aee6f995a5865d96dc"
 }

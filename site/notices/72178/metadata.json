@@ -13,5 +13,14 @@
   "source_status": "active",
   "source_expected_title": "Metabase 제품 보안 업데이트 권고",
   "source_published_date": "2026-09-03",
-  "source_body_sha256": "4c5deb0609a22c402030c19a7727dc6eb56e1a78c8bac460d6a9d736baa63766"
+  "source_body_sha256": "4c5deb0609a22c402030c19a7727dc6eb56e1a78c8bac460d6a9d736baa63766",
+  "source_body_checked_at": "2026-12-12T18:52:18.705Z",
+  "source_body_verified_at": "2026-12-12T18:52:18.705Z",
+  "source_current_body_sha256": "4c5deb0609a22c402030c19a7727dc6eb56e1a78c8bac460d6a9d736baa63766",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-12T18:52:18.705Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "a997be3b82548e7cb1d513478de6d167b1a46f9984386f363b627ac20bf9b5a6",
+  "source_observed_content_sha256": "a997be3b82548e7cb1d513478de6d167b1a46f9984386f363b627ac20bf9b5a6"
 }

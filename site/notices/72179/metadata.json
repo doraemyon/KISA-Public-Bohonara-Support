@@ -13,5 +13,14 @@
   "source_status": "active",
   "source_expected_title": "Cisco 제품 보안 업데이트 권고",
   "source_published_date": "2026-09-03",
-  "source_body_sha256": "eee2179673f24f9aadaeda4945f3858516b64c1e8951b7c9d3a8da358817908c"
+  "source_body_sha256": "eee2179673f24f9aadaeda4945f3858516b64c1e8951b7c9d3a8da358817908c",
+  "source_body_checked_at": "2026-12-12T18:52:18.705Z",
+  "source_body_verified_at": "2026-12-12T18:52:18.705Z",
+  "source_current_body_sha256": "eee2179673f24f9aadaeda4945f3858516b64c1e8951b7c9d3a8da358817908c",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-12T18:52:18.705Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "8d63b27e00b195f7f3078f75253eeb5aa6e9ee7e1c9c6c9b7e420605cc2c1f36",
+  "source_observed_content_sha256": "8d63b27e00b195f7f3078f75253eeb5aa6e9ee7e1c9c6c9b7e420605cc2c1f36"
 }

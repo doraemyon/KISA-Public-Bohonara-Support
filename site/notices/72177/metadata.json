@@ -13,5 +13,14 @@
   "source_status": "active",
   "source_expected_title": "한컴위드 제품 보안 업데이트 권고",
   "source_published_date": "2026-09-01",
-  "source_body_sha256": "184861f00dc29b901ecd7998f21bbff9fd57f53a721833ba22ddf3fd770a9325"
+  "source_body_sha256": "184861f00dc29b901ecd7998f21bbff9fd57f53a721833ba22ddf3fd770a9325",
+  "source_body_checked_at": "2026-12-12T18:52:18.705Z",
+  "source_body_verified_at": "2026-12-12T18:52:18.705Z",
+  "source_current_body_sha256": "184861f00dc29b901ecd7998f21bbff9fd57f53a721833ba22ddf3fd770a9325",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-12T18:52:18.705Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "62d7053268cb8fd62515c0650d8bc5610a8fe717895370d7ac341783bfa8310d",
+  "source_observed_content_sha256": "62d7053268cb8fd62515c0650d8bc5610a8fe717895370d7ac341783bfa8310d"
 }
