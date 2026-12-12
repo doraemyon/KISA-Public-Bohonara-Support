@@ -444,6 +444,7 @@ async function deliverOne(env: Env, delivery: PendingDelivery, hasAttachment: bo
       delivery.chat_id,
       message,
       noticeKeyboard(env, delivery.link),
+      {boldHeading:Boolean(revision && delivery.revision_observed_at)},
     );
     await env.DB.prepare(
       `UPDATE deliveries

@@ -152,7 +152,7 @@ export function discordNoticeMessage(
   );
   return {
     username: "보호나라 공지 알리미",
-    content: recipient ? "<@" + recipient + ">" : undefined,
+    content: recipient && !correction ? "<@" + recipient + ">" : undefined,
     embeds: [{ title: Array.from(noticeTitle).slice(0, 128).join(""), ...published, color: 0x5865f2 }],
     components: [{ type: 1, components: buttons }],
     allowed_mentions: { parse: [], users: recipient ? [recipient] : [] },

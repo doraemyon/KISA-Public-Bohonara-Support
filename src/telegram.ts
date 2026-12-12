@@ -43,6 +43,7 @@ export async function sendTelegramMessage(
   chatId: string,
   message: string,
   keyboard?: InlineKeyboard,
+  options: { boldHeading?: boolean } = {},
 ): Promise<number> {
   const payload: Record<string, unknown> = {
     chat_id: chatId,
@@ -52,6 +53,9 @@ export async function sendTelegramMessage(
   };
   if (keyboard) {
     payload.reply_markup = { inline_keyboard: keyboard };
+  }
+  if (options.boldHeading) {
+    payload.entities = [{type:"bold",offset:0,length:message.split("\n",1)[0].length}];
   }
 
   const result = await callTelegram<{ message_id?: number }>(env, "sendMessage", payload);

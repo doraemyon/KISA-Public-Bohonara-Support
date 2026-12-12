@@ -19,8 +19,8 @@ export function parseNoticeRevision(value: unknown): NoticeRevision | null {
 
 export function revisionNotification(title: string, observedAt: string): string {
   const date = new Date(Date.parse(observedAt) + 9 * 60 * 60 * 1000);
-  const checked = Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 16).replace("T", " ") + " KST" : "확인 중";
-  return `[기존 공지 내용 수정]\n${title}\n앞서 안내드린 공지의 원문 내용이 변경되어 다시 안내드립니다.\n변경 확인: ${checked}`;
+  const checked = Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 16).replace("T", " ") : "확인 중";
+  return `[공지 본문 변경 알림]\n${title}\n${checked}`;
 }
 
 export function revisionPublicationStatements(

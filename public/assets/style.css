@@ -372,6 +372,31 @@ a {
   border-top: 1px solid var(--border-muted);
 }
 
+.notice-versions p,
+.notice-version-banner p {
+  color: var(--fg-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.notice-versions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 20px;
+}
+
+.notice-versions__links {
+  display: inline-flex;
+  gap: 16px;
+  white-space: nowrap;
+}
+
+.notice-version-banner {
+  background: var(--canvas-subtle);
+}
+
 .notice-attachments h2 {
   display: flex;
   align-items: center;

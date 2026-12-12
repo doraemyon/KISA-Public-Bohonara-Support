@@ -69,11 +69,12 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
   if (!await isNoticePublisher(request, repository, audience)) return json({ ok: false }, 401);
 
   if (request.method === "GET") {
-    const [index, documents, expired, retention] = await env.DB.batch<{ notice_id: string; digest: string; value: string; reason:string; expired_at:string }>([
+    const [index, documents, expired, retention, versions] = await env.DB.batch<{ notice_id: string; digest: string; value: string; reason:string; expired_at:string; replaced_at:string }>([
       env.DB.prepare("SELECT digest FROM notice_archive_index WHERE id = 1"),
       env.DB.prepare("SELECT notice_id, digest FROM notice_documents"),
       env.DB.prepare("SELECT notice_id,reason,expired_at FROM notice_expirations"),
       env.DB.prepare("SELECT value FROM bot_state WHERE key = 'notice_retention_day'"),
+      env.DB.prepare("SELECT notice_id,replaced_at FROM notice_document_versions"),
     ]);
     return json({
       index: index.results[0]?.digest ?? "",
@@ -82,6 +83,7 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
       updating: Object.fromEntries(expired.results.filter(row => row.reason === "updating").map(row => [row.notice_id,row.expired_at])),
       retentionDay: retention.results[0]?.value ?? "",
       documents: Object.fromEntries(documents.results.map((row) => [row.notice_id, row.digest])),
+      versions: versions.results.map(row => `${row.notice_id}:${row.replaced_at}`),
     });
   }
   if (request.method !== "POST") return json({ ok: false }, 405);
@@ -115,6 +117,12 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
       // D1 batch is atomic: expiry records, deletion and the public index advance together.
       // Sent records stay intact; only unsent withdrawn notices are suppressed.
       await env.DB.batch([
+        // Capture the last published pair before the translation hold deletes it.
+        env.DB.prepare(`INSERT INTO notice_document_versions(notice_id,version_id,replaced_at,ko_html,en_html,ko_text,en_text)
+          SELECT d.notice_id,d.digest,json_extract(j.value,'$.at'),d.ko_html,d.en_html,d.ko_text,d.en_text
+          FROM notice_documents d JOIN json_each(?1) j ON d.notice_id=json_extract(j.value,'$.id')
+          WHERE NOT EXISTS(SELECT 1 FROM notice_expirations e WHERE e.notice_id=d.notice_id AND e.reason<>'updating')
+          ON CONFLICT DO NOTHING`).bind(JSON.stringify(updating)),
         env.DB.prepare(`INSERT INTO notice_expirations (notice_id, published_date, expired_at)
           SELECT json_extract(value, '$.id'), json_extract(value, '$.publishedDate'), ?2
           FROM json_each(?1) WHERE true ON CONFLICT (notice_id) DO UPDATE SET
@@ -145,6 +153,19 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
     } else {
       await index.run();
     }
+  } else if (record.kind === "version") {
+    // Historical imports are data-only. They never touch delivery queues/events.
+    const { id, version, replacedAt, koHtml, enHtml, koText, enText } = record;
+    if (typeof id !== "string" || !/^\d{1,20}$/.test(id) ||
+        typeof version !== "string" || !/^[0-9a-f]{64}$/.test(version) ||
+        !parseNoticeRevision({id:version,observedAt:replacedAt,title:"Saved version"}) ||
+        !nonempty(koHtml) || !nonempty(enHtml) || !nonempty(koText) || !nonempty(enText)) return json({ok:false},400);
+    if (expiredPublishedDate(record.publishedDate)) return json({ok:true,expired:true});
+    await env.DB.prepare(`INSERT INTO notice_document_versions(notice_id,version_id,replaced_at,ko_html,en_html,ko_text,en_text)
+      SELECT ?1,?2,?3,?4,?5,?6,?7
+      WHERE (EXISTS(SELECT 1 FROM notice_documents WHERE notice_id=?1) OR EXISTS(SELECT 1 FROM notice_expirations WHERE notice_id=?1 AND reason='updating'))
+      AND NOT EXISTS(SELECT 1 FROM notice_expirations WHERE notice_id=?1 AND reason<>'updating')
+      ON CONFLICT DO NOTHING`).bind(id,version,replacedAt,koHtml,enHtml,koText,enText).run();
   } else if (record.kind === "document") {
     const { id, koHtml, enHtml, koText, enText } = record;
     const revision = parseNoticeRevision(record.revision);
@@ -175,6 +196,12 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
     ).bind(id, digest, koHtml, enHtml, koText, enText);
     const restored = record.restoreWithdrawnAt;
     const statements: D1PreparedStatement[] = [];
+    if (revision) statements.push(env.DB.prepare(`INSERT INTO notice_document_versions(notice_id,version_id,replaced_at,ko_html,en_html,ko_text,en_text)
+      SELECT notice_id,digest,?2,ko_html,en_html,ko_text,en_text FROM notice_documents
+      WHERE notice_id=?1 AND (ko_text<>?3 OR en_text<>?4)
+      AND NOT EXISTS(SELECT 1 FROM notice_revision_events WHERE revision_id=?5)
+      AND NOT EXISTS(SELECT 1 FROM notice_expirations WHERE notice_id=?1)
+      ON CONFLICT DO NOTHING`).bind(id,revision.observedAt,koText,enText,revision.id));
     if (typeof restored === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(restored) &&
         Number.isFinite(Date.parse(restored)) && Date.parse(restored) <= Date.now()+60000) {
       statements.push(

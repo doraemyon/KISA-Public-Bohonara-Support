@@ -1,6 +1,7 @@
 import { NOTICE_ICON_PATH, publicSiteUrl } from "./config";
 import { findNoticeDocument, findNoticeIndex, hasNoticeDocument } from "./notice-storage";
 import { findNoticeRemoval } from "./notice-source";
+import { findNoticeVersion, noticeVersions, renderNoticeVersions, versionTime, type NoticeVersion } from "./notice-versions";
 import { noticeIdFromLink } from "./rss";
 import { renderSiteHeader, SITE_SHELL_STYLESHEET } from "./site-header";
 import type { Env, InlineKeyboard } from "./types";
@@ -8,6 +9,7 @@ import type { Env, InlineKeyboard } from "./types";
 type Language = "ko" | "en";
 
 const DOCUMENT_PATH = /^\/notices\/(\d{1,20})\/(ko|en)\/(notice\.txt)?$/;
+const VERSION_PATH = /^\/notices\/(\d{1,20})\/revisions\/([0-9a-f]{64})\/(ko|en)\/(notice\.txt)?$/;
 const PUBLICATION_PATH = /^\/notices\/(\d{1,20})\/status\.json$/;
 const STYLE_PATH = "/assets/style.css";
 const COPY_PATH = "/assets/app.js";
@@ -85,7 +87,7 @@ export function archiveLink(value: string, source: URL, base: URL): string | nul
     if (target.origin === base.origin && target.pathname.startsWith(base.pathname)) {
       const path = "/" + target.pathname.slice(base.pathname.length);
       if (path === "/" || path === "/index.html") return "/notices/";
-      if (DOCUMENT_PATH.test(path) || path === STYLE_PATH || path === COPY_PATH) return path;
+      if (DOCUMENT_PATH.test(path) || VERSION_PATH.test(path) || path === STYLE_PATH || path === COPY_PATH) return path;
     }
     if (target.origin === KISA_ORIGIN && !target.username && !target.password) {
       if (target.pathname.startsWith("/kr/")) return target.href;
@@ -100,7 +102,10 @@ function archiveLabel(language: Language = "ko"): string {
   return language === "en" ? "Unofficial Notice Viewer" : "비공식 보호나라 보안공지";
 }
 
-function renderArchiveHtml(response: Response, source: URL, base: URL, language?: Language): Response {
+function renderArchiveHtml(response: Response, source: URL, base: URL, language?: Language,
+  versions: NoticeVersion[] = [], savedVersion?: NoticeVersion): Response {
+  const noticeId = DOCUMENT_PATH.exec(source.pathname)?.[1];
+  const history = noticeId && language && !savedVersion ? renderNoticeVersions(noticeId, versions, language) : "";
   const rewrite = new HTMLRewriter()
     .on("base", { element(element) { element.remove(); } })
     .on("meta[http-equiv]", { element(element) { element.remove(); } })
@@ -126,7 +131,11 @@ function renderArchiveHtml(response: Response, source: URL, base: URL, language?
     .on("a[href]", {
       element(element) {
         const original = element.getAttribute("href") ?? "";
-        const href = archiveLink(original, source, base);
+        let href = archiveLink(original, source, base);
+        const document = href ? DOCUMENT_PATH.exec(href) : null;
+        if (savedVersion && document && document[1] === noticeId) {
+          href = `/notices/${noticeId}/revisions/${savedVersion.version_id}/${document[2]}/${document[3] ?? ""}`;
+        }
         if (!href) element.removeAttribute("href");
         else if (href !== original) element.setAttribute("href", href);
         element.removeAttribute("ping");
@@ -159,6 +168,18 @@ function renderArchiveHtml(response: Response, source: URL, base: URL, language?
         } else {
           element.remove();
         }
+      },
+    })
+    .on("article.notice-card", {
+      element(element) {
+        if (history) element.append(history, {html:true});
+      },
+    })
+    .on("header.notice-card__header", {
+      element(element) {
+        if (!savedVersion || !noticeId || !language) return;
+        const english = language === "en";
+        element.before(`<aside class="notice-attachments notice-version-banner"><strong>${english ? "Previous version" : "이전 버전"}</strong><p>${versionTime(savedVersion.replaced_at)} KST ${english ? "— saved before this change." : "변경 확인 전의 저장본입니다."} <a href="/notices/${noticeId}/${language}/">${english ? "Open the latest notice" : "최신 공지 보기"}</a></p></aside>`, {html:true});
       },
     });
   return rewrite.transform(response);
@@ -229,7 +250,7 @@ export async function serveNoticePage(url: URL, env: Env): Promise<Response | nu
   if (path === "/notice" || path === "/notice/") {
     return new Response(null, { status: 308, headers: { Location: "/notices/" + url.search } });
   }
-  if (path === "/notices" || /^\/notices\/\d{1,20}\/(ko|en)$/.test(path)) {
+  if (path === "/notices" || /^\/notices\/\d{1,20}\/(?:revisions\/[0-9a-f]{64}\/)?(ko|en)$/.test(path)) {
     return new Response(null, { status: 308, headers: { Location: path + "/" } });
   }
   if (path === "/assets/notice-icon.svg") {
@@ -239,15 +260,18 @@ export async function serveNoticePage(url: URL, env: Env): Promise<Response | nu
     return new Response(NOTICE_STATUS_SCRIPT, { headers: archiveHeaders("text/javascript", "public, max-age=300") });
   }
   const document = DOCUMENT_PATH.exec(path);
+  const version = VERSION_PATH.exec(path);
   const statusId = PUBLICATION_PATH.exec(path)?.[1];
   const index = path === "/notices/";
-  if (!document && !statusId && !index) return null;
+  if (!document && !version && !statusId && !index) return null;
 
-  const id = document?.[1];
-  const language = document?.[2] as Language | undefined;
-  const text = Boolean(document?.[3]);
+  const id = document?.[1] ?? version?.[1];
+  const language = (document?.[2] ?? version?.[3]) as Language | undefined;
+  const text = Boolean(document?.[3] ?? version?.[4]);
   const unavailable = (status: number) => id && language && !text
-    ? pendingNotice(id, language, status)
+    ? version
+      ? new Response("이전 공지 문서를 찾을 수 없습니다.", {status,headers:archiveHeaders("text/plain")})
+      : pendingNotice(id, language, status)
     : new Response(status === 404 ? "문서를 찾을 수 없습니다." : "공지 문서를 확인하는 중입니다. 잠시 후 다시 시도해 주세요.", {
         status, headers: archiveHeaders("text/plain"),
       });
@@ -258,9 +282,15 @@ export async function serveNoticePage(url: URL, env: Env): Promise<Response | nu
       const removal = await findNoticeRemoval(env.DB,statusId);
       return publicationResponse(removal?.reason === "updating" ? 404 : removal ? 410 : 404,removal?.reason === "withdrawn");
     }
+    if (version) {
+      const removal = await findNoticeRemoval(env.DB,id!);
+      if (removal?.reason === "updating") return unavailable(503);
+      if (removal) return expiredNotice(id!,language!,text,removal);
+    }
     const body = index
       ? await findNoticeIndex(env.DB)
-      : await findNoticeDocument(env.DB, document![1], language!, text);
+      : version ? await findNoticeVersion(env.DB,id!,version[2],language!,text)
+        : await findNoticeDocument(env.DB, id!, language!, text);
     if (body === null) {
       const removal = id ? await findNoticeRemoval(env.DB,id) : null;
       if (removal?.reason === "updating") return unavailable(503);
@@ -271,7 +301,10 @@ export async function serveNoticePage(url: URL, env: Env): Promise<Response | nu
     headers.set("X-Notice-Archive", "d1");
     const response = new Response(body, { headers });
     const base = new URL("/", url);
-    return text ? response : renderArchiveHtml(response, new URL(index ? "/" : path, base), base, language);
+    if (text) return response;
+    const versions = id ? await noticeVersions(env.DB,id) : [];
+    const savedVersion = version ? versions.find(v => v.version_id === version[2]) : undefined;
+    return renderArchiveHtml(response, new URL(index ? "/" : `/notices/${id}/${language}/`, base), base, language, versions, savedVersion);
   } catch (error) {
     console.error("Could not read the notice archive", error);
     return statusId ? publicationResponse(503) : unavailable(503);

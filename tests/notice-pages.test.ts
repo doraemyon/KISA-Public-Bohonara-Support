@@ -35,6 +35,10 @@ describe("public notice archive", () => {
     expect(archiveLink(attachment, page, archive)).toBe(attachment);
     expect(archiveLink("https://github.com/example/formatter", page, archive)).toBeNull();
     expect(archiveLink("./metadata.json", page, archive)).toBeNull();
+    const version = `/notices/72298/revisions/${"a".repeat(64)}/ko/`;
+    expect(archiveLink(version, page, new URL(archive.origin))).toBe(version);
+    expect(archiveLink("/notices/72298/revisions/'OR1=1/ko/", page, new URL(archive.origin))).toBeNull();
+    expect(archiveLink("javascript:alert(1)", page, archive)).toBeNull();
   });
 
   it("serves downloads and readiness from D1 without requesting the old archive", async () => {

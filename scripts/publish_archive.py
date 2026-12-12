@@ -16,6 +16,7 @@ import urllib.request
 import process_notice
 import notice_retention
 import notice_source
+import notice_versions
 
 FILES = {
     "koHtml": "ko/index.html",
@@ -126,6 +127,8 @@ def main() -> None:
         raise
     site = process_notice.SITE_ROOT
     pending: list[bytes] = []
+    versions: list[bytes] = []
+    known_versions = set(manifest.get("versions", []))
     total = 0
     expired = []
     withdrawn = []
@@ -148,6 +151,14 @@ def main() -> None:
         total += 1
         if manifest["documents"].get(path.name) != digest:
             pending.append(body)
+        for event in metadata.get("revision_history", []) or []:
+            if not isinstance(event, dict) or not event.get("published_at") or f"{path.name}:{event.get('observed_at', '')}" in known_versions:
+                continue
+            saved = notice_versions.previous_version(path, event)
+            if saved:
+                versions.append(package(saved)[1])
+            else:
+                print(f"Previous version unavailable for {path.name}: no matching bilingual Git record.", flush=True)
 
     if not total and not expired and not withdrawn and not updating:
         raise RuntimeError("There are no notice records to publish safely.")
@@ -157,6 +168,9 @@ def main() -> None:
         for result in pool.map(lambda body: request_json(url, jwt, body, stage="D1 document upload"), pending):
             if result.get("ok") is not True:
                 raise RuntimeError("Worker did not acknowledge the document.")
+        for result in pool.map(lambda body: request_json(url, jwt, body, stage="Previous notice version upload"), versions):
+            if result.get("ok") is not True:
+                raise RuntimeError("Worker did not acknowledge the previous version.")
     # Rebuild from retained records, even if a stale checkout still contains expired files.
     index = process_notice.render_notice_index(process_notice.stored_notice_entries())
     digest, body = package({"kind": "index", "html": index})
@@ -177,7 +191,7 @@ def main() -> None:
             raise RuntimeError("The retained index and expiry batch exceed the publication limit.")
     if (manifest["index"] != digest or cleanup or source_changes or refresh_changes) and request_json(url, jwt, body, stage="D1 index and retention publication").get("ok") is not True:
         raise RuntimeError("Worker did not acknowledge the index and retention cleanup.")
-    print(f"Published {len(pending)} changed bilingual notices; {total} ready in D1.")
+    print(f"Published {len(pending)} changed bilingual notices; {len(versions)} previous versions; {total} ready in D1.")
 
 
 if __name__ == "__main__":
