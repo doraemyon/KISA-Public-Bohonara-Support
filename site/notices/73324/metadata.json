@@ -2,24 +2,37 @@
   "format_version": 6,
   "notice_id": "73324",
   "title": "텔레그램 Mini App 악용 계정탈취 피싱 주의 권고",
-  "english_title": "Recommendation to be careful about Telegram Mini App abuse, account takeover, and phishing",
+  "english_title": "Security Advisory: Account Takeover Phishing Exploiting Telegram Mini Apps",
   "published_date": "2026-12-12",
   "source_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73324",
-  "translation_provider": "google-translate-web",
+  "translation_provider": "gemini",
   "translation_status": "complete",
-  "attachments": [
-    "KakaoTalk_20261212_143513927.jpg",
-    "KakaoTalk_20261212_143513927.jpg"
-  ],
+  "attachments": [],
   "source_refresh_required": false,
   "source_verification_pending": false,
   "source_body_sha256": "01633b9af720d99b2d6dc90ecc16672efebe29c369c3098809a46bf625cc1b11",
   "source_current_body_sha256": "01633b9af720d99b2d6dc90ecc16672efebe29c369c3098809a46bf625cc1b11",
-  "source_body_verified_at": "2026-12-12T05:44:39.762Z",
+  "source_body_verified_at": "2026-12-12T18:41:14.157Z",
   "source_identity_verified_for": "90cb770b2cbe2af981bbdfa7503ad82a46789bae001fad235b5e20d56103b06c",
-  "board_number": 2686,
   "source_verified_at": "2026-12-12T08:48:14.332Z",
   "source_status": "active",
   "source_expected_title": "텔레그램 Mini App 악용 계정탈취 피싱 주의 권고",
-  "source_published_date": "2026-12-12"
+  "source_published_date": "2026-12-12",
+  "source_body_checked_at": "2026-12-12T18:41:14.157Z",
+  "source_revision_baseline_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "a0f2e771a98bcb28b6d8a85091c150e8164da5bda80212a992ca69b328e7c28d",
+  "source_observed_content_sha256": "a0f2e771a98bcb28b6d8a85091c150e8164da5bda80212a992ca69b328e7c28d",
+  "revision_history": [
+    {
+      "observed_at": "2026-12-12T18:40:37.779Z",
+      "before_sha256": "80bbc5784165de085707f3ba20e3d691bec84461cdf2f9790d70fb12704524b8",
+      "after_sha256": "a0f2e771a98bcb28b6d8a85091c150e8164da5bda80212a992ca69b328e7c28d",
+      "notify_eligible": false,
+      "published_at": "2026-12-12T18:41:14.157Z"
+    }
+  ],
+  "source_restored_at": "2026-12-12T18:41:14.157Z",
+  "board_number": 2686
 }

@@ -12,11 +12,17 @@
   "source_verification_pending": false,
   "source_body_sha256": "ea58a5ec47353d7a88ad4fe04242eb6481fdca452f60bb976deb2a6275614c7f",
   "source_current_body_sha256": "ea58a5ec47353d7a88ad4fe04242eb6481fdca452f60bb976deb2a6275614c7f",
-  "source_body_verified_at": "2026-12-11T02:20:37.026Z",
+  "source_body_verified_at": "2026-12-12T18:40:37.779Z",
   "source_identity_verified_for": "c7a13391e07eeb0387ed138df5aa3941d03621f41112c9ea2f31a725a7456cd0",
   "board_number": 2683,
   "source_verified_at": "2026-12-11T08:34:09.516Z",
   "source_status": "active",
   "source_expected_title": "GeoServer 제품 보안 업데이트 권고",
-  "source_published_date": "2026-12-11"
+  "source_published_date": "2026-12-11",
+  "source_body_checked_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "9a72578438369395541a5a1c247eb1fd710d670a9a3617d1231c02968b9565b4",
+  "source_observed_content_sha256": "9a72578438369395541a5a1c247eb1fd710d670a9a3617d1231c02968b9565b4"
 }

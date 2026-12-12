@@ -13,5 +13,15 @@
   "source_status": "active",
   "source_expected_title": "개발 운영 환경의 자격증명 노출에 따른 침해사고 예방 강화 요청",
   "source_published_date": "2026-07-16",
-  "source_body_sha256": "8dc8af1a6a8907a4375625a3ca11215e0a3f31008f4e9cc346055624ad9095ee"
+  "source_body_sha256": "8dc8af1a6a8907a4375625a3ca11215e0a3f31008f4e9cc346055624ad9095ee",
+  "source_body_checked_at": "2026-12-12T18:40:37.779Z",
+  "source_body_verified_at": "2026-12-12T18:40:37.779Z",
+  "source_current_body_sha256": "8dc8af1a6a8907a4375625a3ca11215e0a3f31008f4e9cc346055624ad9095ee",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "1f91660f1a8ef6e9083ce4f67994f368472754ef5a01ecb5c52a0a68a6298120",
+  "source_revision_baseline_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "df7257456e3cc1d549fdaac02f4c3827cb87893af3680da098a0300f11662f7e",
+  "source_observed_content_sha256": "df7257456e3cc1d549fdaac02f4c3827cb87893af3680da098a0300f11662f7e"
 }

@@ -12,11 +12,17 @@
   "source_verification_pending": false,
   "source_body_sha256": "3b684ef1be954a337de647e3d676bae8ed03de4daed30bab0e87dddf9bfd3aed",
   "source_current_body_sha256": "3b684ef1be954a337de647e3d676bae8ed03de4daed30bab0e87dddf9bfd3aed",
-  "source_body_verified_at": "2026-12-11T02:10:24.868Z",
+  "source_body_verified_at": "2026-12-12T18:40:37.779Z",
   "source_identity_verified_for": "7172be11efbf917074d3a4281a86b514afa6b06096a2afd26c2e375b361ef30c",
   "board_number": 2682,
   "source_verified_at": "2026-12-11T08:34:09.516Z",
   "source_status": "active",
   "source_expected_title": "Palo Alto Networks 제품 보안 업데이트 권고",
-  "source_published_date": "2026-12-11"
+  "source_published_date": "2026-12-11",
+  "source_body_checked_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "b529f53f83da3b2b2f48c80412bb40b78e4958ef7858e2752859a1272660933c",
+  "source_observed_content_sha256": "b529f53f83da3b2b2f48c80412bb40b78e4958ef7858e2752859a1272660933c"
 }

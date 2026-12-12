@@ -18,7 +18,7 @@ o MongoDB Server에서 발생하는 Missing Authentication for Critical Function
 CVE-2026-147581 / MongoDB Server / 6.0.0 이상 7.0.50 미만 / 7.0.50 이상
 CVE-2026-147581 / MongoDB Server / 8.0.0 이상 8.0.40 미만 / 8.0.40 이상
 CVE-2026-147581 / MongoDB Server / 8.1.0-rc0 이상 8.2.0-rc0 미만 / 8.2.0-rc0 이상
-CVE-2026-147582 / MongoDB Server / 7.0.0 이상 7.0.50 미만 / 7.0.50 이상
+CVE-2026-147582 / MongoDB Server / 6.0.0 이상 7.0.50 미만 / 7.0.50 이상
 CVE-2026-147582 / MongoDB Server / 8.0.0 이상 8.0.40 미만 / 8.0.40 이상
 ※ 제조사 이슈 트래커(JIRA)를 기준으로 작성된 버전이며 하단의 참고 사이트를 확인하여 업데이트 수행 [1][2]
 

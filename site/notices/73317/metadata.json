@@ -12,11 +12,17 @@
   "source_verification_pending": false,
   "source_body_sha256": "b718d6521d6a5b03b336f6a758302c7f3a6af345d51b559ef6df86ec46975d10",
   "source_current_body_sha256": "b718d6521d6a5b03b336f6a758302c7f3a6af345d51b559ef6df86ec46975d10",
-  "source_body_verified_at": "2026-12-10T07:50:25.314Z",
+  "source_body_verified_at": "2026-12-12T18:40:37.779Z",
   "source_identity_verified_for": "760c3f699d55d34017e03228bdbbff3fcd66717a7d0740f263b26785842ba4a7",
   "board_number": 2680,
   "source_verified_at": "2026-12-10T18:52:36.844Z",
   "source_status": "active",
   "source_expected_title": "Node.js 제품 보안 업데이트 권고",
-  "source_published_date": "2026-12-10"
+  "source_published_date": "2026-12-10",
+  "source_body_checked_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "c13cfd088fbd8e8fd4baffdfb9fc715b741609c2cd9a182414785386ed1b7c53",
+  "source_observed_content_sha256": "c13cfd088fbd8e8fd4baffdfb9fc715b741609c2cd9a182414785386ed1b7c53"
 }

@@ -1,25 +1,26 @@
 Title:
-Recommendation to be careful about Telegram Mini App abuse, account takeover, and phishing
+Security Advisory: Account Takeover Phishing Exploiting Telegram Mini Apps
 
 Summary:
-We are disseminating today's KISA announcement "Recommendation to be careful about Telegram Mini App abuse, account takeover, and phishing". Please reply if you have any specific issues.
+We are disseminating today's KISA announcement "Security Advisory: Account Takeover Phishing Exploiting Telegram Mini Apps". Please reply if you have any specific issues.
 
 Body:
-Recommendation to be careful about Telegram Mini App abuse, account takeover, and phishing
+Security Advisory: Account Takeover Phishing Exploiting Telegram Mini Apps
 □ Overview
-○ Recently, account takeover phishing links using fake Mini Apps have been distributed in business Telegram group rooms along with the message “Chat room will be transferred”, so users need to be careful.
-□ Highlights
-○ When the user clicks the link, a code entry screen appears, and if the user enters the 5-digit login code received from Telegram here, the account is hijacked and the same message is spread to other chat rooms.
-□ countermeasures
-division / situation / countermeasures
-① / If you receive a chat room transfer message and do not click on it / no click
-② / If you receive a chat room transfer message and just click / Additional steps such as entering the 5-digit code (authentication number) are prohibited.
-③ / When you click on the previous chat room message and enter the 5-digit code / Change password and strengthen authentication settings
-④ / When a chat room transfer message is sent to my account / Change password, set authentication enhancement, check connected device, and terminate suspicious session
-※ It is recommended that important data and messages be backed up and then left or destroyed in the Telegram group.
-□ Enhanced authentication settings
-item / config path
-2-step verification / Settings → Privacy & Security → 2-Step Verification
-passkey / Settings → Privacy and Security → Passkey → Add Passkey → Face ID/Fingerprint/PIN Authentication
-Check connected devices / Settings → Personal information and security → Device → Unknown device/overseas connection touch → End session
-□ Written by: Threat Response Group Situation Control Team
+○ User caution is required as phishing links exploiting fake Mini Apps are being distributed in work-related Telegram group chats along with messages stating "The chat room is relocating."
+□ Key Details
+○ When a user clicks the link, a code entry screen appears. Entering the 5-digit login code received from Telegram on this screen results in account takeover and the propagation of the same message to other chat rooms.
+□ Mitigation Actions
+Category / Scenario / Mitigation Action
+① / Received the chat room relocation message but did not click / Do not click
+② / Received the chat room relocation message and only clicked / Do not proceed further, such as entering the 5-digit code (verification code)
+③ / Clicked the chat room relocation message and entered the 5-digit code / Change password and configure enhanced authentication
+④ / The chat room relocation message was sent from your account / Change password, configure enhanced authentication, inspect connected devices, and terminate suspicious sessions
+※ Important data and messages should be backed up, and it is recommended to leave or delete the affected Telegram room.
+□ Enhanced Authentication Configuration
+Item / Configuration Path
+Two-Step Verification / Settings → Privacy and Security → Two-Step Verification
+Passkey / Settings → Privacy and Security → Passkey → Add Passkey → Face ID, fingerprint, or PIN authentication
+Connected Devices Inspection / Settings → Privacy and Security → Devices → Tap unknown devices or overseas connections → Terminate Session
+
+□ Author: Threat Response Unit Situation Monitoring Team

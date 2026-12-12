@@ -6,40 +6,54 @@ Today, we will spread the contents of the KISA notice "Linux Product Security Up
 
 Body:
 □ Overview
-o The Linux Foundation announces security updates that address vulnerabilities in its products. [1]~[3]
-o Users using the affected version are advised to update to the latest version as per the resolution.
+o The Linux Foundation has released security updates to address vulnerabilities affecting its products [1][2][3][4]
+o Users running affected versions are advised to update to the latest version in accordance with the mitigation measures
 
 □ Description
-o Expired Pointer Dereference vulnerability in Linux kernel (CVE-2026-139219) [1][4]
-o Improper Verification of Cryptographic Signature vulnerability in Linux kernel (CVE-2026-143151) [2][5]
-o Multiple Binds to the Same Port vulnerability in Linux kernel (CVE-2026-143532) [3][6]
+o Out-of-bounds Read vulnerability in the Linux kernel (CVE-2026-52910) [1][5]
+o Expired Pointer Dereference vulnerability in the Linux kernel (CVE-2026-139219) [2][6]
+o Improper Verification of Cryptographic Signature vulnerability in the Linux kernel (CVE-2026-143151) [3][7]
+o Multiple Binds to the Same Port vulnerability in the Linux kernel (CVE-2026-143532) [4][8]
 
 □ Affected Products and Solutions
-Vulnerability / Product Name / Affected Version / Fixed Version
-CVE-2026-139219 / Linux Kernel / 2.6.12 or later and below 6.1.193 / 6.1.193 or later
-CVE-2026-139219 / Linux Kernel / 6.6 or later and below 6.6.163 / 6.6.163 or later
-CVE-2026-139219 / Linux Kernel / 6.12 or later and below 6.12.119 / 6.12.119 or later
-CVE-2026-139219 / Linux Kernel / 6.18 or later and below 6.18.65 / 6.18.65 or later
-CVE-2026-139219 / Linux Kernel / 7.3 or later and below 7.3.6 / 7.3.6 or later
-CVE-2026-143151 / Linux Kernel / 6.7 or later and below 6.12.120 / 6.12.120 or later
-CVE-2026-143151 / Linux Kernel / 6.18 or later and below 6.18.66 / 6.18.66 or later
-CVE-2026-143151 / Linux Kernel / 7.3 or later and below 7.3.7 / 7.3.7 or later
-CVE-2026-143532 / Linux Kernel / 4.11 or later and below 6.1.194 / 6.1.194 or later
-CVE-2026-143532 / Linux Kernel / 6.6 or later and below 6.6.164 / 6.6.164 or later
-CVE-2026-143532 / Linux Kernel / 6.12 or later and below 6.12.121 / 6.12.121 or later
-CVE-2026-143532 / Linux Kernel / 6.18 or later and below 6.18.67 / 6.18.67 or later
-CVE-2026-143532 / Linux Kernel / 7.3 or later and below 7.3.8 / 7.3.8 or later
-※ Check the reference site below to perform updates [1]~[3]
+Vulnerability / Product Name / Affected Version / Resolved Version
+CVE-2026-52910 / Linux Kernel / 4.5 and above and 5.10.259 below / 5.10.259 and above
+CVE-2026-52910 / Linux Kernel / 5.11 and above and 5.15.210 below / 5.15.210 and above
+CVE-2026-52910 / Linux Kernel / 5.16 and above and 6.1.176 below / 6.1.176 and above
+CVE-2026-52910 / Linux Kernel / 6.2 and above and 6.6.143 below / 6.6.143 and above
+CVE-2026-52910 / Linux Kernel / 6.7 and above and 6.12.94 below / 6.12.94 and above
+CVE-2026-52910 / Linux Kernel / 6.13 and above and 6.18.36 below / 6.18.36 and above
+CVE-2026-52910 / Linux Kernel / 6.19 and above and 7.0.13 below / 7.0.13 and above
+CVE-2026-52910 / Linux Kernel / 7.1 below / 7.1 and above
+CVE-2026-139219 / Linux Kernel / 2.6.12 and above and 6.1.193 below / 6.1.193 and above
+CVE-2026-139219 / Linux Kernel / 6.6 and above and 6.6.163 below / 6.6.163 and above
+CVE-2026-139219 / Linux Kernel / 6.12 and above and 6.12.119 below / 6.12.119 and above
+CVE-2026-139219 / Linux Kernel / 6.18 and above and 6.18.65 below / 6.18.65 and above
+CVE-2026-139219 / Linux Kernel / 7.3 and above and 7.3.6 below / 7.3.6 and above
+CVE-2026-143151 / Linux Kernel / 6.7 and above and 6.12.120 below / 6.12.120 and above
+CVE-2026-143151 / Linux Kernel / 6.18 and above and 6.18.66 below / 6.18.66 and above
+CVE-2026-143151 / Linux Kernel / 7.3 and above and 7.3.7 below / 7.3.7 and above
+CVE-2026-143532 / Linux Kernel / 4.11 and above and 6.1.194 below / 6.1.194 and above
+CVE-2026-143532 / Linux Kernel / 6.6 and above and 6.6.164 below / 6.6.164 and above
+CVE-2026-143532 / Linux Kernel / 6.12 and above and 6.12.121 below / 6.12.121 and above
+CVE-2026-143532 / Linux Kernel / 6.18 and above and 6.18.67 below / 6.18.67 and above
+CVE-2026-143532 / Linux Kernel / 7.3 and above and 7.3.8 below / 7.3.8 and above
+※ Check the reference sites below to perform updates [1][2][3][4]
 
 □ Reference sites
-[1] https://git.kernel.org/pub/scm/linux/security/vulns.git/tree/cve/published/2026/CVE-2026-139219.dyad
-[2] https://git.kernel.org/pub/scm/linux/security/vulns.git/tree/cve/published/2026/CVE-2026-143151.dyad
-[3] https://git.kernel.org/pub/scm/linux/security/vulns.git/tree/cve/published/2026/CVE-2026-143532.dyad
-[4] https://nvd.nist.gov/vuln/detail/CVE-2026-139219
-[5] https://nvd.nist.gov/vuln/detail/CVE-2026-143151
-[6] https://nvd.nist.gov/vuln/detail/CVE-2026-143532
+[1] https://git.kernel.org/pub/scm/linux/security/vulns.git/tree/cve/published/2026/CVE-2026-52910.dyad
+[2] https://git.kernel.org/pub/scm/linux/security/vulns.git/tree/cve/published/2026/CVE-2026-139219.dyad
+[3] https://git.kernel.org/pub/scm/linux/security/vulns.git/tree/cve/published/2026/CVE-2026-143151.dyad
+[4] https://git.kernel.org/pub/scm/linux/security/vulns.git/tree/cve/published/2026/CVE-2026-143532.dyad
+[5] https://nvd.nist.gov/vuln/detail/CVE-2026-52910
+[6] https://nvd.nist.gov/vuln/detail/CVE-2026-139219
+[7] https://nvd.nist.gov/vuln/detail/CVE-2026-143151
+[8] https://nvd.nist.gov/vuln/detail/CVE-2026-143532
 
 □ Questions and inquiries
-o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
+o Korea Internet & Security Agency Cyber Civil Center: Dial 118 without an area code
 
-□ Written by: Digital Threat Response Headquarters Vulnerability Management Center
+□ Written by: Vulnerability Management Center, Digital Threat Response Division
+□ Revision History
+o (2026.12.10) Initial publication
+o (2026.12.11) Added CVE-2026-52910

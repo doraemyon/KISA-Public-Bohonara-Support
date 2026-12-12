@@ -12,7 +12,7 @@
   "source_verification_pending": false,
   "source_body_sha256": "a837a332277d70f85fec67cc0edc7fbb8f869b42bf45a43f92e93c396659b61c",
   "source_current_body_sha256": "a837a332277d70f85fec67cc0edc7fbb8f869b42bf45a43f92e93c396659b61c",
-  "source_body_verified_at": "2026-12-12T18:13:52.947Z",
+  "source_body_verified_at": "2026-12-12T18:40:37.779Z",
   "source_identity_verified_for": "00c757c3b8304e8a73eb8a2c8938de088ed95cb5a5876eb4697e21a08874c733",
   "source_verified_at": "2026-12-09T12:38:28.723Z",
   "source_status": "active",
@@ -27,6 +27,10 @@
     }
   ],
   "source_observed_content_sha256": "166e8f1439339a281a3bacb9bafa7bbd7476f4c2bcfd3e02f4b807e6561aec5f",
-  "source_body_checked_at": "2026-12-12T18:13:52.947Z",
-  "board_number": 2673
+  "source_body_checked_at": "2026-12-12T18:40:37.779Z",
+  "board_number": 2673,
+  "source_revision_baseline_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "166e8f1439339a281a3bacb9bafa7bbd7476f4c2bcfd3e02f4b807e6561aec5f"
 }

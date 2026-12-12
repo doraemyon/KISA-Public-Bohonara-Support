@@ -15,7 +15,7 @@ o BIG-IP Access Policy Manager(APM)에서 발생하는 Eval Injection 취약점(
 
 □ 영향을 받는 제품 및 해결 방안
 취약점 / 제품명 / 영향받는 버전 / 해결 버전
-CVE-2026-144435 / F5 AI Guardrails and F5 AI Red Team / 10.102.0 이상 10.160.5 미만 / 10.160.5.1 이상
+CVE-2026-144435 / F5 AI Guardrails and F5 AI Red Team / 10.102.0 이상 10.160.5 이하 / 10.160.5.1 이상
 CVE-2026-145717 / BIG-IP APM / 17.1.0 이상 17.1.3 이하 / 핫픽스 적용
 CVE-2026-145717 / BIG-IP APM / 17.5.0 이상 17.5.1 이하 / 핫픽스 적용
 CVE-2026-145717 / BIG-IP APM / 21.1.0 / 핫픽스 적용

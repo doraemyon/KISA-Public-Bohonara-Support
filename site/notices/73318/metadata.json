@@ -5,18 +5,34 @@
   "english_title": "F5 Product Security Update Advisory",
   "published_date": "2026-12-11",
   "source_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73318",
-  "translation_provider": "google-translate-web",
+  "translation_provider": "gemini",
   "translation_status": "complete",
   "attachments": [],
   "source_refresh_required": false,
   "source_verification_pending": false,
-  "source_body_sha256": "62c9c8b34b11de137b22a1277d55c707b7cd6602bde4dd9fd301901c59a010f8",
-  "source_current_body_sha256": "62c9c8b34b11de137b22a1277d55c707b7cd6602bde4dd9fd301901c59a010f8",
-  "source_body_verified_at": "2026-12-11T00:00:28.669Z",
+  "source_body_sha256": "8bff57e6281a79c7d15bc2dd88c34644a91e2a8dec4b455ee1ccbb32d9743e00",
+  "source_current_body_sha256": "8bff57e6281a79c7d15bc2dd88c34644a91e2a8dec4b455ee1ccbb32d9743e00",
+  "source_body_verified_at": "2026-12-12T18:41:19.286Z",
   "source_identity_verified_for": "f6f5bb8df1e79c00ac07a7d8ba21107084eddd4cc58c126dda81d112f9f52f30",
-  "board_number": 2681,
   "source_verified_at": "2026-12-11T08:34:09.516Z",
   "source_status": "active",
   "source_expected_title": "F5 제품 보안 업데이트 권고",
-  "source_published_date": "2026-12-11"
+  "source_published_date": "2026-12-11",
+  "source_body_checked_at": "2026-12-12T18:41:19.286Z",
+  "source_revision_baseline_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "ac94ea7a0a46744657714bb1bfcbcb4f4fe0f82df064568c103d2123c3f2e001",
+  "source_observed_content_sha256": "ac94ea7a0a46744657714bb1bfcbcb4f4fe0f82df064568c103d2123c3f2e001",
+  "revision_history": [
+    {
+      "observed_at": "2026-12-12T18:40:37.779Z",
+      "before_sha256": "cc401d3055d9fe081cbd8a3ad8bbc26cb0f7fe1c8e509a6e02169a244d3a9528",
+      "after_sha256": "ac94ea7a0a46744657714bb1bfcbcb4f4fe0f82df064568c103d2123c3f2e001",
+      "notify_eligible": false,
+      "published_at": "2026-12-12T18:41:19.286Z"
+    }
+  ],
+  "source_restored_at": "2026-12-12T18:41:19.286Z",
+  "board_number": 2681
 }

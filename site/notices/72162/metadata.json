@@ -13,5 +13,14 @@
   "source_status": "active",
   "source_expected_title": "Citrix 제품 보안 업데이트 권고",
   "source_published_date": "2026-08-20",
-  "source_body_sha256": "96257d95fb4c7e7aec85da2da5df232f27a0b53278739fd74b991294c583c0bb"
+  "source_body_sha256": "96257d95fb4c7e7aec85da2da5df232f27a0b53278739fd74b991294c583c0bb",
+  "source_body_checked_at": "2026-12-12T18:40:37.779Z",
+  "source_body_verified_at": "2026-12-12T18:40:37.779Z",
+  "source_current_body_sha256": "96257d95fb4c7e7aec85da2da5df232f27a0b53278739fd74b991294c583c0bb",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "8e4922e575e5a5c2287a7c3a96fc63d95cd5e8f7dd545c01fad05210667f6d10",
+  "source_observed_content_sha256": "8e4922e575e5a5c2287a7c3a96fc63d95cd5e8f7dd545c01fad05210667f6d10"
 }

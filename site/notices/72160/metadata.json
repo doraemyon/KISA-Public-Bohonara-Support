@@ -13,5 +13,14 @@
   "source_status": "active",
   "source_expected_title": "MS 8월 보안 위협에 따른 정기 보안 업데이트 권고",
   "source_published_date": "2026-08-19",
-  "source_body_sha256": "2e02c24bd3e2ccb3bc13a0f88fb75a6bbed532c4c8d7c59912aebf8b2cd07f99"
+  "source_body_sha256": "2e02c24bd3e2ccb3bc13a0f88fb75a6bbed532c4c8d7c59912aebf8b2cd07f99",
+  "source_body_checked_at": "2026-12-12T18:40:37.779Z",
+  "source_body_verified_at": "2026-12-12T18:40:37.779Z",
+  "source_current_body_sha256": "2e02c24bd3e2ccb3bc13a0f88fb75a6bbed532c4c8d7c59912aebf8b2cd07f99",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "18b56042f942d4b6f48e7274fd77fddb6c6ffb1efda4bc069df14204ebc2a3a5",
+  "source_observed_content_sha256": "18b56042f942d4b6f48e7274fd77fddb6c6ffb1efda4bc069df14204ebc2a3a5"
 }

@@ -13,5 +13,14 @@
   "source_status": "active",
   "source_expected_title": "Fortinet 제품 보안 업데이트 권고",
   "source_published_date": "2026-08-20",
-  "source_body_sha256": "e8bf71cfd7e657611d2475c9cd5bc5be2f2290463dd4f3af0d9d8bc61a9c9c68"
+  "source_body_sha256": "e8bf71cfd7e657611d2475c9cd5bc5be2f2290463dd4f3af0d9d8bc61a9c9c68",
+  "source_body_checked_at": "2026-12-12T18:40:37.779Z",
+  "source_body_verified_at": "2026-12-12T18:40:37.779Z",
+  "source_current_body_sha256": "e8bf71cfd7e657611d2475c9cd5bc5be2f2290463dd4f3af0d9d8bc61a9c9c68",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-12T18:40:37.779Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "903a95c6b27ef6e0e2904506d7b4a4adcd86b84513c6c74ddb7a0a155cbfcf49",
+  "source_observed_content_sha256": "903a95c6b27ef6e0e2904506d7b4a4adcd86b84513c6c74ddb7a0a155cbfcf49"
 }
