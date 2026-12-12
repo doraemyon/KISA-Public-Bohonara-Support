@@ -13,5 +13,15 @@
   "source_status": "active",
   "source_expected_title": "Vite 제품 보안 업데이트 권고",
   "source_published_date": "2026-12-01",
-  "source_body_sha256": "3281e964500d1b24f2bcb7d937396fcd168f1f92aafbbdb1aae2509bb28f10d8"
+  "source_body_sha256": "3281e964500d1b24f2bcb7d937396fcd168f1f92aafbbdb1aae2509bb28f10d8",
+  "source_body_checked_at": "2026-12-12T18:31:33.565Z",
+  "source_body_verified_at": "2026-12-12T18:31:33.565Z",
+  "source_current_body_sha256": "3281e964500d1b24f2bcb7d937396fcd168f1f92aafbbdb1aae2509bb28f10d8",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "82dc1225a0803525fa56ac64b3ba324cd2da638a834d95b5bf2c6e445101ac69",
+  "source_revision_baseline_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "74cfb18f8ad0d46f931486fcf2b21e4986c57a5b9edc93c86a8b632f3c111ed4",
+  "source_observed_content_sha256": "74cfb18f8ad0d46f931486fcf2b21e4986c57a5b9edc93c86a8b632f3c111ed4"
 }

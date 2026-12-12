@@ -12,11 +12,17 @@
   "source_verification_pending": false,
   "source_body_sha256": "5c0ca6dadd21622509f69794a3446ecf845b1558c48b34c1c79d9c36c5151e2d",
   "source_current_body_sha256": "5c0ca6dadd21622509f69794a3446ecf845b1558c48b34c1c79d9c36c5151e2d",
-  "source_body_verified_at": "2026-12-08T03:11:30.944Z",
+  "source_body_verified_at": "2026-12-12T18:31:33.565Z",
   "source_identity_verified_for": "7e6b7af89623bed090f555199e104534ae64a30f01d66b7ec681e63434498194",
   "board_number": 2670,
   "source_verified_at": "2026-12-08T04:13:24.326Z",
   "source_status": "active",
   "source_expected_title": "Microsoft 제품 보안 업데이트 권고",
-  "source_published_date": "2026-12-08"
+  "source_published_date": "2026-12-08",
+  "source_body_checked_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "d1b328bc3b17283450f4e49b5ae7221a5872351b73102d10142514accd35ddb6",
+  "source_observed_content_sha256": "d1b328bc3b17283450f4e49b5ae7221a5872351b73102d10142514accd35ddb6"
 }

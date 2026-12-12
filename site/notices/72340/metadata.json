@@ -13,5 +13,15 @@
   "source_status": "active",
   "source_expected_title": "OpenSSL 제품 보안 업데이트 권고",
   "source_published_date": "2026-12-02",
-  "source_body_sha256": "2e3bea32881236b4249ad0a42ffb9f18a68f3efebe744f5e5b58845478f44a79"
+  "source_body_sha256": "2e3bea32881236b4249ad0a42ffb9f18a68f3efebe744f5e5b58845478f44a79",
+  "source_body_checked_at": "2026-12-12T18:31:33.565Z",
+  "source_body_verified_at": "2026-12-12T18:31:33.565Z",
+  "source_current_body_sha256": "2e3bea32881236b4249ad0a42ffb9f18a68f3efebe744f5e5b58845478f44a79",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "966e10940de21fd2ef7fc3822a51d0cd80c01f14d2eb3c20b54af26eb0f77494",
+  "source_revision_baseline_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "380db8fc747833dce93571d907f4521bb834397403ac32dad6866a9b219cb292",
+  "source_observed_content_sha256": "380db8fc747833dce93571d907f4521bb834397403ac32dad6866a9b219cb292"
 }

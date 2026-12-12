@@ -10,19 +10,15 @@ o Atlassian社는 자사 제품에서 발생하는 취약점을 해결한 보안
 o 영향을 받는 버전을 사용 중인 사용자는 해결 방안에 따라 최신 버전으로 업데이트 권고
 
 □ 설명
-o Atlassian Jira Software Data Center, Jira Service Management Data Center에서 발생하는 Path Traversal 취약점(CVE-2026-21606) [1][2]
-o Atlassian Jira Software Data Center, Jira Service Management Data Center에서 발생하는 Path Traversal 취약점(CVE-2026-21607) [1][3]
+o Atlassian Jira Software Data Center에서 발생하는 Path Traversal 취약점(CVE-2026-21606) [1][2]
+o Atlassian Jira Software Data Center에서 발생하는 Path Traversal 취약점(CVE-2026-21607) [1][3]
 
 □ 영향을 받는 제품 및 해결 방안
 취약점 / 제품명 / 영향받는 버전 / 해결 버전
-CVE-2026-21606 / Jira Software Data Center / 10.3.0 이상 10.3.27 미만 / 10.3.27 이상
-CVE-2026-21606 / Jira Software Data Center / 11.3.0 이상 11.3.13 미만 / 11.3.13 이상
-CVE-2026-21606 / Jira Service Management Data Center / 10.3.0 이상 10.3.27 미만 / 10.3.27 이상
-CVE-2026-21606 / Jira Service Management Data Center / 11.3.0 이상 11.3.13 미만 / 11.3.13 이상
-CVE-2026-21607 / Jira Software Data Center / 10.3.0 이상 10.3.27 미만 / 10.3.27 이상
-CVE-2026-21607 / Jira Software Data Center / 11.3.0 이상 11.3.13 미만 / 11.3.13 이상
-CVE-2026-21607 / Jira Service Management Data Center / 10.3.0 이상 10.3.27 미만 / 10.3.27 이상
-CVE-2026-21607 / Jira Service Management Data Center / 11.3.0 이상 11.3.13 미만 / 11.3.13 이상
+CVE-2026-21606 / Jira Software Data Center / 10.3.26 / 10.3.27 이상
+CVE-2026-21606 / Jira Software Data Center / 11.3.12 / 11.3.13 이상
+CVE-2026-21607 / Jira Software Data Center / 10.3.26 / 10.3.27 이상
+CVE-2026-21607 / Jira Software Data Center / 11.3.12 / 11.3.13 이상
 ※ 하단의 참고 사이트를 확인하여 업데이트 수행 [1]
 
 □ 참고사이트

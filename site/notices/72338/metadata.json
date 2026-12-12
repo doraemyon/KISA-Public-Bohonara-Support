@@ -8,10 +8,31 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2661,
   "source_verified_at": "2026-12-04T00:50:31Z",
   "source_status": "active",
   "source_expected_title": "Linux 제품 보안 업데이트 권고",
   "source_published_date": "2026-12-02",
-  "source_body_sha256": "ec4a2b099f64eba25fd5eb37272cc23497782afef8f82d3b482cdb1bdaa5c01f"
+  "source_body_sha256": "6a622405f947365950cedcb9bebe656200179b402e693a2184943b24f20d51ca",
+  "source_body_checked_at": "2026-12-12T18:32:45.884Z",
+  "source_body_verified_at": "2026-12-12T18:32:45.884Z",
+  "source_current_body_sha256": "6a622405f947365950cedcb9bebe656200179b402e693a2184943b24f20d51ca",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "116c903afe630f20576193e8ed6b8a93a5e47cd26abf97baa61a55f08cdbe676",
+  "source_revision_baseline_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "1d12772600874678ef41aba89334d569dd565332843614ff860dc19932f16624",
+  "source_observed_content_sha256": "1d12772600874678ef41aba89334d569dd565332843614ff860dc19932f16624",
+  "source_refresh_required": false,
+  "revision_history": [
+    {
+      "observed_at": "2026-12-12T18:31:33.565Z",
+      "before_sha256": "c64d4d2830e5335590169c81dab25dcea540705c62a5380adc12181c43ea7cbd",
+      "after_sha256": "1d12772600874678ef41aba89334d569dd565332843614ff860dc19932f16624",
+      "notify_eligible": false,
+      "published_at": "2026-12-12T18:32:45.884Z"
+    }
+  ],
+  "source_restored_at": "2026-12-12T18:32:45.884Z",
+  "board_number": 2661
 }

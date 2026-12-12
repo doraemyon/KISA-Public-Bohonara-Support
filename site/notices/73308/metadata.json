@@ -12,11 +12,17 @@
   "source_verification_pending": false,
   "source_body_sha256": "ba2b774141862f9423e6e07c9ea314176bd8558ac561baad252e963ae26a64da",
   "source_current_body_sha256": "ba2b774141862f9423e6e07c9ea314176bd8558ac561baad252e963ae26a64da",
-  "source_body_verified_at": "2026-12-09T06:30:57.250Z",
+  "source_body_verified_at": "2026-12-12T18:31:33.565Z",
   "source_identity_verified_for": "fd0c6f292aac24feb44b252aadff3f721c8bcfdde625e21c59f06d76d9bb4184",
   "board_number": 2674,
   "source_verified_at": "2026-12-09T12:38:28.723Z",
   "source_status": "active",
   "source_expected_title": "MS 12월 보안 위협에 따른 정기 보안 업데이트 권고",
-  "source_published_date": "2026-12-09"
+  "source_published_date": "2026-12-09",
+  "source_body_checked_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "33efbf8b1c1414a5518b70e532f15709e94fda3892a322f9a882a08c59891f83",
+  "source_observed_content_sha256": "33efbf8b1c1414a5518b70e532f15709e94fda3892a322f9a882a08c59891f83"
 }

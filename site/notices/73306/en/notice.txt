@@ -6,53 +6,78 @@ Today, we will spread the contents of the KISA notice "SAP Product Security Upda
 
 Body:
 □ Overview
-o SAP announces security update that addresses vulnerabilities in its products [1]~[11]
+o SAP announces security update that addresses vulnerabilities in its products [1]~[17]
 o Users using the affected version are advised to update to the latest version as per the resolution.
 
 □ Description
-o Missing Authorization vulnerability in SAP NetWeaver Application Server ABAP and ABAP Platform (Internet Communication Manager)(CVE-2026-89109) [1][2][12]
-o Integer Underflow (Wrap or Wraparound) vulnerability occurring in SAP NetWeaver (CommonCryptoLib)(CVE-2026-109792) [1][3][4][5][6][13]
-o Classic Buffer Overflow vulnerability in SAP Web Dispatcher (SAP Extended Passport (EPP) Processing)(CVE-2026-120161) [1][7][14]
-o Out-of-bounds Read vulnerability occurring in SAP Gateway (CVE-2026-120162) [1][8][15]
-o Code injection vulnerability occurring in SAP HANA (network protocol handler)(CVE-2026-120172) [1][9][16]
-o Out-of-bounds Read vulnerability occurring in SAP Extended Passport (EPP) Processing (CVE-2026-120174) [1][10][17]
-o Exposure of Sensitive System Information to an Unauthorized Control Sphere vulnerability in SAP NetWeaver (Message Server)(CVE-2026-120179) [1][11][18]
+o Server-Side Template Injection vulnerability occurring in SEEBURGER BIS (bundled with SAP Global Trade Services)(CVE-2026-40477) [3][4][18]
+o Missing Authorization vulnerability in SAP NetWeaver Application Server ABAP and ABAP Platform (Internet Communication Manager)(CVE-2026-89109) [3][5][19]
+o Improper Certificate Validation vulnerability occurring in SAP Commerce Cloud (CVE-2026-91403) [3][6][20]
+o Integer Underflow (Wrap or Wraparound) vulnerability occurring in SAP NetWeaver (CommonCryptoLib)(CVE-2026-109792) [3][7][8][9][10][21]
+o Classic Buffer Overflow vulnerability in SAP Web Dispatcher (SAP Extended Passport (EPP) Processing)(CVE-2026-120161) [3][11][22]
+o Out-of-bounds Read vulnerability occurring in SAP Gateway (CVE-2026-120162) [3][12][23]
+o Incorrect Authorization vulnerability occurring in SAP BTP Kyma Runtime (API Gateway)(CVE-2026-120164) [1][3][13][24]
+o Code Injection vulnerability occurring in SAP Cloud SDK for JavaScript OpenAPI Generator (CVE-2026-120166) [2][3][25]
+o Download of Code Without Integrity Check vulnerability in SAP Commerce Cloud (yForms)(CVE-2026-120171) [3][14][26]
+o Code injection vulnerability occurring in SAP HANA (network protocol handler)(CVE-2026-120172) [3][15][27]
+o Out-of-bounds Read vulnerability occurring in SAP Extended Passport (EPP) Processing (CVE-2026-120174) [3][16][28]
+o Exposure of Sensitive System Information to an Unauthorized Control Sphere vulnerability in SAP NetWeaver (Message Server)(CVE-2026-120179) [3][17][29]
 
 □ Affected Products and Solutions
 Vulnerability / Product Name / Affected Version / Fixed Version
+CVE-2026-40477 / SEEBURGER BIS (bundled with SAP Global Trade Services) / SEEBISGTS 6.7 / Separate security patch provided
 CVE-2026-89109 / SAP NetWeaver Application Server ABAP and ABAP Platform (Internet Communication Manager) / SAP_BASIS 700, SAP_BASIS 701, SAP_BASIS 702, SAP_BASIS 731, SAP_BASIS 740, SAP_BASIS 750, SAP_BASIS 751, SAP_BASIS 752, SAP_BASIS 753, SAP_BASIS 754, SAP_BASIS 755, SAP_BASIS 756, SAP_BASIS 757, SAP_BASIS 758, SAP_BASIS 816 / Separate security patch provided
+CVE-2026-91403 / SAP Commerce Cloud / COM_CLOUD 2211-JDK21 / Separate security patch provided
 CVE-2026-109792 / SAP NetWeaver (CommonCryptoLib) / KRNL64NUC 7.22, 7.22EXT, KRNL64UC 7.22, 7.22EXT, 7.53, 8.04, WEBDISP 7.22_EXT, 7.53, 7.54, 7.77, 7.93, 9.16, CONTSERV 7.53, 7.54, CRYPTOLIB 8, KERNEL 7.22, 7.53, 7.54, 7.77, 7.93, 8.04, 9.16, 9.20, 9.21 / Separate security patch provided
 CVE-2026-109792 / SAP IQ / SAP_IQ_CORE SP05 16.1, SP00 16.2 / Separate security patch provided
 CVE-2026-109792 / SAP SQL Anywhere / SYBASE_SQL_ANYWHERE_SERVER 17.0 / Separate security patch provided
 CVE-2026-109792 / SAP HANA and SAP HANA Cloud / HDB 2.00, 4.0 / Separate security patch provided
 CVE-2026-120161 / SAP Web Dispatcher (SAP Extended Passport (EPP) Processing) / HDB 2.00, WEBDISP 7.22_EXT, 7.53, 7.54, 7.77, 7.93, XS_ADVANCED_RUNTIME 1.00, SAP_EXTENDED_APP_SERVICES 1, CONTSERV 7.53, 7.54 / Separate security patch provided
 CVE-2026-120162 / SAP Gateway / KRNL64NUC 7.22, 7.22EXT, KRNL64UC 7.22, 7.22EXT, 7.53, 8.04, KERNEL 7.22, 7.53, 7.54, 7.77, 7.93, 8.04, 9.16, 9.20, 9.21 / Separate security patch provided
+CVE-2026-120164 / SAP BTP Kyma Runtime (API Gateway) / 3.12.1 or earlier / 3.12.2 or later
+CVE-2026-120166 / SAP Cloud SDK for JavaScript OpenAPI Generator / 1.41.0 or later and below 4.9.2 / 4.9.2 or later
+CVE-2026-120171 / SAP Commerce Cloud (yForms) / COM_CLOUD 2211-JDK21 / Separate security patch provided
 CVE-2026-120172 / SAP HANA (network protocol handler) / HDB 2.00 / Separate security patch provided
 CVE-2026-120174 / SAP Extended Passport (EPP) Processing / KRNL64NUC 7.22, 7.22EXT, KRNL64UC 7.22, 7.22EXT, 7.53, WEBDISP 7.22_EXT, 7.53, 7.54, 7.77, 7.93, 9.16, XS_ADVANCED_RUNTIME 1.00, KERNEL 7.22, 7.53, 7.54, 7.77, 7.93, 9.16, 9.19, 9.20, 9.21 / Separate security patch provided
 CVE-2026-120179 / SAP NetWeaver (Message Server) / KRNL64NUC 7.22, 7.22EXT, KRNL64UC 7.22, 7.22EXT, 7.53, 8.04, KERNEL 7.22, 7.53, 7.54, 7.77, 7.93, 8.04, 9.16, 9.20, 9.21 / Separate security patch provided
-※ Check the reference site below to perform updates [1]~[11]
+※ Check the reference site below to perform updates [1]~[17]
 
 □ Reference sites
-[1] https://support.sap.com/en/my-support/knowledge-base/security-notes-news/december-2026.html
-[2] https://me.sap.com/notes/3801685
-[3] https://me.sap.com/notes/3769768
-[4] https://me.sap.com/notes/3859202
-[5] https://me.sap.com/notes/3859176
-[6] https://me.sap.com/notes/3859058
-[7] https://me.sap.com/notes/3808549
-[8] https://me.sap.com/notes/3809047
-[9] https://me.sap.com/notes/3804938
-[10] https://me.sap.com/notes/3805394
-[11] https://me.sap.com/notes/3830809
-[12] https://nvd.nist.gov/vuln/detail/CVE-2026-89109
-[13] https://nvd.nist.gov/vuln/detail/CVE-2026-109792
-[14] https://nvd.nist.gov/vuln/detail/CVE-2026-120161
-[15] https://nvd.nist.gov/vuln/detail/CVE-2026-120162
-[16] https://nvd.nist.gov/vuln/detail/CVE-2026-120172
-[17] https://nvd.nist.gov/vuln/detail/CVE-2026-120174
-[18] https://nvd.nist.gov/vuln/detail/CVE-2026-120179
+[1] https://github.com/kyma-project/api-gateway/security/advisories/GHSA-5gqh-vj87-4rjh
+[2] https://github.com/SAP/cloud-sdk-js/security/advisories/GHSA-8h93-fq5g-cghx
+[3] https://support.sap.com/en/my-support/knowledge-base/security-notes-news/december-2026.html
+[4] https://me.sap.com/notes/3848885
+[5] https://me.sap.com/notes/3801685
+[6] https://me.sap.com/notes/3846764
+[7] https://me.sap.com/notes/3769768
+[8] https://me.sap.com/notes/3859202
+[9] https://me.sap.com/notes/3859176
+[10] https://me.sap.com/notes/3859058
+[11] https://me.sap.com/notes/3808549
+[12] https://me.sap.com/notes/3809047
+[13] https://me.sap.com/notes/3850693
+[14] https://me.sap.com/notes/3847861
+[15] https://me.sap.com/notes/3804938
+[16] https://me.sap.com/notes/3805394
+[17] https://me.sap.com/notes/3830809
+[18] https://nvd.nist.gov/vuln/detail/CVE-2026-40477
+[19] https://nvd.nist.gov/vuln/detail/CVE-2026-89109
+[20] https://nvd.nist.gov/vuln/detail/CVE-2026-91403
+[21] https://nvd.nist.gov/vuln/detail/CVE-2026-109792
+[22] https://nvd.nist.gov/vuln/detail/CVE-2026-120161
+[23] https://nvd.nist.gov/vuln/detail/CVE-2026-120162
+[24] https://nvd.nist.gov/vuln/detail/CVE-2026-120164
+[25] https://nvd.nist.gov/vuln/detail/CVE-2026-120166
+[26] https://nvd.nist.gov/vuln/detail/CVE-2026-120171
+[27] https://nvd.nist.gov/vuln/detail/CVE-2026-120172
+[28] https://nvd.nist.gov/vuln/detail/CVE-2026-120174
+[29] https://nvd.nist.gov/vuln/detail/CVE-2026-120179
 
 □ Questions and inquiries
 o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
 
 □ Written by: Digital Threat Response Headquarters Vulnerability Management Center
+
+□ Edit history
+o (2026.12.9) first published
+o (2026.12.10) CVE-2026-40477, CVE-2026-91403, CVE-2026-120164, CVE-2026-120166, CVE-2026-120171 addition

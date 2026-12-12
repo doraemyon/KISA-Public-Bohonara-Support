@@ -12,11 +12,17 @@
   "source_verification_pending": false,
   "source_body_sha256": "8ef552c2207d0338d03adfa59fd29a441d99ff42fce5ab8cd8c421b2d46a1ee0",
   "source_current_body_sha256": "8ef552c2207d0338d03adfa59fd29a441d99ff42fce5ab8cd8c421b2d46a1ee0",
-  "source_body_verified_at": "2026-12-07T12:00:37.339Z",
+  "source_body_verified_at": "2026-12-12T18:31:33.565Z",
   "source_identity_verified_for": "38a17f271945c088c7603bde6ec3f1f8bce5260314f9ba5e95567c9ff21252f8",
   "board_number": 2669,
   "source_verified_at": "2026-12-07T13:05:53.890Z",
   "source_status": "active",
   "source_expected_title": "NVIDIA 제품 보안 업데이트 권고",
-  "source_published_date": "2026-12-07"
+  "source_published_date": "2026-12-07",
+  "source_body_checked_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "fa5e04696757b0314f1482072fda9bbe21e76b86f14bace3cb6cf26d08797b7d",
+  "source_observed_content_sha256": "fa5e04696757b0314f1482072fda9bbe21e76b86f14bace3cb6cf26d08797b7d"
 }

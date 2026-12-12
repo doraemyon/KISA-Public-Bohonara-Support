@@ -6,11 +6,12 @@ Fortinet 제품 보안 업데이트 권고
 
 본문:
 □ 개요
-o Fortinet社는 자사 제품에서 발생하는 취약점을 해결한 보안 업데이트 발표 [1]
+o Fortinet社는 자사 제품에서 발생하는 취약점을 해결한 보안 업데이트 발표 [1][2]
 o 영향을 받는 버전을 사용 중인 사용자는 해결 방안에 따라 최신 버전으로 업데이트 권고
 
 □ 설명
-o FortiAnalyzer, FortiManager에서 발생하는 SSRF 취약점(CVE-2026-126260) [1][2]
+o FortiAnalyzer, FortiManager에서 발생하는 SSRF 취약점(CVE-2026-126260) [1][3]
+o FortiAnalyzer, FortiAnalyzer Cloud, FortiManager, FortiManager Cloud에서 발생하는 Improper Authentication 취약점(CVE-2026-147577) [2][4]
 
 □ 영향을 받는 제품 및 해결 방안
 취약점 / 제품명 / 영향받는 버전 / 해결 버전
@@ -20,13 +21,26 @@ CVE-2026-126260 / FortiAnalyzer / 7.6.0 이상 7.6.8 미만 / 7.6.8 이상
 CVE-2026-126260 / FortiManager / 7.6.0 이상 7.6.8 미만 / 7.6.8 이상
 CVE-2026-126260 / FortiAnalyzer / 8.0.0 / 8.0.1 이상
 CVE-2026-126260 / FortiManager / 8.0.0 / 8.0.1 이상
-※ 하단의 참고 사이트를 확인하여 업데이트 수행 [1]
+CVE-2026-147577 / FortiAnalyzer / 7.6.8 / 7.6.9 이상
+CVE-2026-147577 / FortiAnalyzer Cloud / 7.6.8 / 7.6.9 이상
+CVE-2026-147577 / FortiManager / 7.6.8 / 7.6.9 이상
+CVE-2026-147577 / FortiManager Cloud / 7.6.8 / 7.6.9 이상
+CVE-2026-147577 / FortiAnalyzer / 8.0.1 이상 8.0.3 미만 / 8.0.3 이상
+CVE-2026-147577 / FortiAnalyzer Cloud / 8.0.1 이상 8.0.3 미만 / 8.0.3 이상
+CVE-2026-147577 / FortiManager / 8.0.1 이상 8.0.3 미만 / 8.0.3 이상
+CVE-2026-147577 / FortiManager Cloud / 8.0.1 이상 8.0.3 미만 / 8.0.3 이상
+※ 하단의 참고 사이트를 확인하여 업데이트 수행 [1][2]
 
 □ 참고사이트
 [1] https://fortiguard.fortinet.com/psirt/FG-IR-26-274
-[2] https://nvd.nist.gov/vuln/detail/CVE-2026-126260
+[2] https://fortiguard.fortinet.com/psirt/FG-IR-26-290
+[3] https://nvd.nist.gov/vuln/detail/CVE-2026-126260
+[4] https://nvd.nist.gov/vuln/detail/CVE-2026-147577
 
 □ 문의사항
 o 한국인터넷진흥원 사이버민원센터 : 국번없이 118
 
 □ 작성 : 디지털위협대응본부 취약점관리센터
+□ 수정 이력
+o (2026.12.9) 최초 게시
+o (2026.12.11) CVE-2026-147577 추가

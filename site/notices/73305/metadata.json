@@ -10,13 +10,29 @@
   "attachments": [],
   "source_refresh_required": false,
   "source_verification_pending": false,
-  "source_body_sha256": "1a1467a8a2d1eb9f2a1145c8b99e91ac18ad1cbce3b47e7a0c0718e8d9d69264",
-  "source_current_body_sha256": "1a1467a8a2d1eb9f2a1145c8b99e91ac18ad1cbce3b47e7a0c0718e8d9d69264",
-  "source_body_verified_at": "2026-12-08T03:10:26.423Z",
+  "source_body_sha256": "148626ea709011408f71b59a934f67213d00489bcea5c719df6c530e9ebf2057",
+  "source_current_body_sha256": "148626ea709011408f71b59a934f67213d00489bcea5c719df6c530e9ebf2057",
+  "source_body_verified_at": "2026-12-12T18:32:32.847Z",
   "source_identity_verified_for": "2aee7d248924d2c92f23a4180fbd21a36b1eff56322bd9914937145c9da9a24d",
-  "board_number": 2671,
   "source_verified_at": "2026-12-08T04:13:24.326Z",
   "source_status": "active",
   "source_expected_title": "Atlassian 제품 보안 업데이트 권고",
-  "source_published_date": "2026-12-08"
+  "source_published_date": "2026-12-08",
+  "source_body_checked_at": "2026-12-12T18:32:32.847Z",
+  "source_revision_baseline_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "5d632695a4d4ac14964ec504e08259fdee0926db4b28c7d27be5e501356c5461",
+  "source_observed_content_sha256": "5d632695a4d4ac14964ec504e08259fdee0926db4b28c7d27be5e501356c5461",
+  "revision_history": [
+    {
+      "observed_at": "2026-12-12T18:31:33.565Z",
+      "before_sha256": "b39c2a7b8a35f46336d5c3c271fea026e1529c196c454fef49cdd83fab74a7e0",
+      "after_sha256": "5d632695a4d4ac14964ec504e08259fdee0926db4b28c7d27be5e501356c5461",
+      "notify_eligible": false,
+      "published_at": "2026-12-12T18:32:32.847Z"
+    }
+  ],
+  "source_restored_at": "2026-12-12T18:32:32.847Z",
+  "board_number": 2671
 }

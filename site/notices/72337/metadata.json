@@ -8,10 +8,31 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2660,
   "source_verified_at": "2026-12-04T00:50:31Z",
   "source_status": "active",
   "source_expected_title": "Jenkins 제품 보안 업데이트 권고",
   "source_published_date": "2026-12-01",
-  "source_body_sha256": "a842bde1dd3a552edaa5ddd1126319c4111214f22b5c557d8f3630000d10b316"
+  "source_body_sha256": "5f0518d2cbd61ae48ed4547e80e92534e72b0c678c50b5bb869581a82facd2a4",
+  "source_body_checked_at": "2026-12-12T18:32:57.031Z",
+  "source_body_verified_at": "2026-12-12T18:32:57.031Z",
+  "source_current_body_sha256": "5f0518d2cbd61ae48ed4547e80e92534e72b0c678c50b5bb869581a82facd2a4",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "e6b7eeb3c996ae3b7322876bd5f1d5c6a7942ec9490b56e2e7dfc0be2012721e",
+  "source_revision_baseline_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "b7a9caa77f4df17498d67e5b73b0b6ecf30223c56f035b8bc54235178b3e6db9",
+  "source_observed_content_sha256": "b7a9caa77f4df17498d67e5b73b0b6ecf30223c56f035b8bc54235178b3e6db9",
+  "source_refresh_required": false,
+  "revision_history": [
+    {
+      "observed_at": "2026-12-12T18:31:33.565Z",
+      "before_sha256": "457928c8d6c72e75f4bb073c25d0c7406363bbeffcbb71f5d1f0c7ca2c894897",
+      "after_sha256": "b7a9caa77f4df17498d67e5b73b0b6ecf30223c56f035b8bc54235178b3e6db9",
+      "notify_eligible": false,
+      "published_at": "2026-12-12T18:32:57.031Z"
+    }
+  ],
+  "source_restored_at": "2026-12-12T18:32:57.031Z",
+  "board_number": 2660
 }

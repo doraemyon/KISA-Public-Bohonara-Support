@@ -12,11 +12,17 @@
   "source_verification_pending": false,
   "source_body_sha256": "b34435c2c4cedd158285e6cac55b03936fc181dbdecb04a389a60715f71fb07d",
   "source_current_body_sha256": "b34435c2c4cedd158285e6cac55b03936fc181dbdecb04a389a60715f71fb07d",
-  "source_body_verified_at": "2026-12-04T06:23:27.514Z",
+  "source_body_verified_at": "2026-12-12T18:31:33.565Z",
   "source_identity_verified_for": "ff31f34ae2f402056d48743371f5221aae61a06f4715965d413486a2dcc5d785",
   "board_number": 2665,
   "source_verified_at": "2026-12-04T08:22:39.077Z",
   "source_status": "active",
   "source_expected_title": "Django 제품 보안 업데이트 권고",
-  "source_published_date": "2026-12-04"
+  "source_published_date": "2026-12-04",
+  "source_body_checked_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_at": "2026-12-12T18:31:33.565Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "0bc8b05a9549790ecac883694c76d38142668bb9eb27b07c18e8b8e434022ee8",
+  "source_observed_content_sha256": "0bc8b05a9549790ecac883694c76d38142668bb9eb27b07c18e8b8e434022ee8"
 }
