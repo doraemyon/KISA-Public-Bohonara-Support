@@ -82,7 +82,8 @@ def document(path: Path) -> tuple[str, bytes]:
                 observed = event.get("observed_at", "")
                 identity = json.dumps([path.name, observed, event.get("after_sha256", "")], ensure_ascii=False)
                 payload["revision"] = {"id": sha256(identity.encode("utf-8")).hexdigest(),
-                                       "observedAt": observed, "title": meta["title"]}
+                                       "observedAt": observed, "title": meta["title"],
+                                       "notify": event.get("notify_eligible") is True}
                 break
     return package(payload)
 

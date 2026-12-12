@@ -3,11 +3,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleNoticePublication } from "../src/notice-storage";
 import { revisionNotification } from "../src/notice-revisions";
-import { discordNoticeMessage } from "../src/discord";
+import { discordNoticeMessage, processDiscordNotices } from "../src/discord";
 
 vi.mock("../src/github-oidc", () => ({ isNoticePublisher: vi.fn(async () => true) }));
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-10T01:00:00Z")); });
-afterEach(() => vi.useRealTimers());
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 function database() {
   const sql = new DatabaseSync(":memory:");
@@ -23,6 +23,8 @@ function database() {
       return {
         bind(...args) { values = args; return this; },
         async first() { return sql.prepare(query).get(params()) ?? null; },
+        async all() { return { results:sql.prepare(query).all(params()) }; },
+        async run() { return { meta:{changes:Number(sql.prepare(query).run(params()).changes)} }; },
         execute() {
           if (db.failQueue && query.includes("INSERT INTO discord_webhook_deliveries")) throw new Error("Queue unavailable");
           return { results: sql.prepare(query).all(params()) };
@@ -35,7 +37,8 @@ function database() {
       catch (error) { sql.exec("ROLLBACK"); throw error; }
     },
   };
-  sql.exec(`INSERT INTO notices VALUES('73307','Original title','https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=73307','2026-12-09','2026-12-09T00:00:00Z');
+  sql.exec(`UPDATE bot_state SET value='2026-12-01T00:00:00Z' WHERE key='revision_notifications_started_at';
+    INSERT INTO notices VALUES('73307','Original title','https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=73307','2026-12-09','2026-12-09T00:00:00Z');
     INSERT INTO notice_documents VALUES('73307','old','old-ko','old-en','old-ko-text','old-en-text');
     INSERT INTO subscribers VALUES('101','2026-12-01'),('102','2026-12-01');
     INSERT INTO deliveries(notice_id,chat_id,status,next_attempt_at,sent_at) VALUES('73307','101','sent','2026-12-09','2026-12-09'),('73307','102','sent','2026-12-09','2026-12-09');
@@ -50,9 +53,86 @@ const envFor = db => ({ DB:db, PUBLIC_BASE_URL:origin, NOTICE_WORKFLOW_REPOSITOR
 const request = payload => new Request(origin+"/internal/notice-publication", {method:"POST",body:JSON.stringify(payload)});
 const payload = () => ({ kind:"document", id:"73307", digest:"a".repeat(64), publishedDate:"2026-12-09",
   koHtml:"updated-ko", enHtml:"updated-en", koText:"updated-ko-text", enText:"updated-en-text",
-  revision:{id:"b".repeat(64),observedAt:"2026-12-10T00:00:00Z",title:"Microsoft 제품 보안 업데이트 권고"} });
+  revision:{id:"b".repeat(64),observedAt:"2026-12-10T00:00:00Z",title:"Microsoft 제품 보안 업데이트 권고",notify:true} });
 
 describe("existing-notice revision notifications", () => {
+  it("updates baseline documents without sending old changes or promoting their later replay", async () => {
+    const db=database(); const env=envFor(db); const initial=payload();initial.revision.notify=false;
+    await handleNoticePublication(request(initial),env);
+    expect(db.sql.prepare("SELECT ko_html FROM notice_documents").get().ko_html).toBe("updated-ko");
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM discord_webhook_deliveries WHERE sent_at IS NULL").get().n).toBe(0);
+    await handleNoticePublication(request(payload()),env);
+    expect(db.sql.prepare("SELECT notify_eligible FROM notice_revision_events").get().notify_eligible).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(0);
+    db.sql.close();
+  });
+
+  it("treats old publishers without baseline proof as non-notifying", async () => {
+    const db=database();const data=payload();delete data.revision.notify;
+    await handleNoticePublication(request(data),envFor(db));
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM discord_webhook_deliveries WHERE sent_at IS NULL").get().n).toBe(0);
+    db.sql.close();
+  });
+
+  it("does not queue corrections observed before the activation cutoff", async () => {
+    const db=database();
+    db.sql.exec("UPDATE bot_state SET value='2026-12-10T00:30:00Z' WHERE key='revision_notifications_started_at'");
+    await handleNoticePublication(request(payload()),envFor(db));
+    expect(db.sql.prepare("SELECT notify_eligible FROM notice_revision_events").get().notify_eligible).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(0);
+    db.sql.close();
+  });
+
+  it("guards against an older Worker directly requeueing a historical event", () => {
+    const db=database();
+    db.sql.exec(`INSERT INTO notice_revision_events(revision_id,notice_id,observed_at,title)
+      VALUES('legacy','73307','2026-12-01','Old change');
+      UPDATE deliveries SET status='pending',revision_id='legacy' WHERE chat_id='101';
+      UPDATE discord_webhook_deliveries SET sent_at=NULL,revision_id='legacy' WHERE subscription_id=1;`);
+    expect(db.sql.prepare("SELECT status,last_error FROM deliveries WHERE chat_id='101'").get())
+      .toEqual({status:'skipped',last_error:'historical revision baseline'});
+    expect(db.sql.prepare("SELECT skip_reason FROM discord_webhook_deliveries WHERE subscription_id=1").get().skip_reason)
+      .toBe('historical revision baseline');
+    db.sql.exec("UPDATE deliveries SET status='pending',revision_id=NULL WHERE chat_id='102'");
+    expect(db.sql.prepare("SELECT status FROM deliveries WHERE chat_id='102'").get().status).toBe('pending');
+    db.sql.close();
+  });
+
+  it("still notifies a new verified edit to an older retained notice", async () => {
+    const db=database();const data=payload();data.publishedDate='2026-01-01';
+    await handleNoticePublication(request(data),envFor(db));
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(2);
+    db.sql.close();
+  });
+
+  it("does not turn a silent archive update into a normal Discord old-notice broadcast", async () => {
+    const db=database();const data=payload();data.id='74444';data.publishedDate='2026-01-01';data.revision.notify=false;
+    const env={...envFor(db),DISCORD_CLIENT_ID:'123456789012345670',DISCORD_CLIENT_SECRET:'test-oauth-settings-secret',
+      DISCORD_WEBHOOK_KEY:'11'.repeat(32),ADMIN_TELEGRAM_USER_ID:'100'};
+    db.sql.exec("INSERT INTO bot_state VALUES('rss_initialized','2026-12-01T00:00:00Z')");
+    await handleNoticePublication(request(data),env);
+    expect(db.sql.prepare("SELECT discovered_at FROM notices WHERE notice_id='74444'").get().discovered_at)
+      .toBe('1970-01-01T00:00:00.000Z');
+    const network=vi.fn(()=>{throw new Error('Historical baseline must not send messages');});
+    vi.stubGlobal('fetch',network);
+    await processDiscordNotices(env);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM discord_webhook_deliveries WHERE notice_id='74444'").get().n).toBe(0);
+    expect(network).not.toHaveBeenCalled();
+    db.sql.close();
+  });
+
+  it("also suppresses the normal-broadcast path of an older archive publisher", () => {
+    const db=database();
+    db.sql.exec(`INSERT INTO notices VALUES('74444','Old archive','https://www.boho.or.kr/','2026-01-01','2026-12-10T00:00:00Z');
+      INSERT INTO notice_revision_events(revision_id,notice_id,observed_at,title)
+      VALUES('legacy-archive','74444','2026-12-10T00:00:00Z','Old archive');`);
+    expect(db.sql.prepare("SELECT discovered_at FROM notices WHERE notice_id='74444'").get().discovered_at)
+      .toBe('1970-01-01T00:00:00.000Z');
+    db.sql.close();
+  });
+
   it("stores both languages and queues only active subscriptions atomically", async () => {
     const db=database();
     expect((await handleNoticePublication(request(payload()),envFor(db))).status).toBe(200);

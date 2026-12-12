@@ -5,7 +5,10 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import html
 import json
+import os
 import re
+
+BASELINE_VERSION = 1
 
 
 def timestamp(value: object) -> datetime | None:
@@ -23,8 +26,23 @@ def content_fingerprint(body_digest: str, attachments: list[str]) -> str:
     return sha256(json.dumps([body_digest, names], ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+def has_baseline(metadata: dict) -> bool:
+    return (metadata.get("source_revision_baseline_version") == BASELINE_VERSION and
+            metadata.get("source_revision_baseline_repository") == os.environ.get("GITHUB_REPOSITORY", "local") and
+            timestamp(metadata.get("source_revision_baseline_at")) is not None and
+            isinstance(metadata.get("source_revision_baseline_sha256"), str) and
+            re.fullmatch(r"[0-9a-f]{64}", metadata["source_revision_baseline_sha256"]) is not None)
+
+
 def record_change(metadata: dict, previous_digest: str, current_digest: str, observed_at: str) -> None:
-    previous = metadata.get("source_observed_content_sha256") or previous_digest
+    eligible = has_baseline(metadata)
+    previous = (metadata["source_revision_baseline_sha256"] if eligible else
+                metadata.get("source_observed_content_sha256") or previous_digest)
+    if not eligible:
+        metadata["source_revision_baseline_at"] = observed_at
+    metadata.update(source_revision_baseline_version=BASELINE_VERSION,
+                    source_revision_baseline_repository=os.environ.get("GITHUB_REPOSITORY", "local"),
+                    source_revision_baseline_sha256=current_digest)
     metadata["source_observed_content_sha256"] = current_digest
     if not previous or previous == current_digest:
         return
@@ -34,6 +52,7 @@ def record_change(metadata: dict, previous_digest: str, current_digest: str, obs
         "observed_at": observed_at,
         "before_sha256": previous,
         "after_sha256": current_digest,
+        "notify_eligible": eligible,
     })
 
 

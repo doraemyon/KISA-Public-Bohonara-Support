@@ -426,7 +426,8 @@ async function deliverOne(env: Env, delivery: PendingDelivery, hasAttachment: bo
   const revision = delivery.revision_id ?? null;
   const lease = await env.DB.prepare(`UPDATE deliveries SET attempts=attempts+1,next_attempt_at=?4
     WHERE notice_id=?1 AND chat_id=?2 AND attempts=?3 AND status='pending'
-    AND next_attempt_at<=?5 AND revision_id IS ?6`)
+    AND next_attempt_at<=?5 AND revision_id IS ?6
+    AND (revision_id IS NULL OR EXISTS(SELECT 1 FROM notice_revision_events r WHERE r.revision_id=deliveries.revision_id AND r.notify_eligible=1))`)
     .bind(delivery.notice_id, delivery.chat_id, delivery.attempts, new Date(Date.now()+120_000).toISOString(),
       new Date().toISOString(), revision).run();
   if ((lease.meta.changes ?? 0) < 1) return;
@@ -494,6 +495,7 @@ async function processPendingDeliveries(env: Env): Promise<void> {
      JOIN notices n ON n.notice_id = d.notice_id
      LEFT JOIN notice_revision_events r ON r.revision_id = d.revision_id
      WHERE d.status = 'pending' AND d.next_attempt_at <= ?1
+       AND (d.revision_id IS NULL OR r.notify_eligible=1)
        AND NOT EXISTS (SELECT 1 FROM notice_expirations e WHERE e.notice_id=d.notice_id)
      ORDER BY n.discovered_at, d.chat_id
      LIMIT ?2`,

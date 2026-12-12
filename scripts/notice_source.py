@@ -130,7 +130,7 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
             checked = notice_revisions.timestamp(metadata.get("source_body_checked_at")) or notice_revisions.timestamp(metadata.get("source_body_verified_at"))
             recent = entry.published >= until-timedelta(days=14)
             interval = BODY_RECHECK_INTERVAL if recent else OLDER_BODY_RECHECK_INTERVAL
-            if checked is None or checked > now or now - checked >= interval:
+            if not notice_revisions.has_baseline(metadata) or checked is None or checked > now or now - checked >= interval:
                 candidates.append((0 if recent else 1, checked or datetime.min.replace(tzinfo=timezone.utc), entry.notice_id))
     # Reposts take priority. Regular checks rotate through the oldest checked
     # documents and share the existing bounded source-request budget.

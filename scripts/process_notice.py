@@ -1332,6 +1332,8 @@ def stored_notice_entries() -> list[dict[str, str | bool]]:
                 "title": title or f"보안공지 {notice_id}",
                 "published_date": str(metadata.get("published_date", "")).strip(),
                 "has_attachments": bool(stored_attachments(metadata)),
+                "has_revisions": any(isinstance(event, dict) and notice_revisions.timestamp(event.get("observed_at")) is not None
+                                     for event in metadata.get("revision_history", []) or []),
                 "has_korean": (metadata_path.parent / "ko" / "index.html").exists(),
                 "has_english": (metadata_path.parent / "en" / "index.html").exists(),
             }
@@ -1365,6 +1367,13 @@ def render_notice_index(entries: list[dict[str, str | bool]]) -> str:
             if entry.get("has_attachments")
             else ""
         )
+        revision_icon = (
+            ' <span class="notice-list__revision" role="img" aria-label="원문 수정 이력 있음" '
+            'title="원문 수정 이력 있음 · 공지 하단에서 변경 확인 이력을 볼 수 있습니다">'
+            '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">'
+            '<circle cx="8" cy="8" r="4" fill="#f0d891" stroke="#b58a28" stroke-width="1"/></svg></span>'
+            if entry.get("has_revisions") else ""
+        )
         published_date = str(entry.get("published_date", "")).strip()
         published_html = (
             f'<time datetime="{html.escape(published_date, quote=True)}">'
@@ -1385,7 +1394,7 @@ def render_notice_index(entries: list[dict[str, str | bool]]) -> str:
         rows.append(
             f"""      <div class="notice-list__row" data-notice-id="{notice_id}">
         <span class="notice-list__number">{board_number}</span>
-        <a class="notice-list__title" href="notices/{notice_id}/ko/">{title}{clip}</a>
+        <a class="notice-list__title" href="notices/{notice_id}/ko/">{revision_icon}{title}{clip}</a>
         <span class="notice-list__date">{published_html}</span>
         <div class="notice-list__documents">{document_links}</div>
       </div>"""

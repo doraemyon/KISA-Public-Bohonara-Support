@@ -405,6 +405,14 @@ a {
   vertical-align: -3px;
 }
 
+.notice-list__revision {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 5px;
+  vertical-align: -2px;
+}
+
 .code-line {
   display: grid;
   min-height: 24.5px;
