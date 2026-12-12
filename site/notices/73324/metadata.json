@@ -17,5 +17,9 @@
   "source_current_body_sha256": "01633b9af720d99b2d6dc90ecc16672efebe29c369c3098809a46bf625cc1b11",
   "source_body_verified_at": "2026-12-12T05:44:39.762Z",
   "source_identity_verified_for": "90cb770b2cbe2af981bbdfa7503ad82a46789bae001fad235b5e20d56103b06c",
-  "board_number": 2686
+  "board_number": 2686,
+  "source_verified_at": "2026-12-12T08:48:14.332Z",
+  "source_status": "active",
+  "source_expected_title": "텔레그램 Mini App 악용 계정탈취 피싱 주의 권고",
+  "source_published_date": "2026-12-12"
 }
