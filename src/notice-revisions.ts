@@ -3,6 +3,9 @@ export interface NoticeRevision {
   observedAt: string;
   title: string;
   notify: boolean;
+  beforeBodySha256?: string;
+  afterBodySha256?: string;
+  bodyChanged?: boolean;
 }
 
 export function parseNoticeRevision(value: unknown): NoticeRevision | null {
@@ -14,7 +17,12 @@ export function parseNoticeRevision(value: unknown): NoticeRevision | null {
       !Number.isFinite(Date.parse(revision.observedAt)) || Date.parse(revision.observedAt) > Date.now() + 60_000 ||
       typeof revision.title !== "string" || !revision.title.trim() || revision.title.length > 600 ||
       (revision.notify !== undefined && typeof revision.notify !== "boolean")) return null;
-  return { id: revision.id, observedAt: revision.observedAt, title: revision.title.trim(), notify: revision.notify === true };
+  const {beforeBodySha256:before,afterBodySha256:after} = revision;
+  if ((before !== undefined || after !== undefined) &&
+      (typeof before !== "string" || !/^[0-9a-f]{64}$/.test(before) || typeof after !== "string" || !/^[0-9a-f]{64}$/.test(after))) return null;
+  const bodyChanged = before !== undefined && after !== undefined ? before !== after : undefined;
+  return { id: revision.id, observedAt: revision.observedAt, title: revision.title.trim(),
+    beforeBodySha256:before,afterBodySha256:after,bodyChanged,notify:revision.notify === true && bodyChanged === true };
 }
 
 export function revisionNotification(title: string, observedAt: string): string {
@@ -34,13 +42,14 @@ export function revisionPublicationStatements(
       ON CONFLICT(notice_id) DO UPDATE SET title=excluded.title,link=excluded.link,published_at=excluded.published_at`)
       // An archive-only parent must not look like a newly discovered RSS item.
       .bind(noticeId, revision.title, original, typeof publishedDate === "string" ? publishedDate : "", "1970-01-01T00:00:00.000Z", digest),
-    db.prepare(`INSERT INTO notice_revision_events(revision_id,notice_id,observed_at,title,notify_eligible)
+    db.prepare(`INSERT INTO notice_revision_events(revision_id,notice_id,observed_at,title,notify_eligible,body_changed)
       SELECT ?1,?2,?3,?4,CASE WHEN ?6=1 AND julianday(?3)>=julianday(
-        COALESCE((SELECT value FROM bot_state WHERE key='revision_notifications_started_at'),?3)) THEN 1 ELSE 0 END
+        COALESCE((SELECT value FROM bot_state WHERE key='revision_notifications_started_at'),?3)) THEN 1 ELSE 0 END,?7
       WHERE EXISTS(SELECT 1 FROM notice_documents WHERE notice_id=?2 AND digest=?5)
       AND NOT EXISTS(SELECT 1 FROM notice_expirations WHERE notice_id=?2)
-      ON CONFLICT(revision_id) DO NOTHING`)
-      .bind(revision.id, noticeId, revision.observedAt, revision.title, digest, revision.notify ? 1 : 0),
+      ON CONFLICT(revision_id) DO UPDATE SET body_changed=0,notify_eligible=0
+      WHERE excluded.body_changed=0 AND notice_revision_events.body_changed<>0`)
+      .bind(revision.id, noticeId, revision.observedAt, revision.title, digest, revision.notify ? 1 : 0, revision.bodyChanged === false ? 0 : 1),
     db.prepare(`INSERT INTO deliveries(notice_id,chat_id,status,attempts,next_attempt_at,revision_id)
       SELECT ?1,s.chat_id,'pending',0,?2,?3 FROM subscribers s
       WHERE EXISTS(SELECT 1 FROM notice_revision_events WHERE revision_id=?3 AND queued_at IS NULL AND notify_eligible=1)

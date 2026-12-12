@@ -143,7 +143,7 @@ class NoticeSourceTests(unittest.TestCase):
   self.assertNotEqual(meta["source_current_body_sha256"],meta["source_body_sha256"])
   self.assertIsNone(self.meta("111")["replacement_notice_id"])
   self.assertFalse(recover_missing_notices.is_complete("333"))
-  self.assertEqual(process_notice.stored_notice_entries(),[])
+  self.assertTrue(process_notice.stored_notice_entries()[0]["has_revisions"])
   with self.assertRaises(RuntimeError):publish_archive.document(self.site/"notices/333")
 
  def test_an_unverified_repost_is_not_restored_or_reused_during_a_source_outage(self):
@@ -209,13 +209,19 @@ class NoticeSourceTests(unittest.TestCase):
   self.assertEqual(meta["source_body_check_error"],"HTTP 429")
   self.assertTrue(recover_missing_notices.is_complete("333"))
 
- def test_attachment_list_change_also_triggers_a_revision(self):
+ def test_attachment_list_change_updates_the_footer_without_a_body_revision(self):
   self.save("333")
   self.probe.side_effect=None
   self.probe.return_value=notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","CVE-1 / version 1 / version 2","2026-12-03",["Updated guide.pdf"]))
   self.reconcile([self.entry()])
-  self.assertTrue(self.meta("333")["source_refresh_required"])
-  self.assertEqual(len(self.meta("333")["revision_history"]),1)
+  meta=self.meta("333")
+  self.assertFalse(meta.get("source_refresh_required",False))
+  self.assertEqual(meta["attachments"],["Updated guide.pdf"])
+  self.assertFalse(meta["revision_history"][0]["notify_eligible"])
+  self.assertFalse(process_notice.notice_revisions.body_revision(meta["revision_history"][0]))
+  self.assertFalse(process_notice.stored_notice_entries()[0]["has_revisions"])
+  self.assertNotIn('notice-history',(self.site/"notices/333/ko/index.html").read_text(encoding="utf-8"))
+  self.assertNotIn('notice-list__revision',process_notice.render_notice_index(process_notice.stored_notice_entries()))
 
  def test_stable_checks_share_a_bounded_budget_and_rotate_through_saved_documents(self):
   rows=[]

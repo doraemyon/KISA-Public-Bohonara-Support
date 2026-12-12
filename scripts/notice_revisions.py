@@ -34,15 +34,27 @@ def has_baseline(metadata: dict) -> bool:
             re.fullmatch(r"[0-9a-f]{64}", metadata["source_revision_baseline_sha256"]) is not None)
 
 
-def record_change(metadata: dict, previous_digest: str, current_digest: str, observed_at: str) -> None:
+def body_revision(event: object) -> bool:
+    if not isinstance(event, dict):
+        return False
+    before, after = event.get("before_body_sha256"), event.get("after_body_sha256")
+    return (isinstance(before, str) and re.fullmatch(r"[0-9a-f]{64}", before) is not None and
+            isinstance(after, str) and re.fullmatch(r"[0-9a-f]{64}", after) is not None and before != after)
+
+
+def record_change(metadata: dict, previous_digest: str, current_digest: str, observed_at: str, *,
+                  previous_body: str | None = None, current_body: str | None = None) -> None:
     eligible = has_baseline(metadata)
     previous = (metadata["source_revision_baseline_sha256"] if eligible else
                 metadata.get("source_observed_content_sha256") or previous_digest)
+    before_body = (metadata.get("source_revision_baseline_body_sha256") if eligible else None) or previous_body or previous_digest
+    after_body = current_body or current_digest
     if not eligible:
         metadata["source_revision_baseline_at"] = observed_at
     metadata.update(source_revision_baseline_version=BASELINE_VERSION,
                     source_revision_baseline_repository=os.environ.get("GITHUB_REPOSITORY", "local"),
-                    source_revision_baseline_sha256=current_digest)
+                    source_revision_baseline_sha256=current_digest,
+                    source_revision_baseline_body_sha256=after_body)
     metadata["source_observed_content_sha256"] = current_digest
     if not previous or previous == current_digest:
         return
@@ -52,7 +64,9 @@ def record_change(metadata: dict, previous_digest: str, current_digest: str, obs
         "observed_at": observed_at,
         "before_sha256": previous,
         "after_sha256": current_digest,
-        "notify_eligible": eligible,
+        "before_body_sha256": before_body,
+        "after_body_sha256": after_body,
+        "notify_eligible": eligible and before_body != after_body,
     })
 
 
@@ -69,7 +83,7 @@ def render_history(language: str, events: object) -> str:
     rows = []
     english = language == "en"
     for event in reversed(events):
-        if not isinstance(event, dict):
+        if not body_revision(event):
             continue
         observed = timestamp(event.get("observed_at"))
         if observed is None:

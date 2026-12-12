@@ -196,7 +196,7 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
     ).bind(id, digest, koHtml, enHtml, koText, enText);
     const restored = record.restoreWithdrawnAt;
     const statements: D1PreparedStatement[] = [];
-    if (revision) statements.push(env.DB.prepare(`INSERT INTO notice_document_versions(notice_id,version_id,replaced_at,ko_html,en_html,ko_text,en_text)
+    if (revision?.bodyChanged === true) statements.push(env.DB.prepare(`INSERT INTO notice_document_versions(notice_id,version_id,replaced_at,ko_html,en_html,ko_text,en_text)
       SELECT notice_id,digest,?2,ko_html,en_html,ko_text,en_text FROM notice_documents
       WHERE notice_id=?1 AND (ko_text<>?3 OR en_text<>?4)
       AND NOT EXISTS(SELECT 1 FROM notice_revision_events WHERE revision_id=?5)

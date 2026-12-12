@@ -84,7 +84,9 @@ def document(path: Path) -> tuple[str, bytes]:
                 identity = json.dumps([path.name, observed, event.get("after_sha256", "")], ensure_ascii=False)
                 payload["revision"] = {"id": sha256(identity.encode("utf-8")).hexdigest(),
                                        "observedAt": observed, "title": meta["title"],
-                                       "notify": event.get("notify_eligible") is True}
+                                       "notify": event.get("notify_eligible") is True and process_notice.notice_revisions.body_revision(event)}
+                if event.get("before_body_sha256") and event.get("after_body_sha256"):
+                    payload["revision"].update(beforeBodySha256=event["before_body_sha256"], afterBodySha256=event["after_body_sha256"])
                 break
     return package(payload)
 
@@ -152,7 +154,7 @@ def main() -> None:
         if manifest["documents"].get(path.name) != digest:
             pending.append(body)
         for event in metadata.get("revision_history", []) or []:
-            if not isinstance(event, dict) or not event.get("published_at") or f"{path.name}:{event.get('observed_at', '')}" in known_versions:
+            if not process_notice.notice_revisions.body_revision(event) or not event.get("published_at") or f"{path.name}:{event.get('observed_at', '')}" in known_versions:
                 continue
             saved = notice_versions.previous_version(path, event)
             if saved:

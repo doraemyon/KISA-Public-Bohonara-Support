@@ -56,9 +56,31 @@ const envFor = db => ({ DB:db, PUBLIC_BASE_URL:origin, NOTICE_WORKFLOW_REPOSITOR
 const request = payload => new Request(origin+"/internal/notice-publication", {method:"POST",body:JSON.stringify(payload)});
 const payload = () => ({ kind:"document", id:"73307", digest:"a".repeat(64), publishedDate:"2026-12-09",
   koHtml:"updated-ko", enHtml:"updated-en", koText:"updated-ko-text", enText:"updated-en-text",
-  revision:{id:"b".repeat(64),observedAt:"2026-12-10T00:00:00Z",title:"Microsoft 제품 보안 업데이트 권고",notify:true} });
+  revision:{id:"b".repeat(64),observedAt:"2026-12-10T00:00:00Z",title:"Microsoft 제품 보안 업데이트 권고",notify:true,
+    beforeBodySha256:'1'.repeat(64),afterBodySha256:'2'.repeat(64)} });
 
 describe("existing-notice revision notifications", () => {
+  it("suppresses proven attachment-only revisions and hides their old version links, even after replay", async () => {
+    const db=database();const env=envFor(db);db.sql.prepare('UPDATE notice_documents SET digest=?').run('3'.repeat(64));
+    await handleNoticePublication(request(payload()),env);
+    expect((await noticeVersions(db,'73307')).length).toBe(1);
+    const nonBody=payload();nonBody.revision.beforeBodySha256=nonBody.revision.afterBodySha256;
+    await handleNoticePublication(request(nonBody),env);
+    expect(db.sql.prepare('SELECT body_changed,notify_eligible FROM notice_revision_events').get()).toEqual({body_changed:0,notify_eligible:0});
+    expect(await noticeVersions(db,'73307')).toEqual([]);
+    await handleNoticePublication(request(payload()),env);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM discord_webhook_deliveries WHERE sent_at IS NULL").get().n).toBe(0);
+    db.sql.close();
+  });
+
+  it("requires proof of an actual body difference before enabling a notification", async () => {
+    const db=database();const data=payload();delete data.revision.beforeBodySha256;delete data.revision.afterBodySha256;
+    await handleNoticePublication(request(data),envFor(db));
+    expect(db.sql.prepare('SELECT notify_eligible FROM notice_revision_events').get().notify_eligible).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(0);
+    db.sql.close();
+  });
   it("keeps the previous bilingual pair immutable before an edit and serves its UTF-8 downloads", async () => {
     const db=database();const env=envFor(db);const oldDigest='1'.repeat(64);
     db.sql.prepare("UPDATE notice_documents SET digest=?").run(oldDigest);

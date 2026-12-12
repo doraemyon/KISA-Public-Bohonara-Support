@@ -5,7 +5,9 @@ export interface NoticeVersion {
 
 export async function noticeVersions(db: D1Database, id: string): Promise<NoticeVersion[]> {
   const result = await db.prepare(
-    "SELECT version_id,replaced_at FROM notice_document_versions WHERE notice_id=?1 ORDER BY julianday(replaced_at) DESC",
+    `SELECT version_id,replaced_at FROM notice_document_versions v WHERE notice_id=?1
+      AND NOT EXISTS(SELECT 1 FROM notice_revision_events e WHERE e.notice_id=v.notice_id AND e.observed_at=v.replaced_at AND e.body_changed=0)
+      ORDER BY julianday(replaced_at) DESC`,
   ).bind(id).all<NoticeVersion>();
   return result.results;
 }

@@ -178,12 +178,18 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
                 previous_content = (notice_revisions.content_fingerprint(previous_body_digest, process_notice.stored_attachments(before))
                                     if previous_body_digest else "")
                 current_content = notice_revisions.content_fingerprint(current, document.attachments)
-                notice_revisions.record_change(metadata, previous_content, current_content, stamp)
+                notice_revisions.record_change(metadata, previous_content, current_content, stamp,
+                                               previous_body=previous_body_digest, current_body=current)
                 if entry.notice_id in active:
                     fingerprints[current] = entry.notice_id
-                if (restored or current != cached or metadata.get("title") != entry.title or
-                        document.attachments != process_notice.stored_attachments(before)):
+                if restored or current != cached or metadata.get("title") != entry.title:
                     metadata["source_refresh_required"] = True
+                elif document.attachments != process_notice.stored_attachments(before):
+                    # Attachment-only edits update the footer without retranslation,
+                    # a body-change marker, or a subscriber notification.
+                    metadata["attachments"] = document.attachments
+                    notice_revisions.mark_published(metadata, current_content, stamp)
+                    process_notice.render_stored_notice_pages(path, metadata)
             elif verify:
                 metadata.update(source_verification_pending=True, source_refresh_required=True)
             else:

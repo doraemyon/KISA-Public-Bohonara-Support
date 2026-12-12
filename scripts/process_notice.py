@@ -1312,7 +1312,9 @@ def stored_notice_entries() -> list[dict[str, str | bool]]:
         except (OSError, json.JSONDecodeError):
             metadata = {}
 
-        if notice_retention.is_expired(metadata) or metadata.get("source_status") == "withdrawn" or metadata.get("source_refresh_required"):
+        current_difference = stored_body_differs_from_source(metadata_path.parent, metadata)
+        if (notice_retention.is_expired(metadata) or metadata.get("source_status") == "withdrawn" or
+                (metadata.get("source_refresh_required") and not current_difference)):
             continue
         title = str(metadata.get("title", "")).strip()
         korean_text = metadata_path.parent / "ko" / "notice.txt"
@@ -1332,8 +1334,7 @@ def stored_notice_entries() -> list[dict[str, str | bool]]:
                 "title": title or f"보안공지 {notice_id}",
                 "published_date": str(metadata.get("published_date", "")).strip(),
                 "has_attachments": bool(stored_attachments(metadata)),
-                "has_revisions": any(isinstance(event, dict) and notice_revisions.timestamp(event.get("observed_at")) is not None
-                                     for event in metadata.get("revision_history", []) or []),
+                "has_revisions": current_difference,
                 "has_korean": (metadata_path.parent / "ko" / "index.html").exists(),
                 "has_english": (metadata_path.parent / "en" / "index.html").exists(),
             }
@@ -1368,8 +1369,8 @@ def render_notice_index(entries: list[dict[str, str | bool]]) -> str:
             else ""
         )
         revision_icon = (
-            ' <span class="notice-list__revision" role="img" aria-label="원문 수정 이력 있음" '
-            'title="원문 수정 이력 있음 · 공지 하단에서 변경 확인 이력을 볼 수 있습니다">'
+            ' <span class="notice-list__revision" role="img" aria-label="원문과 본문이 달라 갱신 중" '
+            'title="저장된 국문 본문과 KISA 원문 내용이 달라 갱신 중입니다">'
             '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">'
             '<circle cx="8" cy="8" r="4" fill="#f0d891" stroke="#b58a28" stroke-width="1"/></svg></span>'
             if entry.get("has_revisions") else ""
@@ -1478,6 +1479,20 @@ def korean_document_parts(notice_text: str) -> tuple[str, str]:
     if not match:
         return "", ""
     return match.group("title").strip(), match.group("body").strip()
+
+
+def stored_body_differs_from_source(directory: Path, metadata: dict) -> bool:
+    """Mark only a verified difference from the currently stored Korean body."""
+    current = metadata.get("source_current_body_sha256")
+    if (not isinstance(current, str) or re.fullmatch(r"[0-9a-f]{64}", current) is None or
+            metadata.get("source_verification_pending") or metadata.get("source_body_check_error") or
+            notice_revisions.timestamp(metadata.get("source_body_verified_at")) is None):
+        return False
+    try:
+        title, body = korean_document_parts((directory / "ko/notice.txt").read_text(encoding="utf-8"))
+    except OSError:
+        return False
+    return bool(title and body and notice_fingerprint(title, body) != current)
 
 
 def render_stored_notice_pages(notice_directory: Path, metadata: dict) -> None:
@@ -1610,7 +1625,8 @@ def write_notice(
     previous_content = (notice_revisions.content_fingerprint(previous_body_digest, stored_attachments(previous))
                         if previous_body_digest else "")
     current_content = notice_revisions.content_fingerprint(metadata["source_body_sha256"], attachments)
-    notice_revisions.record_change(metadata, previous_content, current_content, stamp)
+    notice_revisions.record_change(metadata, previous_content, current_content, stamp,
+                                   previous_body=previous_body_digest, current_body=metadata["source_body_sha256"])
     notice_revisions.mark_published(metadata, current_content, stamp)
     metadata["source_body_verified_at"] = stamp
     metadata["source_body_checked_at"] = stamp

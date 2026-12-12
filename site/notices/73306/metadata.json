@@ -30,9 +30,12 @@
       "before_sha256": "d8dea1526eb239b7753552f84b152790cfab3a54af7462a0345f558515918a5b",
       "after_sha256": "b1e6154a9f2ea35f4b84e3b4d8cb7cb758f6e2f0d382432ae59043f3b161f514",
       "notify_eligible": false,
-      "published_at": "2026-12-12T18:32:28.932Z"
+      "published_at": "2026-12-12T18:32:28.932Z",
+      "before_body_sha256": "bef9e3b9dd1790bc2f26c56311181a9e57816b1d3a95202048c70421d467621f",
+      "after_body_sha256": "e5a38e90ab0dee4a40c022d3ee8864606fcc577486911043ea0d14dc5571438b"
     }
   ],
   "source_restored_at": "2026-12-12T18:32:28.932Z",
-  "board_number": 2672
+  "board_number": 2672,
+  "source_revision_baseline_body_sha256": "e5a38e90ab0dee4a40c022d3ee8864606fcc577486911043ea0d14dc5571438b"
 }
