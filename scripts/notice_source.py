@@ -1,17 +1,21 @@
 """Verify withdrawals and reused board numbers during each periodic check."""
 from __future__ import annotations
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
 import re
+from types import SimpleNamespace
 import urllib.error
 import urllib.request
 import notice_retention
+import notice_revisions
 import process_notice
 
 MAX_SOURCE_PROBES = 20
+BODY_RECHECK_INTERVAL = timedelta(minutes=30)
+OLDER_BODY_RECHECK_INTERVAL = timedelta(days=1)
 
 @dataclass(frozen=True)
 class SourceProbe:
@@ -97,6 +101,40 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
         if type(number) is int:
             owners.setdefault(number, set()).add(notice_id)
     active = {entry.notice_id: entry for entry in entries}
+    body_entries = list(entries)
+    for notice_id, metadata in saved.items():
+        if (notice_id in active or metadata.get("source_status") not in (None, "active") or
+                metadata.get("source_refresh_required") or notice_retention.is_expired(metadata)):
+            continue
+        try:
+            published = date.fromisoformat(metadata.get("published_date", ""))
+        except (TypeError, ValueError):
+            continue
+        if since <= published <= until:
+            continue  # A confirmed list absence is removed below without a detail request.
+        if metadata.get("title") and metadata.get("source_url"):
+            body_entries.append(SimpleNamespace(notice_id=notice_id, title=metadata["title"],
+                url=metadata["source_url"], published=published, ordinal=metadata.get("board_number")))
+    mandatory = set()
+    candidates = []
+    for entry in body_entries:
+        metadata = saved.get(entry.notice_id, {})
+        reused = bool(owners.get(entry.ordinal, set()) - {entry.notice_id})
+        changed = bool(metadata) and any(metadata.get(key) != value for key, value in (
+            ("title", entry.title), ("board_number", entry.ordinal), ("published_date", entry.published.isoformat())))
+        required = entry.notice_id in active and (withdrawn(metadata) or bool(metadata.get("source_verification_pending")) or
+                    ((reused or changed) and metadata.get("source_identity_verified_for") != identity_key(entry)))
+        if required:
+            mandatory.add(entry.notice_id)
+        elif metadata and not metadata.get("source_refresh_required") and not notice_retention.is_expired(metadata):
+            checked = notice_revisions.timestamp(metadata.get("source_body_checked_at")) or notice_revisions.timestamp(metadata.get("source_body_verified_at"))
+            recent = entry.published >= until-timedelta(days=14)
+            interval = BODY_RECHECK_INTERVAL if recent else OLDER_BODY_RECHECK_INTERVAL
+            if checked is None or checked > now or now - checked >= interval:
+                candidates.append((0 if recent else 1, checked or datetime.min.replace(tzinfo=timezone.utc), entry.notice_id))
+    # Reposts take priority. Regular checks rotate through the oldest checked
+    # documents and share the existing bounded source-request budget.
+    regular = {notice_id for _, _, notice_id in sorted(candidates)[:max(0, MAX_SOURCE_PROBES-len(mandatory))]}
     probes: dict[str, SourceProbe] = {}
     def probe(notice_id: str, url: str) -> SourceProbe:
         if notice_id not in probes:
@@ -104,41 +142,53 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
             probes[notice_id] = probe_source(url)
         return probes[notice_id]
     fingerprints = {}
-    for entry in entries:
+    for entry in body_entries:
         path = root / entry.notice_id
         metadata = dict(saved.get(entry.notice_id, {}))
         before = dict(metadata)
-        reused = bool(owners.get(entry.ordinal, set()) - {entry.notice_id})
         restored = metadata.get("source_status") == "withdrawn"
-        changed = bool(metadata) and any(metadata.get(key) != value for key, value in (
-            ("title", entry.title), ("board_number", entry.ordinal), ("published_date", entry.published.isoformat())))
         verification_key = identity_key(entry)
-        verify = restored or bool(metadata.get("source_verification_pending")) or ((reused or changed) and metadata.get("source_identity_verified_for") != verification_key)
+        verify = entry.notice_id in mandatory
         if not metadata and not verify: continue  # The normal generator validates a new ID before publication.
         facts = dict(source_status="active", source_expected_title=entry.title,
                      source_published_date=entry.published.isoformat(), board_number=entry.ordinal)
-        if any(metadata.get(key) != value for key, value in facts.items()): metadata["source_verified_at"] = stamp
-        metadata.update(facts)
+        if entry.notice_id in active:
+            if any(metadata.get(key) != value for key, value in facts.items()): metadata["source_verified_at"] = stamp
+            metadata.update(facts)
         metadata.setdefault("notice_id", entry.notice_id); metadata.setdefault("source_url", entry.url)
         for key in ("source_missing_since", "source_missing_checks", "source_missing_evidence"):
             metadata.pop(key, None)
         date_changed = metadata.get("published_date") != entry.published.isoformat()
         metadata["published_date"] = entry.published.isoformat()
         cached = stored_fingerprint(path)
-        if verify:
+        if verify or entry.notice_id in regular:
             result = probe(entry.notice_id, entry.url)
+            metadata["source_body_checked_at"] = stamp
             document = result.document
             valid = (result.state == "present" and document is not None and
                      document.title == entry.title and document.published_date == entry.published.isoformat())
             if valid:
                 current = fingerprint(document.title, document.body)
-                metadata.update(source_identity_verified_for=verification_key, source_body_verified_at=stamp,
-                                source_current_body_sha256=current, source_verification_pending=False)
-                fingerprints[current] = entry.notice_id
-                if restored or current != cached or metadata.get("title") != entry.title:
+                metadata.update(source_body_verified_at=stamp, source_current_body_sha256=current,
+                                source_verification_pending=False)
+                if entry.notice_id in active:
+                    metadata["source_identity_verified_for"] = verification_key
+                metadata.pop("source_body_check_error", None)
+                previous_body_digest = cached or before.get("source_body_sha256", "")
+                previous_content = (notice_revisions.content_fingerprint(previous_body_digest, process_notice.stored_attachments(before))
+                                    if previous_body_digest else "")
+                current_content = notice_revisions.content_fingerprint(current, document.attachments)
+                notice_revisions.record_change(metadata, previous_content, current_content, stamp)
+                if entry.notice_id in active:
+                    fingerprints[current] = entry.notice_id
+                if (restored or current != cached or metadata.get("title") != entry.title or
+                        document.attachments != process_notice.stored_attachments(before)):
                     metadata["source_refresh_required"] = True
-            else:
+            elif verify:
                 metadata.update(source_verification_pending=True, source_refresh_required=True)
+            else:
+                # An unavailable body is not proof of an edit or withdrawal.
+                metadata["source_body_check_error"] = result.evidence or "source verification unavailable"
         if metadata.get("source_refresh_required"):
             metadata.setdefault("source_hold_at", stamp)
         if restored: metadata["source_refresh_required"] = True

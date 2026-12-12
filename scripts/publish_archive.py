@@ -75,6 +75,15 @@ def document(path: Path) -> tuple[str, bytes]:
     payload = {"kind": "document", "id": path.name, "publishedDate": meta.get("published_date", ""), **files}
     if meta.get("source_restored_at"):
         payload["restoreWithdrawnAt"] = meta["source_restored_at"]
+    history = meta.get("revision_history", [])
+    if isinstance(history, list):
+        for event in reversed(history):
+            if isinstance(event, dict) and event.get("published_at"):
+                observed = event.get("observed_at", "")
+                identity = json.dumps([path.name, observed, event.get("after_sha256", "")], ensure_ascii=False)
+                payload["revision"] = {"id": sha256(identity.encode("utf-8")).hexdigest(),
+                                       "observedAt": observed, "title": meta["title"]}
+                break
     return package(payload)
 
 

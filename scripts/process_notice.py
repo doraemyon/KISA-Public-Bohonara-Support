@@ -24,6 +24,7 @@ from typing import Callable, Iterable
 
 import offline_translation
 import notice_retention
+import notice_revisions
 
 
 MAX_PAGE_BYTES = 2_000_000
@@ -1176,6 +1177,7 @@ def render_page(
     source_url: str,
     published_date: str = "",
     attachments: list[str] | None = None,
+    revision_history: list[dict] | None = None,
 ) -> str:
     labels = {
         "ko": {
@@ -1286,7 +1288,7 @@ def render_page(
       </div>
       <div class="code-view" id="notice-text" aria-label="{escaped_download_filename}">
 {notice_lines}
-      </div>{render_attachments(language, attachments or [], source_url)}
+      </div>{render_attachments(language, attachments or [], source_url)}{notice_revisions.render_history(language, revision_history)}
     </article>
   </main>
   <script src="../../../assets/app.js" defer></script>
@@ -1486,7 +1488,8 @@ def render_stored_notice_pages(notice_directory: Path, metadata: dict) -> None:
         if not page_title:
             page_title = f"KISA security notice {notice_directory.name}"
         (target / "index.html").write_text(
-            render_page(language, page_title, notice_text, source_url, published_date, attachments),
+            render_page(language, page_title, notice_text, source_url, published_date, attachments,
+                        metadata.get("revision_history")),
             encoding="utf-8",
             newline="\n",
         )
@@ -1564,6 +1567,12 @@ def write_notice(
     board_number: int | None = None,
     board_number_known: bool = False,
 ) -> None:
+    previous = notice_retention.metadata_for(SITE_ROOT, notice_id)
+    previous_body_digest = previous.get("source_body_sha256", "")
+    old_text = SITE_ROOT / "notices" / notice_id / "ko" / "notice.txt"
+    if old_text.exists():
+        old_title, old_body = korean_document_parts(old_text.read_text(encoding="utf-8"))
+        previous_body_digest = notice_fingerprint(old_title, old_body)
     for language, text in (("ko", korean), ("en", english)):
         target = SITE_ROOT / "notices" / notice_id / language
         target.mkdir(parents=True, exist_ok=True)
@@ -1580,14 +1589,23 @@ def write_notice(
         "attachments": attachments,
     }
     # Keep authoritative-source evidence across retranslation and file regeneration.
-    previous = notice_retention.metadata_for(SITE_ROOT, notice_id)
     metadata.update({key: value for key, value in previous.items() if key.startswith("source_")})
+    previous_history = previous.get("revision_history")
+    metadata["revision_history"] = [dict(event) for event in previous_history if isinstance(event, dict)] if isinstance(previous_history, list) else []
     metadata["source_refresh_required"] = False
     metadata["source_verification_pending"] = False
     original_title, original_body = korean_document_parts(korean)
     metadata["source_body_sha256"] = notice_fingerprint(original_title, original_body)
     metadata["source_current_body_sha256"] = metadata["source_body_sha256"]
-    metadata["source_body_verified_at"] = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    stamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    previous_content = (notice_revisions.content_fingerprint(previous_body_digest, stored_attachments(previous))
+                        if previous_body_digest else "")
+    current_content = notice_revisions.content_fingerprint(metadata["source_body_sha256"], attachments)
+    notice_revisions.record_change(metadata, previous_content, current_content, stamp)
+    notice_revisions.mark_published(metadata, current_content, stamp)
+    metadata["source_body_verified_at"] = stamp
+    metadata["source_body_checked_at"] = stamp
+    metadata.pop("source_body_check_error", None)
     if board_number_known:
         identity = [notice_id, board_number, korean_title, published_date]
         metadata["source_identity_verified_for"] = sha256(json.dumps(identity, ensure_ascii=False).encode("utf-8")).hexdigest()

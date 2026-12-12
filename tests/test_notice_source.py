@@ -163,6 +163,97 @@ class NoticeSourceTests(unittest.TestCase):
   self.probe.assert_not_called();translation.assert_not_called()
   self.assertEqual(before,(self.site/"notices/333/metadata.json").read_text())
 
+ def test_same_title_date_and_number_body_edit_is_detected_and_recorded_once(self):
+  self.save("333")
+  revised="CVE-1 / version 1 / version 3\nNew FAQ and affected-version information."
+  self.probe.side_effect=None
+  self.probe.return_value=notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring",revised,"2026-12-03",[]))
+  self.reconcile([self.entry()])
+  meta=self.meta("333")
+  self.assertTrue(meta["source_refresh_required"])
+  self.assertEqual(len(meta["revision_history"]),1)
+  event=meta["revision_history"][0]
+  self.assertEqual(event["observed_at"],"2026-12-04T00:00:00.000Z")
+  self.assertNotEqual(event["before_sha256"],event["after_sha256"])
+  self.assertFalse(recover_missing_notices.is_complete("333"))
+  self.reconcile([self.entry()],300)
+  self.assertEqual(len(self.meta("333")["revision_history"]),1)
+  process_notice.write_notice("333",self.entry().url,"Spring","Spring","2026-12-03",
+   process_notice.korean_document("Spring",revised),"Title:\nSpring\n\nSummary:\nSummary\n\nBody:\nUpdated English", "test",attachments=[],board_number=2664,board_number_known=True)
+  meta=self.meta("333")
+  self.assertEqual(len(meta["revision_history"]),1)
+  self.assertIn("published_at",meta["revision_history"][0])
+  self.assertTrue(recover_missing_notices.is_complete("333"))
+  for language in ("ko","en"):
+   self.assertIn('class="notice-attachments notice-history"',(self.site/f"notices/333/{language}/index.html").read_text(encoding="utf-8"))
+  self.assertEqual(json.loads(publish_archive.document(self.site/"notices/333")[1])["id"],"333")
+
+ def test_unchanged_body_is_rechecked_only_after_the_interval(self):
+  self.save("333")
+  self.reconcile([self.entry()])
+  self.probe.reset_mock()
+  self.reconcile([self.entry()],300)
+  self.probe.assert_not_called()
+  self.reconcile([self.entry()],1800)
+  self.probe.assert_called_once()
+  self.assertFalse(self.meta("333").get("source_refresh_required",False))
+  self.assertEqual(self.meta("333").get("revision_history",[]),[])
+
+ def test_body_check_failure_keeps_a_valid_published_document_available(self):
+  self.save("333")
+  self.probe.side_effect=None; self.probe.return_value=notice_source.SourceProbe("unknown",evidence="HTTP 429")
+  self.reconcile([self.entry()])
+  meta=self.meta("333")
+  self.assertEqual(meta["source_status"],"active")
+  self.assertFalse(meta.get("source_refresh_required",False))
+  self.assertEqual(meta["source_body_check_error"],"HTTP 429")
+  self.assertTrue(recover_missing_notices.is_complete("333"))
+
+ def test_attachment_list_change_also_triggers_a_revision(self):
+  self.save("333")
+  self.probe.side_effect=None
+  self.probe.return_value=notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","CVE-1 / version 1 / version 2","2026-12-03",["Updated guide.pdf"]))
+  self.reconcile([self.entry()])
+  self.assertTrue(self.meta("333")["source_refresh_required"])
+  self.assertEqual(len(self.meta("333")["revision_history"]),1)
+
+ def test_stable_checks_share_a_bounded_budget_and_rotate_through_saved_documents(self):
+  rows=[]
+  for i in range(25):
+   id=str(1000+i);self.save(id,number=2600+i);rows.append(self.entry(id,2600+i))
+  self.probe.side_effect=lambda url:notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","CVE-1 / version 1 / version 2","2026-12-03",[]))
+  self.reconcile(rows)
+  self.assertEqual(self.probe.call_count,20)
+  self.probe.reset_mock();self.reconcile(rows,300)
+  self.assertEqual(self.probe.call_count,5)
+  self.assertTrue(all(self.meta(row.notice_id).get("source_body_checked_at") for row in rows))
+
+ def test_body_checks_cover_retained_documents_outside_the_recent_board_range(self):
+  self.save("333");self.save("444",published="2026-11-01",number=2600)
+  self.probe.side_effect=lambda url:notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","Updated old notice with affected-version information","2026-11-01",[])) if url.endswith("nttId=444") else self.source_response(url)
+  self.reconcile([self.entry()])
+  self.assertTrue(self.meta("444")["source_refresh_required"])
+  self.assertNotEqual(self.meta("444").get("source_status"),"withdrawn")
+  self.assertEqual(len(self.meta("444")["revision_history"]),1)
+
+ def test_an_edited_old_document_is_queued_even_when_absent_from_rss_and_recent_discovery(self):
+  self.save("333");self.save("444",published="2026-11-01",number=2600)
+  self.probe.side_effect=lambda url:notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","Updated old notice with affected-version information","2026-11-01",[])) if url.endswith("nttId=444") else self.source_response(url)
+  with mock.patch.object(notice_catalog,"fetch_page",return_value=[self.entry()]),mock.patch.object(recover_missing_notices,"recent_notices",return_value=[]),mock.patch.object(recover_missing_notices.recovery_queue,"QUEUE_PATH",Path(self.temp.name)/"queue.json"):
+   requests=recover_missing_notices.reconcile(False,rss_only=True)
+   self.assertIn("444",[item[0] for item in requests])
+
+ def test_repost_verification_takes_priority_over_regular_body_checks(self):
+  rows=[]
+  for i in range(21):
+   id=str(1000+i);self.save(id,number=2600+i);rows.append(self.entry(id,2600+i))
+  rows[-1]=self.entry("1020",2620,"Revised title")
+  self.probe.side_effect=lambda url:notice_source.SourceProbe("present",process_notice.NoticeDocument("Revised title" if url.endswith("nttId=1020") else "Spring","CVE-1 / version 1 / version 2","2026-12-03",[]))
+  self.reconcile(rows)
+  self.assertEqual(self.probe.call_count,20)
+  self.assertTrue(any(call.args[0].endswith("nttId=1020") for call in self.probe.call_args_list))
+  self.assertTrue(self.meta("1020")["source_refresh_required"])
+
  def test_repost_probe_budget_holds_unverified_active_records(self):
   rows=[]
   for index in range(25):

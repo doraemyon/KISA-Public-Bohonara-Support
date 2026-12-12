@@ -2,6 +2,7 @@ import { publicSiteUrl } from "./config";
 import { isNoticePublisher } from "./github-oidc";
 import { expiredNoticeBatch, expiredPublishedDate, retentionDay } from "./notice-retention";
 import { sourceWithdrawals, sourceRefreshes } from "./notice-source";
+import { parseNoticeRevision, revisionPublicationStatements } from "./notice-revisions";
 import type { Env } from "./types";
 
 const MAX_PUBLICATION_BYTES = 1_800_000;
@@ -146,11 +147,21 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
     }
   } else if (record.kind === "document") {
     const { id, koHtml, enHtml, koText, enText } = record;
+    const revision = parseNoticeRevision(record.revision);
+    if (record.revision !== undefined && !revision) return json({ ok: false }, 400);
     if (typeof id !== "string" || !/^\d{1,20}$/.test(id) ||
         !nonempty(koHtml) || !nonempty(enHtml) || !nonempty(koText) || !nonempty(enText)) {
       return json({ ok: false }, 400);
     }
     if (expiredPublishedDate(record.publishedDate)) return json({ ok: true, expired: true });
+    if (revision) {
+      const latest = await env.DB.prepare(
+        "SELECT observed_at FROM notice_revision_events WHERE notice_id=?1 ORDER BY julianday(observed_at) DESC LIMIT 1",
+      ).bind(id).first<{ observed_at: string }>();
+      if (latest && Date.parse(latest.observed_at) > Date.parse(revision.observedAt)) {
+        return json({ ok: true, stale: true });
+      }
+    }
     // Both languages and downloads become visible together in a single statement.
     // A stale publisher cannot resurrect an ID already retired by the daily cleanup.
     const document = env.DB.prepare(
@@ -163,9 +174,10 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
        WHERE notice_documents.digest <> excluded.digest`,
     ).bind(id, digest, koHtml, enHtml, koText, enText);
     const restored = record.restoreWithdrawnAt;
+    const statements: D1PreparedStatement[] = [];
     if (typeof restored === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(restored) &&
         Number.isFinite(Date.parse(restored)) && Date.parse(restored) <= Date.now()+60000) {
-      await env.DB.batch([
+      statements.push(
         env.DB.prepare("DELETE FROM notice_expirations WHERE notice_id=?1 AND reason IN ('withdrawn','updating') AND julianday(expired_at) < julianday(?2)").bind(id,restored),
         document,
         env.DB.prepare(`UPDATE deliveries SET status='pending',sent_at=NULL,last_error=NULL,next_attempt_at=?2
@@ -176,8 +188,10 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
           WHERE notice_id=?1 AND skip_reason='source withdrawn'
           AND NOT EXISTS(SELECT 1 FROM notice_expirations WHERE notice_id=?1)`)
           .bind(id,new Date().toISOString()),
-      ]);
-    } else await document.run();
+      );
+    } else statements.push(document);
+    if (revision) statements.push(...revisionPublicationStatements(env.DB, id, digest, record.publishedDate, revision));
+    await env.DB.batch(statements);
   } else {
     return json({ ok: false }, 400);
   }

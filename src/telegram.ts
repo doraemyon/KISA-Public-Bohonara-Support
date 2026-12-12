@@ -20,6 +20,7 @@ async function callTelegram<T>(
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10000),
     },
   );
   let body: { ok?: boolean; description?: string; result?: T } = {};

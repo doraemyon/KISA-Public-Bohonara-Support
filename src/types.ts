@@ -61,6 +61,8 @@ export interface Notice {
 }
 
 export interface PendingDelivery {
+  revision_id?: string | null;
+  revision_observed_at?: string | null;
   notice_id: string;
   chat_id: string;
   attempts: number;

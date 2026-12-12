@@ -109,6 +109,21 @@ def reconcile(full_scan: bool, *, rss_only: bool = False) -> list[tuple[str, str
             print(f"::warning::Official KISA list scan failed: {error}. Trying RSS and the saved queue.")
             discovered = recent_notices()
 
+    # A retained document can be edited after it leaves the RSS/recent-discovery
+    # window. Body rechecks must still enqueue that document for translation.
+    for path in (process_notice.SITE_ROOT / "notices").glob("*/metadata.json"):
+        metadata = notice_retention.metadata_for(process_notice.SITE_ROOT, path.parent.name)
+        if (not metadata.get("source_refresh_required") or notice_source.withdrawn(metadata) or
+                notice_retention.is_expired(metadata)):
+            continue
+        try:
+            source_url, notice_id = process_notice.validate_notice_url(str(metadata.get("source_url") or ""))
+        except RuntimeError:
+            continue
+        title = str(metadata.get("source_expected_title") or metadata.get("title") or "").strip()
+        if title and notice_id == path.parent.name:
+            discovered.append((notice_id, title, source_url))
+
     queued = recovery_queue.load_queue()
     previously_queued = {notice[0] for notice in queued}
     new_requests = [notice for notice in discovered if notice[0] not in previously_queued]

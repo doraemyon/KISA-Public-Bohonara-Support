@@ -21,6 +21,7 @@ import { handleDiscordAdminCommand, handleDiscordCallback, processDiscordNotices
 import { DISCORD_AUTH_PATH, DISCORD_CALLBACK_PATH, DISCORD_NAME_PATH, DISCORD_RESUME_PATH } from "./discord-connection";
 import { completeDiscordSignup, resumeDiscordSignup, startDiscordSignup, submitDiscordName } from "./discord-signup";
 import { dispatchNoticePublication } from "./notice-dispatch";
+import { revisionNotification } from "./notice-revisions";
 import { noticeKeyboard, serveNoticePage } from "./notice-pages";
 import { handleNoticePublication } from "./notice-storage";
 import { renderOnboardingPage } from "./onboarding";
@@ -422,11 +423,20 @@ async function seedOrQueueNotices(env: Env, notices: Notice[]): Promise<void> {
 }
 
 async function deliverOne(env: Env, delivery: PendingDelivery, hasAttachment: boolean): Promise<void> {
+  const revision = delivery.revision_id ?? null;
+  const lease = await env.DB.prepare(`UPDATE deliveries SET attempts=attempts+1,next_attempt_at=?4
+    WHERE notice_id=?1 AND chat_id=?2 AND attempts=?3 AND status='pending'
+    AND next_attempt_at<=?5 AND revision_id IS ?6`)
+    .bind(delivery.notice_id, delivery.chat_id, delivery.attempts, new Date(Date.now()+120_000).toISOString(),
+      new Date().toISOString(), revision).run();
+  if ((lease.meta.changes ?? 0) < 1) return;
   const publishedLine = delivery.published_at
     ? `\n게시: ${delivery.published_at}`
     : "";
   const clip = hasAttachment ? " 📎" : "";
-  const message = `[KISA 보안공지]\n${delivery.title}${clip}${publishedLine}`;
+  const message = revision && delivery.revision_observed_at
+    ? revisionNotification(delivery.title, delivery.revision_observed_at)
+    : `[KISA 보안공지]\n${delivery.title}${clip}${publishedLine}`;
   try {
     await sendTelegramMessage(
       env,
@@ -437,9 +447,9 @@ async function deliverOne(env: Env, delivery: PendingDelivery, hasAttachment: bo
     await env.DB.prepare(
       `UPDATE deliveries
        SET status = 'sent', sent_at = ?1, last_error = NULL
-       WHERE notice_id = ?2 AND chat_id = ?3`,
+       WHERE notice_id = ?2 AND chat_id = ?3 AND revision_id IS ?4`,
     )
-      .bind(new Date().toISOString(), delivery.notice_id, delivery.chat_id)
+      .bind(new Date().toISOString(), delivery.notice_id, delivery.chat_id, revision)
       .run();
   } catch (error) {
     if (isPermanentRecipientError(error)) {
@@ -462,7 +472,7 @@ async function deliverOne(env: Env, delivery: PendingDelivery, hasAttachment: bo
     await env.DB.prepare(
       `UPDATE deliveries
        SET attempts = ?1, next_attempt_at = ?2, last_error = ?3
-       WHERE notice_id = ?4 AND chat_id = ?5`,
+       WHERE notice_id = ?4 AND chat_id = ?5 AND revision_id IS ?6`,
     )
       .bind(
         nextAttempts,
@@ -470,6 +480,7 @@ async function deliverOne(env: Env, delivery: PendingDelivery, hasAttachment: bo
         error instanceof Error ? error.message.slice(0, 300) : "unknown error",
         delivery.notice_id,
         delivery.chat_id,
+        revision,
       )
       .run();
   }
@@ -478,9 +489,10 @@ async function deliverOne(env: Env, delivery: PendingDelivery, hasAttachment: bo
 async function processPendingDeliveries(env: Env): Promise<void> {
   const result = await env.DB.prepare(
     `SELECT d.notice_id, d.chat_id, d.attempts,
-            n.title, n.link, n.published_at
+            n.title, n.link, n.published_at, d.revision_id, r.observed_at AS revision_observed_at
      FROM deliveries d
      JOIN notices n ON n.notice_id = d.notice_id
+     LEFT JOIN notice_revision_events r ON r.revision_id = d.revision_id
      WHERE d.status = 'pending' AND d.next_attempt_at <= ?1
        AND NOT EXISTS (SELECT 1 FROM notice_expirations e WHERE e.notice_id=d.notice_id)
      ORDER BY n.discovered_at, d.chat_id

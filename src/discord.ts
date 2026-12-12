@@ -1,11 +1,13 @@
 import { maxSubscribers } from "./config";
 import { discordApi, discordId, discordSignupConfig, openWebhook, removeWebhook, webhookPath } from "./discord-connection";
 import { noticeKeyboard } from "./notice-pages";
+import { revisionNotification } from "./notice-revisions";
 import { applicationReceipt, answerTelegramCallback, editTelegramMessage, sendTelegramMessage } from "./telegram";
 import type { Env, TelegramCallbackQuery } from "./types";
 
 interface Pending { id: number; applicant_name: string; discord_user_id: string; requested_at: string; }
 interface Delivery {
+  revision_id?: string | null; revision_observed_at?: string | null;
   subscription_id: number; discord_user_id: string; notice_id: string; title: string; link: string;
   published_at: string; attempts: number; sealed_webhook: string; is_test: number;
 }
@@ -136,12 +138,15 @@ async function notifyAdmin(env: Env, now: string): Promise<void> {
 
 export function discordNoticeMessage(
   env: Env,
-  notice: Pick<Delivery, "title" | "link" | "published_at" | "discord_user_id">,
+  notice: Pick<Delivery, "title" | "link" | "published_at" | "discord_user_id" | "revision_id" | "revision_observed_at">,
   isTest = false,
 ) {
   const recipient = discordId(notice.discord_user_id) ? notice.discord_user_id : undefined;
-  const published = notice.published_at ? { description: "게시: " + notice.published_at } : {};
-  const noticeTitle = (isTest ? "[연동 테스트] " : "") + notice.title;
+  const correction = notice.revision_id && notice.revision_observed_at
+    ? revisionNotification(notice.title, notice.revision_observed_at).split("\n") : null;
+  const published = correction ? { description: correction.slice(2).join("\n") }
+    : notice.published_at ? { description: "게시: " + notice.published_at } : {};
+  const noticeTitle = correction ? correction.slice(0, 2).join("\n") : (isTest ? "[연동 테스트] " : "") + notice.title;
   const buttons = noticeKeyboard(env, notice.link).flatMap((row) =>
     row.flatMap(({ text, url }) => url ? [{ type: 2, style: 5, label: text, url }] : []),
   );
@@ -157,8 +162,8 @@ export function discordNoticeMessage(
 async function deliver(env: Env, delivery: Delivery, key: string, now: string): Promise<void> {
   const lease = await env.DB.prepare(
     "UPDATE discord_webhook_deliveries SET attempts = attempts + 1, next_attempt_at = ?3 " +
-    "WHERE subscription_id = ?1 AND notice_id = ?2 AND attempts = ?4 AND sent_at IS NULL AND next_attempt_at <= ?5",
-  ).bind(delivery.subscription_id, delivery.notice_id, new Date(Date.now() + 120_000).toISOString(), delivery.attempts, now).run();
+    "WHERE subscription_id = ?1 AND notice_id = ?2 AND attempts = ?4 AND sent_at IS NULL AND next_attempt_at <= ?5 AND revision_id IS ?6",
+  ).bind(delivery.subscription_id, delivery.notice_id, new Date(Date.now() + 120_000).toISOString(), delivery.attempts, now, delivery.revision_id ?? null).run();
   if ((lease.meta.changes ?? 0) < 1) return;
   let retry = Math.min(3600, 60 * 2 ** Math.min(delivery.attempts, 6));
   try {
@@ -175,8 +180,8 @@ async function deliver(env: Env, delivery: Delivery, key: string, now: string): 
       await response.body?.cancel().catch(() => {});
       if (response.ok) {
         await env.DB.prepare(
-          "UPDATE discord_webhook_deliveries SET sent_at = ?3 WHERE subscription_id = ?1 AND notice_id = ?2",
-        ).bind(delivery.subscription_id, delivery.notice_id, new Date().toISOString()).run();
+          "UPDATE discord_webhook_deliveries SET sent_at = ?3 WHERE subscription_id = ?1 AND notice_id = ?2 AND revision_id IS ?4",
+        ).bind(delivery.subscription_id, delivery.notice_id, new Date().toISOString(), delivery.revision_id ?? null).run();
         return;
       }
       if ([401, 403, 404].includes(response.status)) {
@@ -191,8 +196,8 @@ async function deliver(env: Env, delivery: Delivery, key: string, now: string): 
     console.warn("Discord delivery did not complete.", delivery.notice_id);
   }
   await env.DB.prepare(
-    "UPDATE discord_webhook_deliveries SET next_attempt_at = ?3 WHERE subscription_id = ?1 AND notice_id = ?2 AND attempts = ?4",
-  ).bind(delivery.subscription_id, delivery.notice_id, new Date(Date.now() + retry * 1000).toISOString(), delivery.attempts + 1).run();
+    "UPDATE discord_webhook_deliveries SET next_attempt_at = ?3 WHERE subscription_id = ?1 AND notice_id = ?2 AND attempts = ?4 AND revision_id IS ?5",
+  ).bind(delivery.subscription_id, delivery.notice_id, new Date(Date.now() + retry * 1000).toISOString(), delivery.attempts + 1, delivery.revision_id ?? null).run();
 }
 
 export async function processDiscordNotices(env: Env): Promise<void> {
@@ -211,7 +216,8 @@ export async function processDiscordNotices(env: Env): Promise<void> {
   ]);
   const due = await env.DB.prepare(
     "SELECT d.subscription_id, s.discord_user_id, d.notice_id, n.title, n.link, n.published_at, d.attempts, s.sealed_webhook, d.is_test " +
-    "FROM discord_webhook_deliveries d JOIN discord_webhook_subscriptions s ON s.id = d.subscription_id " +
+    ",d.revision_id,r.observed_at AS revision_observed_at FROM discord_webhook_deliveries d JOIN discord_webhook_subscriptions s ON s.id = d.subscription_id " +
+    "LEFT JOIN notice_revision_events r ON r.revision_id=d.revision_id " +
     "JOIN notices n USING (notice_id) WHERE s.approved_at IS NOT NULL AND d.sent_at IS NULL AND d.next_attempt_at <= ?1 " +
     "AND (d.is_test = 1 OR NOT EXISTS (SELECT 1 FROM discord_webhook_deliveries p WHERE p.subscription_id = d.subscription_id " +
     "AND p.sent_at IS NULL AND p.is_test = 0 AND p.notice_id < d.notice_id)) ORDER BY d.is_test DESC, d.next_attempt_at LIMIT 10",

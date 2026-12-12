@@ -1,0 +1,140 @@
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync, readdirSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { handleNoticePublication } from "../src/notice-storage";
+import { revisionNotification } from "../src/notice-revisions";
+import { discordNoticeMessage } from "../src/discord";
+
+vi.mock("../src/github-oidc", () => ({ isNoticePublisher: vi.fn(async () => true) }));
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-10T01:00:00Z")); });
+afterEach(() => vi.useRealTimers());
+
+function database() {
+  const sql = new DatabaseSync(":memory:");
+  const directory = new URL("../migrations/", import.meta.url);
+  for (const name of readdirSync(directory).filter(name => name.endsWith(".sql")).sort()) {
+    sql.exec(readFileSync(new URL(name, directory), "utf8"));
+  }
+  const db = {
+    sql, failQueue: false,
+    prepare(query) {
+      let values = [];
+      const params = () => Object.fromEntries(values.map((value, i) => [String(i + 1), value]));
+      return {
+        bind(...args) { values = args; return this; },
+        async first() { return sql.prepare(query).get(params()) ?? null; },
+        execute() {
+          if (db.failQueue && query.includes("INSERT INTO discord_webhook_deliveries")) throw new Error("Queue unavailable");
+          return { results: sql.prepare(query).all(params()) };
+        },
+      };
+    },
+    async batch(statements) {
+      sql.exec("BEGIN");
+      try { const results = statements.map(s => s.execute()); sql.exec("COMMIT"); return results; }
+      catch (error) { sql.exec("ROLLBACK"); throw error; }
+    },
+  };
+  sql.exec(`INSERT INTO notices VALUES('73307','Original title','https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=73307','2026-12-09','2026-12-09T00:00:00Z');
+    INSERT INTO notice_documents VALUES('73307','old','old-ko','old-en','old-ko-text','old-en-text');
+    INSERT INTO subscribers VALUES('101','2026-12-01'),('102','2026-12-01');
+    INSERT INTO deliveries(notice_id,chat_id,status,next_attempt_at,sent_at) VALUES('73307','101','sent','2026-12-09','2026-12-09'),('73307','102','sent','2026-12-09','2026-12-09');
+    INSERT INTO discord_webhook_subscriptions(discord_user_id,channel_id,sealed_webhook,requested_at,notify_after,approved_at)
+      VALUES('123456789012345671','123456789012345672','sealed','2026-12-01','2026-12-01','2026-12-01'),
+      ('123456789012345673','123456789012345674','sealed-pending','2026-12-01','2026-12-01',NULL);
+    INSERT INTO discord_webhook_deliveries(subscription_id,notice_id,next_attempt_at,sent_at) VALUES(1,'73307','2026-12-09','2026-12-09');`);
+  return db;
+}
+const origin = "https://alerts.example.test";
+const envFor = db => ({ DB:db, PUBLIC_BASE_URL:origin, NOTICE_WORKFLOW_REPOSITORY:"example/publisher" });
+const request = payload => new Request(origin+"/internal/notice-publication", {method:"POST",body:JSON.stringify(payload)});
+const payload = () => ({ kind:"document", id:"73307", digest:"a".repeat(64), publishedDate:"2026-12-09",
+  koHtml:"updated-ko", enHtml:"updated-en", koText:"updated-ko-text", enText:"updated-en-text",
+  revision:{id:"b".repeat(64),observedAt:"2026-12-10T00:00:00Z",title:"Microsoft 제품 보안 업데이트 권고"} });
+
+describe("existing-notice revision notifications", () => {
+  it("stores both languages and queues only active subscriptions atomically", async () => {
+    const db=database();
+    expect((await handleNoticePublication(request(payload()),envFor(db))).status).toBe(200);
+    expect(db.sql.prepare("SELECT ko_html,en_html FROM notice_documents").get()).toEqual({ko_html:"updated-ko",en_html:"updated-en"});
+    const telegram=db.sql.prepare("SELECT status,revision_id FROM deliveries").all();
+    expect(telegram).toHaveLength(2);
+    expect(telegram.every(d=>d.status==="pending"&&d.revision_id==="b".repeat(64))).toBe(true);
+    expect(db.sql.prepare("SELECT subscription_id,revision_id,sent_at FROM discord_webhook_deliveries").all())
+      .toEqual([{subscription_id:1,revision_id:"b".repeat(64),sent_at:null}]);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM notice_revision_events WHERE queued_at IS NOT NULL").get().n).toBe(1);
+    db.sql.close();
+  });
+
+  it("does not requeue a sent revision on repeated document publication", async () => {
+    const db=database(); const env=envFor(db);
+    await handleNoticePublication(request(payload()),env);
+    db.sql.exec("UPDATE deliveries SET status='sent',sent_at='2026-12-10'; UPDATE discord_webhook_deliveries SET sent_at='2026-12-10'");
+    await handleNoticePublication(request(payload()),env);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM discord_webhook_deliveries WHERE sent_at IS NULL").get().n).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM notice_revision_events").get().n).toBe(1);
+    db.sql.close();
+  });
+
+  it("queues a later source change using the same notice ID and its latest revision", async () => {
+    const db=database(); const env=envFor(db);
+    await handleNoticePublication(request(payload()),env);
+    const next=payload();next.digest="c".repeat(64);next.revision.id="d".repeat(64);next.revision.observedAt="2026-12-10T00:30:00Z";
+    await handleNoticePublication(request(next),env);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM notices").get().n).toBe(1);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM notice_revision_events").get().n).toBe(2);
+    expect(db.sql.prepare("SELECT revision_id FROM deliveries LIMIT 1").get().revision_id).toBe(next.revision.id);
+    db.sql.close();
+  });
+
+  it("rolls back document changes and queue creation together on failure", async () => {
+    const db=database(); db.failQueue=true;
+    await expect(handleNoticePublication(request(payload()),envFor(db))).rejects.toThrow("Queue unavailable");
+    expect(db.sql.prepare("SELECT ko_html FROM notice_documents").get().ko_html).toBe("old-ko");
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM notice_revision_events").get().n).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='sent'").get().n).toBe(2);
+    db.sql.close();
+  });
+
+  it("does not overwrite a newer correction or send an older source revision again", async () => {
+    const db=database();const env=envFor(db);
+    await handleNoticePublication(request(payload()),env);
+    const older=payload();older.digest="f".repeat(64);older.koHtml="stale-ko";
+    older.revision.id="e".repeat(64);older.revision.observedAt="2026-12-09T23:00:00Z";
+    expect(await (await handleNoticePublication(request(older),env)).json()).toEqual({ok:true,stale:true});
+    expect(db.sql.prepare("SELECT ko_html FROM notice_documents").get().ko_html).toBe("updated-ko");
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM notice_revision_events").get().n).toBe(1);
+    db.sql.close();
+  });
+
+  it("rejects invalid revision metadata without changing published documents", async () => {
+    const db=database();const data=payload();data.revision.observedAt="2099-01-01T00:00:00Z";
+    expect((await handleNoticePublication(request(data),envFor(db))).status).toBe(400);
+    expect(db.sql.prepare("SELECT ko_html FROM notice_documents").get().ko_html).toBe("old-ko");
+    db.sql.close();
+  });
+
+  it("does not notify for a withdrawn notice that cannot be restored", async () => {
+    const db=database();const env=envFor(db);
+    expect((await handleNoticePublication(request({kind:"index",digest:"e".repeat(64),html:"current list",
+      withdrawn:[{id:"73307",at:"2026-12-10T00:00:00Z",replacementId:null}]}),env)).status).toBe(200);
+    await handleNoticePublication(request(payload()),env);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM notice_documents").get().n).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM notice_revision_events").get().n).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(0);
+    db.sql.close();
+  });
+
+  it("uses the exact agreed wording and keeps the updated document buttons", () => {
+    const text=revisionNotification("Microsoft 제품 보안 업데이트 권고","2026-12-10T00:00:00Z");
+    expect(text).toBe("[기존 공지 내용 수정]\nMicrosoft 제품 보안 업데이트 권고\n앞서 안내드린 공지의 원문 내용이 변경되어 다시 안내드립니다.\n변경 확인: 2026-12-10 09:00 KST");
+    const message=discordNoticeMessage({PUBLIC_BASE_URL:origin},{title:"Microsoft 제품 보안 업데이트 권고",
+      link:"https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=73307",published_at:"2026-12-09",
+      discord_user_id:"123456789012345671",revision_id:"b".repeat(64),revision_observed_at:"2026-12-10T00:00:00Z"});
+    expect(message.embeds[0].title).toBe("[기존 공지 내용 수정]\nMicrosoft 제품 보안 업데이트 권고");
+    expect(message.embeds[0].description).toContain("앞서 안내드린 공지의 원문 내용이 변경되어 다시 안내드립니다.");
+    expect(message.components[0].components.map(button=>button.url)).toContain(origin+"/notices/73307/ko/");
+    expect(message.components[0].components.map(button=>button.url)).toContain(origin+"/notices/73307/en/");
+  });
+});
