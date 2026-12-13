@@ -13,5 +13,15 @@
   "source_status": "active",
   "source_expected_title": "보안인증 소프트웨어 취약점 관련 클리닝 서비스 가동 안내",
   "source_published_date": "2026-10-06",
-  "source_body_sha256": "d95b718c23e7c654b26b13c783ee1bc57f7ef194c7f8e10de114a3b0a30821c3"
+  "source_body_sha256": "d95b718c23e7c654b26b13c783ee1bc57f7ef194c7f8e10de114a3b0a30821c3",
+  "source_body_checked_at": "2026-12-13T23:43:37.418Z",
+  "source_body_verified_at": "2026-12-13T23:43:37.418Z",
+  "source_current_body_sha256": "d95b718c23e7c654b26b13c783ee1bc57f7ef194c7f8e10de114a3b0a30821c3",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-13T23:43:37.418Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "bab788e333cc6de54ad46d9738c160808bc83228f1343786873352a700795efe",
+  "source_revision_baseline_body_sha256": "d95b718c23e7c654b26b13c783ee1bc57f7ef194c7f8e10de114a3b0a30821c3",
+  "source_observed_content_sha256": "bab788e333cc6de54ad46d9738c160808bc83228f1343786873352a700795efe"
 }

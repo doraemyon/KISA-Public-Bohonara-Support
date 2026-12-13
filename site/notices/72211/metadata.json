@@ -15,5 +15,15 @@
   "source_status": "active",
   "source_expected_title": "금융권 등 개인정보 유출 사고 피해보상금 지급 등 사칭 피싱 주의 권고",
   "source_published_date": "2026-10-06",
-  "source_body_sha256": "edb5420ff5f44cddc26b84a34aa78afa57e8cde3a1ac529083725c95f6d73ea4"
+  "source_body_sha256": "edb5420ff5f44cddc26b84a34aa78afa57e8cde3a1ac529083725c95f6d73ea4",
+  "source_body_checked_at": "2026-12-13T23:43:37.418Z",
+  "source_body_verified_at": "2026-12-13T23:43:37.418Z",
+  "source_current_body_sha256": "edb5420ff5f44cddc26b84a34aa78afa57e8cde3a1ac529083725c95f6d73ea4",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-13T23:43:37.418Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "98c67f3ab42bfd23a35c2ebe96d73524189ddde7818ea915204253646c5a4419",
+  "source_revision_baseline_body_sha256": "edb5420ff5f44cddc26b84a34aa78afa57e8cde3a1ac529083725c95f6d73ea4",
+  "source_observed_content_sha256": "98c67f3ab42bfd23a35c2ebe96d73524189ddde7818ea915204253646c5a4419"
 }
