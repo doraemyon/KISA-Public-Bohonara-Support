@@ -1176,9 +1176,9 @@ def render_source_images(language: str, images: list[str]) -> str:
     heading = "Original Korean images" if english else "원문 이미지"
     figures = "".join(f'<figure><a href="{html.escape(url,quote=True)}" target="_blank" rel="noreferrer">'
                       f'<img src="{html.escape(url,quote=True)}" alt="{heading} {i}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>'
-                      f'<figcaption>{heading} {i} · {"Open full image" if english else "크게 보기"}</figcaption></figure>'
+                      '</figure>'
                       for i,url in enumerate(images,1))
-    return f'<section class="notice-attachments notice-source-images" aria-labelledby="notice-images-title"><h2 id="notice-images-title">{heading}</h2>{figures}</section>'
+    return f'<section class="notice-attachments notice-source-images" aria-label="{heading}">{figures}</section>'
 
 
 def render_site_header(root: str, label: str, *, archive: bool = False) -> str:
@@ -1225,6 +1225,7 @@ def render_page(
         },
     }
     label = labels[language]
+    source_images = [url for url in source_images or [] if isinstance(url,str) and image_notice.image_url(url)==url]
     image_csp = " https://www.boho.or.kr/utl/web/imageSrc.do" if source_images else ""
     line_count = len(notice_text.rstrip().splitlines())
     download_filename = safe_text_filename(title)
@@ -1252,6 +1253,23 @@ def render_page(
         if published_date
         else ""
     )
+    text_actions = f"""
+          <button class="button button--primary" id="copy-all" type="button" data-success="{label['copied']}" data-failure="{label['failed']}">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>
+            <span>{label['copy']}</span>
+          </button>
+          <a class="button" href="./notice.txt" download="{escaped_download_filename}">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"/><path d="M7.25 7.69V.75a.75.75 0 0 1 1.5 0v6.94l1.72-1.72a.749.749 0 1 1 1.06 1.06l-3 3a.749.749 0 0 1-1.06 0l-3-3a.749.749 0 1 1 1.06-1.06Z"/></svg>
+            <span>{label['download']}</span>
+          </a>""" if not source_images else ""
+    document_body = render_source_images(language,source_images) if source_images else f"""
+      <div class="notice-card__status">
+        <span>{html.escape(download_filename)} · {line_count} lines</span>
+        <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+      </div>
+      <div class="code-view" id="notice-text" aria-label="{escaped_download_filename}">
+{notice_lines}
+      </div>"""
     return f"""<!doctype html>
 <html lang="{language}">
 <head>
@@ -1286,31 +1304,18 @@ def render_page(
           <div class="notice-meta">
             <span class="language-badge">{label['language']}</span>
             {published_meta}
-            <span>UTF-8</span>
+{"            <span>UTF-8</span>" if not source_images else ""}
           </div>
         </div>
         <div class="toolbar" aria-label="{label['actions']}">
-          <button class="button button--primary" id="copy-all" type="button" data-success="{label['copied']}" data-failure="{label['failed']}">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>
-            <span>{label['copy']}</span>
-          </button>
-          <a class="button" href="./notice.txt" download="{escaped_download_filename}">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"/><path d="M7.25 7.69V.75a.75.75 0 0 1 1.5 0v6.94l1.72-1.72a.749.749 0 1 1 1.06 1.06l-3 3a.749.749 0 0 1-1.06 0l-3-3a.749.749 0 1 1 1.06-1.06Z"/></svg>
-            <span>{label['download']}</span>
-          </a>
+{text_actions}
           <a class="button" href="{html.escape(source_url, quote=True)}" target="_blank" rel="noreferrer">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.25 1A.75.75 0 0 1 9 .25h4.75c.966 0 1.75.784 1.75 1.75v4.75a.75.75 0 0 1-1.5 0V2.56L8.78 7.78a.749.749 0 1 1-1.06-1.06L12.94 1.5H9A.75.75 0 0 1 8.25 1Z"/><path d="M2.75 3.5a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V9a.75.75 0 0 1 1.5 0v4.25A1.75 1.75 0 0 1 12.25 15h-9.5A1.75 1.75 0 0 1 1 13.25v-9.5C1 2.784 1.784 2 2.75 2H7a.75.75 0 0 1 0 1.5Z"/></svg>
             <span class="button__label--wide">{label['source']}</span>
           </a>
         </div>
       </header>
-      <div class="notice-card__status">
-        <span>{html.escape(download_filename)} · {line_count} lines</span>
-        <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
-      </div>
-      <div class="code-view" id="notice-text" aria-label="{escaped_download_filename}">
-{notice_lines}
-      </div>{render_attachments(language, attachments or [], source_url)}{render_source_images(language,source_images or [])}{notice_revisions.render_history(language, revision_history)}
+      {document_body}{render_attachments(language, attachments or [], source_url)}{notice_revisions.render_history(language, revision_history)}
     </article>
   </main>
   <script src="../../../assets/app.js" defer></script>

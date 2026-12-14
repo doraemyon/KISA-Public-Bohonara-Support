@@ -36,6 +36,10 @@ class OriginalImageNoticeTests(unittest.TestCase):
             page=process_notice.render_page(language,"Example","body","https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=333",source_images=[IMAGE,IMAGE+"2"])
             self.assertEqual(page.count('<img src="https://www.boho.or.kr/utl/web/imageSrc.do'),2)
             self.assertIn('referrerpolicy="no-referrer"',page)
+            self.assertNotIn('id="notice-text"',page)
+            self.assertNotIn('id="copy-all"',page)
+            self.assertNotIn('download=',page)
+            self.assertNotIn('<figcaption>',page)
         self.assertIn("original Korean images",image_notice.image_body([IMAGE],"en"))
 
     def test_replaces_previously_transcribed_content_without_model_calls_or_revision_notifications(self):

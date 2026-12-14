@@ -414,13 +414,6 @@ a {
   padding: 0;
 }
 
-.notice-source-images figcaption {
-  margin-top: 8px;
-  color: var(--fg-muted);
-  font-size: 12px;
-  text-align: right;
-}
-
 .notice-attachments h2 {
   display: flex;
   align-items: center;
