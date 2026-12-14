@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://avatars.githubusercontent.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://avatars.githubusercontent.com https://www.boho.or.kr/utl/web/imageSrc.do; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Security Check Recommendation for Enterprises Due to Recent Surge in Security Incidents</title>
   <link rel="icon" href="https://avatars.githubusercontent.com/u/51371743?v=4">
   <link rel="stylesheet" href="../../../assets/style.css">
@@ -56,7 +56,7 @@
         </div>
       </header>
       <div class="notice-card__status">
-        <span>Security Check Recommendation for Enterprises Due to Recent Surge in Security Incidents.txt · 132 lines</span>
+        <span>Security Check Recommendation for Enterprises Due to Recent Surge in Security Incidents.txt · 11 lines</span>
         <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
       </div>
       <div class="code-view" id="notice-text" aria-label="Security Check Recommendation for Enterprises Due to Recent Surge in Security Incidents.txt">
@@ -67,138 +67,17 @@
         <div class="code-line" data-line="5"><span class="line-content">We are disseminating today&#x27;s KISA announcement &quot;Security Check Recommendation for Enterprises Due to Recent Surge in Security Incidents&quot;. Please reply if you have any specific issues.</span></div>
         <div class="code-line" data-line="6"><span class="line-content"></span></div>
         <div class="code-line" data-line="7"><span class="line-content">Body:</span></div>
-        <div class="code-line" data-line="8"><span class="line-content">Security Recommendation Guidance for Enterprise Security Personnel Dec. 2026 Korea Internet &amp; Security Agency</span></div>
-        <div class="code-line" data-line="9"><span class="line-content">Security Check Recommendation for Enterprises Due to Recent Surge in Security Incidents</span></div>
-        <div class="code-line" data-line="10"><span class="line-content">1 4 Growing Breach Types</span></div>
-        <div class="code-line" data-line="11"><span class="line-content">Ratio of 4 types increased by approx. 6x since Sep. 2026 compared to 2024</span></div>
-        <div class="code-line" data-line="12"><span class="line-content">Virtualization/Backup</span></div>
-        <div class="code-line" data-line="13"><span class="line-content">Supply Chain/Cloud Service</span></div>
-        <div class="code-line" data-line="14"><span class="line-content">API</span></div>
-        <div class="code-line" data-line="15"><span class="line-content">Account/Authentication Key</span></div>
-        <div class="code-line" data-line="16"><span class="line-content">2024</span></div>
-        <div class="code-line" data-line="17"><span class="line-content">2025</span></div>
-        <div class="code-line" data-line="18"><span class="line-content">2026 Jan-Aug</span></div>
-        <div class="code-line" data-line="19"><span class="line-content">2026 Sep onwards</span></div>
-        <div class="code-line" data-line="20"><span class="line-content">Account/Authentication Key Theft</span></div>
-        <div class="code-line" data-line="21"><span class="line-content">Most frequent</span></div>
-        <div class="code-line" data-line="22"><span class="line-content">o Brute-force attacks on administrator accounts without login failure limits</span></div>
-        <div class="code-line" data-line="23"><span class="line-content">o Acquiring administrator privileges after guessing shared test account passwords</span></div>
-        <div class="code-line" data-line="24"><span class="line-content">o Forging tokens with service account keys to impersonate and view member accounts</span></div>
-        <div class="code-line" data-line="25"><span class="line-content">o Unauthorized massive calls to AI services using leaked service keys</span></div>
-        <div class="code-line" data-line="26"><span class="line-content">▲ Key Impacts</span></div>
-        <div class="code-line" data-line="27"><span class="line-content">Administrator privilege theft / Customer information leakage / Excessive cloud cost generation</span></div>
-        <div class="code-line" data-line="28"><span class="line-content">Exploitation of API Vulnerabilities</span></div>
-        <div class="code-line" data-line="29"><span class="line-content">Fastest growing</span></div>
-        <div class="code-line" data-line="30"><span class="line-content">o Information viewing via inquiry/administrator APIs lacking authentication and session verification</span></div>
-        <div class="code-line" data-line="31"><span class="line-content">o Data viewing across different channels simply by logging in due to missing permission verification</span></div>
-        <div class="code-line" data-line="32"><span class="line-content">o Configuration values and cloud keys leaked through exposed actuator/heapdump</span></div>
-        <div class="code-line" data-line="33"><span class="line-content">o Authentication bypass of deployment automation (CI/CD) tools via exposed APIs</span></div>
-        <div class="code-line" data-line="34"><span class="line-content">▲ Key Impacts</span></div>
-        <div class="code-line" data-line="35"><span class="line-content">Massive personal information leakage / Unauthorized data access</span></div>
-        <div class="code-line" data-line="36"><span class="line-content">Via Supply Chain/Cloud Services</span></div>
-        <div class="code-line" data-line="37"><span class="line-content">Steady increase</span></div>
-        <div class="code-line" data-line="38"><span class="line-content">o Customer assets exposed through management privileges delegated via supply chain/cloud breaches</span></div>
-        <div class="code-line" data-line="39"><span class="line-content">o Access to past data using privileges remaining on decommissioned platforms</span></div>
-        <div class="code-line" data-line="40"><span class="line-content">o Reuse of authentication information leaked from 3rd-tier subcontracting companies</span></div>
-        <div class="code-line" data-line="41"><span class="line-content">▲ Key Impacts</span></div>
-        <div class="code-line" data-line="42"><span class="line-content">Simultaneous damage to multiple clients / Unauthorized access to internal systems</span></div>
-        <div class="code-line" data-line="43"><span class="line-content">Virtualization/Backup Attacks</span></div>
-        <div class="code-line" data-line="44"><span class="line-content">Large-scale simultaneous damage</span></div>
-        <div class="code-line" data-line="45"><span class="line-content">o Hypervisor takeover and data leakage via consoles/operation tools</span></div>
-        <div class="code-line" data-line="46"><span class="line-content">o Virtualization servers infected with ransomware, simultaneously encrypting multiple VMs</span></div>
-        <div class="code-line" data-line="47"><span class="line-content">o Spread after taking over host servers via container environment vulnerabilities</span></div>
-        <div class="code-line" data-line="48"><span class="line-content">▲ Key Impacts</span></div>
-        <div class="code-line" data-line="49"><span class="line-content">Large-scale service outage / Data encryption / Unrecoverable status</span></div>
-        <div class="code-line" data-line="50"><span class="line-content">Commonality in recent security incidents: assets left unmanaged</span></div>
-        <div class="code-line" data-line="51"><span class="line-content">o Accounts/keys without a person in charge or expiration date</span></div>
-        <div class="code-line" data-line="52"><span class="line-content">o APIs deployed without authentication</span></div>
-        <div class="code-line" data-line="53"><span class="line-content">o Vendor privileges not reclaimed</span></div>
-        <div class="code-line" data-line="54"><span class="line-content">o Consoles/backups omitted from checks</span></div>
-        <div class="code-line" data-line="55"><span class="line-content"></span></div>
-        <div class="code-line" data-line="56"><span class="line-content">Security Check Recommendation for Enterprises Due to Recent Surge in Security Incidents / Korea Internet &amp; Security Agency</span></div>
-        <div class="code-line" data-line="57"><span class="line-content">2 Response Measures by Phase</span></div>
-        <div class="code-line" data-line="58"><span class="line-content">The 4 types share the same starting point for response. Please begin by identifying your company&#x27;s assets.</span></div>
-        <div class="code-line" data-line="59"><span class="line-content">Type / Phase</span></div>
-        <div class="code-line" data-line="60"><span class="line-content">01 Create Inventory Immediately</span></div>
-        <div class="code-line" data-line="61"><span class="line-content">02 Follow up with Access Control</span></div>
-        <div class="code-line" data-line="62"><span class="line-content">03 Recheck Regularly</span></div>
-        <div class="code-line" data-line="63"><span class="line-content">Account/Authentication Key</span></div>
-        <div class="code-line" data-line="64"><span class="line-content">Account/Authentication Key Ledger</span></div>
-        <div class="code-line" data-line="65"><span class="line-content">o Owner, purpose, and expiration date</span></div>
-        <div class="code-line" data-line="66"><span class="line-content">o Record last used date</span></div>
-        <div class="code-line" data-line="67"><span class="line-content">Apply Multi-Factor Authentication (MFA)</span></div>
-        <div class="code-line" data-line="68"><span class="line-content">o Login failure limits and session expiration</span></div>
-        <div class="code-line" data-line="69"><span class="line-content">o Immediate revocation of resigned or partner accounts</span></div>
-        <div class="code-line" data-line="70"><span class="line-content">o Minimize access privileges (IAM)</span></div>
-        <div class="code-line" data-line="71"><span class="line-content">Periodic Authentication Key Replacement</span></div>
-        <div class="code-line" data-line="72"><span class="line-content">o Set validity period matching purpose and risk level</span></div>
-        <div class="code-line" data-line="73"><span class="line-content">o Disable and reclaim long-unused keys</span></div>
-        <div class="code-line" data-line="74"><span class="line-content">API</span></div>
-        <div class="code-line" data-line="75"><span class="line-content">External Exposed API List</span></div>
-        <div class="code-line" data-line="76"><span class="line-content">o Include actuator and swagger paths</span></div>
-        <div class="code-line" data-line="77"><span class="line-content">o Include development and staging public addresses</span></div>
-        <div class="code-line" data-line="78"><span class="line-content">Authentication and Permission Verification per Request</span></div>
-        <div class="code-line" data-line="79"><span class="line-content">o Verify owner and client of requested data</span></div>
-        <div class="code-line" data-line="80"><span class="line-content">o Block diagnostic paths externally</span></div>
-        <div class="code-line" data-line="81"><span class="line-content">o Limit massive calls to critical APIs</span></div>
-        <div class="code-line" data-line="82"><span class="line-content">Post-Deployment External Inspection</span></div>
-        <div class="code-line" data-line="83"><span class="line-content">o Verify exposure by calling directly from the outside</span></div>
-        <div class="code-line" data-line="84"><span class="line-content">o Re-examine exception-allowed items</span></div>
-        <div class="code-line" data-line="85"><span class="line-content">Supply Chain/Cloud</span></div>
-        <div class="code-line" data-line="86"><span class="line-content">Vendor Access Ledger</span></div>
-        <div class="code-line" data-line="87"><span class="line-content">o Access IP, account, and termination date</span></div>
-        <div class="code-line" data-line="88"><span class="line-content">o Include privileges and roles delegated to vendors</span></div>
-        <div class="code-line" data-line="89"><span class="line-content">Minimize Delegated Privileges</span></div>
-        <div class="code-line" data-line="90"><span class="line-content">o Keep inter-account delegated privileges to the minimum scope</span></div>
-        <div class="code-line" data-line="91"><span class="line-content">o Set access IP and MFA conditions</span></div>
-        <div class="code-line" data-line="92"><span class="line-content">o VPN always-open -&gt; open only when necessary</span></div>
-        <div class="code-line" data-line="93"><span class="line-content">Revoke Privileges upon Contract Termination</span></div>
-        <div class="code-line" data-line="94"><span class="line-content">o Receive recovery and disposal confirmation certificates</span></div>
-        <div class="code-line" data-line="95"><span class="line-content">o Check vendor access logs</span></div>
-        <div class="code-line" data-line="96"><span class="line-content">Virtualization/Backup</span></div>
-        <div class="code-line" data-line="97"><span class="line-content">Management Console and Backup Status</span></div>
-        <div class="code-line" data-line="98"><span class="line-content">o Hypervisor and backup management accounts</span></div>
-        <div class="code-line" data-line="99"><span class="line-content">o Identify console access paths</span></div>
-        <div class="code-line" data-line="100"><span class="line-content">Separate Management Accounts and Apply Separate MFA</span></div>
-        <div class="code-line" data-line="101"><span class="line-content">o Block external exposure of management consoles</span></div>
-        <div class="code-line" data-line="102"><span class="line-content">o Secure offline backups</span></div>
-        <div class="code-line" data-line="103"><span class="line-content">o Immutable (change/deletion-prevented) backups</span></div>
-        <div class="code-line" data-line="104"><span class="line-content">Quarterly Recovery Drills</span></div>
-        <div class="code-line" data-line="105"><span class="line-content">o Verify if restoration is possible using backups alone</span></div>
-        <div class="code-line" data-line="106"><span class="line-content">o Check console session logs</span></div>
-        <div class="code-line" data-line="107"><span class="line-content">3 Always Observe in Daily Operations</span></div>
-        <div class="code-line" data-line="108"><span class="line-content">Do this</span></div>
-        <div class="code-line" data-line="109"><span class="line-content">o Store authentication keys securely and replace them periodically</span></div>
-        <div class="code-line" data-line="110"><span class="line-content">o Verify authentication and permissions before API deployment</span></div>
-        <div class="code-line" data-line="111"><span class="line-content">o Minimize vendor access privileges</span></div>
-        <div class="code-line" data-line="112"><span class="line-content">o Store backups separately from the operational network</span></div>
-        <div class="code-line" data-line="113"><span class="line-content">Do not do this</span></div>
-        <div class="code-line" data-line="114"><span class="line-content">o Hardcode keys in source code</span></div>
-        <div class="code-line" data-line="115"><span class="line-content">o Add authentication later</span></div>
-        <div class="code-line" data-line="116"><span class="line-content">o Keep vendor VPN always open</span></div>
-        <div class="code-line" data-line="117"><span class="line-content">o Access backups using operational accounts</span></div>
-        <div class="code-line" data-line="118"><span class="line-content">4 Check for Suspected Signs of Security Incidents</span></div>
-        <div class="code-line" data-line="119"><span class="line-content">Account/Authentication Key</span></div>
-        <div class="code-line" data-line="120"><span class="line-content">Abnormal logins and authentication key usage</span></div>
-        <div class="code-line" data-line="121"><span class="line-content">Creation of unauthorized administrator accounts</span></div>
-        <div class="code-line" data-line="122"><span class="line-content">API</span></div>
-        <div class="code-line" data-line="123"><span class="line-content">Abnormal massive queries</span></div>
-        <div class="code-line" data-line="124"><span class="line-content">Unauthorized access to other users&#x27; information</span></div>
-        <div class="code-line" data-line="125"><span class="line-content">Supply Chain/Cloud Service</span></div>
-        <div class="code-line" data-line="126"><span class="line-content">Unauthorized remote access</span></div>
-        <div class="code-line" data-line="127"><span class="line-content">Access by vendors with terminated contracts</span></div>
-        <div class="code-line" data-line="128"><span class="line-content">Virtualization/Backup</span></div>
-        <div class="code-line" data-line="129"><span class="line-content">Abnormal console access</span></div>
-        <div class="code-line" data-line="130"><span class="line-content">Abnormal backup deletion or tampering</span></div>
-        <div class="code-line" data-line="131"><span class="line-content">118 / If you find such traces, please report to KISA immediately</span></div>
-        <div class="code-line" data-line="132"><span class="line-content">Dial 118 without area code (KISA Consultation Center) · BohoNara (www.boho.or.kr) Security Incident Reporting</span></div>
+        <div class="code-line" data-line="8"><span class="line-content">This notice was published as images. The original Korean images are shown below.</span></div>
+        <div class="code-line" data-line="9"><span class="line-content"></span></div>
+        <div class="code-line" data-line="10"><span class="line-content">Source image 1: https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=path%3D2026%2F12%2F%26physical%3D202612141059395bc78805-03ff-4611-9dd8-f455eb6cb3fd.png%26contentType%3Dimage%2Fpng</span></div>
+        <div class="code-line" data-line="11"><span class="line-content">Source image 2: https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=path%3D2026%2F12%2F%26physical%3D2026121410595448fcd2fd-8716-4f24-8d17-95c3bfcd39fe.png%26contentType%3Dimage%2Fpng</span></div>
       </div>
       <section class="notice-attachments" aria-labelledby="notice-attachments-title">
         <h2 id="notice-attachments-title"><svg class="attachment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11.5-8.6 8.6a5 5 0 0 1-7.1-7.1l9.2-9.2a3.4 3.4 0 0 1 4.8 4.8l-9.2 9.2a1.8 1.8 0 0 1-2.5-2.5l8.5-8.5"/></svg>Attachments</h2>
         <ul>
           <li><a href="https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&amp;menuNo=205020&amp;nttId=73325#:~:text=2_261209_KISA_%EC%B5%9C%EA%B7%BC_%EC%B9%A8%ED%95%B4%EC%82%AC%EA%B3%A0_%EA%B8%89%EC%A6%9D%EC%97%90_%EB%94%B0%EB%A5%B8_%EA%B8%B0%EC%97%85%EB%B3%B4%EC%95%88%EC%A1%B0%EC%B9%98_%EA%B6%8C%EA%B3%A0.pdf" title="View attachment on KISA" target="_blank" rel="noreferrer">2_261209_KISA_최근_침해사고_급증에_따른_기업보안조치_권고.pdf</a></li>
         </ul>
-      </section><section class="notice-attachments" aria-labelledby="notice-images-title"><h2 id="notice-images-title">Source images</h2><p>The body was transcribed from images. Refer to the source images for the original tables and diagrams.</p><ul><li><a href="https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=path%3D2026%2F12%2F%26physical%3D202612141059395bc78805-03ff-4611-9dd8-f455eb6cb3fd.png%26contentType%3Dimage%2Fpng" target="_blank" rel="noreferrer">Source images 1</a></li><li><a href="https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=path%3D2026%2F12%2F%26physical%3D2026121410595448fcd2fd-8716-4f24-8d17-95c3bfcd39fe.png%26contentType%3Dimage%2Fpng" target="_blank" rel="noreferrer">Source images 2</a></li></ul></section>
+      </section><section class="notice-attachments notice-source-images" aria-labelledby="notice-images-title"><h2 id="notice-images-title">Original Korean images</h2><figure><a href="https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=path%3D2026%2F12%2F%26physical%3D202612141059395bc78805-03ff-4611-9dd8-f455eb6cb3fd.png%26contentType%3Dimage%2Fpng" target="_blank" rel="noreferrer"><img src="https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=path%3D2026%2F12%2F%26physical%3D202612141059395bc78805-03ff-4611-9dd8-f455eb6cb3fd.png%26contentType%3Dimage%2Fpng" alt="Original Korean images 1" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a><figcaption>Original Korean images 1 · Open full image</figcaption></figure><figure><a href="https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=path%3D2026%2F12%2F%26physical%3D2026121410595448fcd2fd-8716-4f24-8d17-95c3bfcd39fe.png%26contentType%3Dimage%2Fpng" target="_blank" rel="noreferrer"><img src="https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=path%3D2026%2F12%2F%26physical%3D2026121410595448fcd2fd-8716-4f24-8d17-95c3bfcd39fe.png%26contentType%3Dimage%2Fpng" alt="Original Korean images 2" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a><figcaption>Original Korean images 2 · Open full image</figcaption></figure></section>
     </article>
   </main>
   <script src="../../../assets/app.js" defer></script>

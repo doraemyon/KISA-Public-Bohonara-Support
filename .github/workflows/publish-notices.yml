@@ -12,9 +12,6 @@ on:
       - "scripts/notice_source.py"
       - "scripts/notice_catalog.py"
       - "scripts/image_notice.py"
-      - "scripts/recognize-notice-images.mjs"
-      - "package.json"
-      - "package-lock.json"
       - "src/github-oidc.ts"
       - "site/notices/**"
   workflow_dispatch:
@@ -64,15 +61,6 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-
-      - name: Configure offline OCR cache
-        run: echo "KISA_OCR_MODEL_DIR=$RUNNER_TEMP/kisa-image-ocr" >> "$GITHUB_ENV"
-
-      - name: Restore offline OCR models
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: ${{ runner.temp }}/kisa-image-ocr
-          key: kisa-image-ocr-v1-${{ runner.os }}-${{ hashFiles('scripts/recognize-notice-images.mjs', 'package-lock.json') }}
 
       - name: Find unpublished notices
         id: discover
@@ -127,7 +115,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- site/index.html site/notices data/recovery_queue.json data/image_ocr_cache
+          git add -- site/index.html site/notices data/recovery_queue.json
           if ! git diff --cached --quiet; then
             git commit -m "content: update the bilingual KISA archive"
             git push origin HEAD:main

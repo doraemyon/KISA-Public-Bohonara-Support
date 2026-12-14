@@ -397,6 +397,30 @@ a {
   background: var(--canvas-subtle);
 }
 
+.notice-source-images figure {
+  margin: 16px 0 24px;
+}
+
+.notice-source-images img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.notice-source-images a {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+}
+
+.notice-source-images figcaption {
+  margin-top: 8px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
 .notice-attachments h2 {
   display: flex;
   align-items: center;

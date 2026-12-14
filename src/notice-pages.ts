@@ -15,7 +15,7 @@ const STYLE_PATH = "/assets/style.css";
 const COPY_PATH = "/assets/app.js";
 const STATUS_PATH = "/assets/notice-status.js";
 const KISA_ORIGIN = "https://www.boho.or.kr";
-const ARCHIVE_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const ARCHIVE_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://www.boho.or.kr/utl/web/imageSrc.do; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 const NOTICE_STATUS_SCRIPT = `"use strict";
 const retry = document.getElementById("retry-button");
@@ -162,7 +162,14 @@ function renderArchiveHtml(response: Response, source: URL, base: URL, language?
     .on("img", {
       element(element) {
         element.removeAttribute("srcset");
-        element.remove();
+        const src = archiveLink(element.getAttribute("src") ?? "",source,base);
+        if (src?.startsWith("https://www.boho.or.kr/utl/web/imageSrc.do?")) {
+          element.setAttribute("src",src);
+          element.setAttribute("referrerpolicy","no-referrer");
+          element.setAttribute("loading","lazy");
+          element.removeAttribute("onerror");
+          element.removeAttribute("onload");
+        } else element.remove();
       },
     })
     .on("script", {
