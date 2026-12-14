@@ -57,7 +57,6 @@ jobs:
       NOTICE_URL: ${{ inputs.notice_url }}
       NOTICE_TITLE: ${{ inputs.notice_title }}
       NOTICE_SILENT: ${{ inputs.silent }}
-      KISA_OCR_MODEL_DIR: ${{ runner.temp }}/kisa-image-ocr
 
     steps:
       - name: Check out the latest archive
@@ -65,6 +64,9 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+
+      - name: Configure offline OCR cache
+        run: echo "KISA_OCR_MODEL_DIR=$RUNNER_TEMP/kisa-image-ocr" >> "$GITHUB_ENV"
 
       - name: Restore offline OCR models
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
