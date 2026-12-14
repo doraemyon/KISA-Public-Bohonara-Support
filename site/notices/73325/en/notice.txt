@@ -1,0 +1,132 @@
+Title:
+Security Check Recommendation for Enterprises Due to Recent Surge in Security Incidents
+
+Summary:
+We are disseminating today's KISA announcement "Security Check Recommendation for Enterprises Due to Recent Surge in Security Incidents". Please reply if you have any specific issues.
+
+Body:
+Security Recommendation Guidance for Enterprise Security Personnel Dec. 2026 Korea Internet & Security Agency
+Security Check Recommendation for Enterprises Due to Recent Surge in Security Incidents
+1 4 Growing Breach Types
+Ratio of 4 types increased by approx. 6x since Sep. 2026 compared to 2024
+Virtualization/Backup
+Supply Chain/Cloud Service
+API
+Account/Authentication Key
+2024
+2025
+2026 Jan-Aug
+2026 Sep onwards
+Account/Authentication Key Theft
+Most frequent
+o Brute-force attacks on administrator accounts without login failure limits
+o Acquiring administrator privileges after guessing shared test account passwords
+o Forging tokens with service account keys to impersonate and view member accounts
+o Unauthorized massive calls to AI services using leaked service keys
+▲ Key Impacts
+Administrator privilege theft / Customer information leakage / Excessive cloud cost generation
+Exploitation of API Vulnerabilities
+Fastest growing
+o Information viewing via inquiry/administrator APIs lacking authentication and session verification
+o Data viewing across different channels simply by logging in due to missing permission verification
+o Configuration values and cloud keys leaked through exposed actuator/heapdump
+o Authentication bypass of deployment automation (CI/CD) tools via exposed APIs
+▲ Key Impacts
+Massive personal information leakage / Unauthorized data access
+Via Supply Chain/Cloud Services
+Steady increase
+o Customer assets exposed through management privileges delegated via supply chain/cloud breaches
+o Access to past data using privileges remaining on decommissioned platforms
+o Reuse of authentication information leaked from 3rd-tier subcontracting companies
+▲ Key Impacts
+Simultaneous damage to multiple clients / Unauthorized access to internal systems
+Virtualization/Backup Attacks
+Large-scale simultaneous damage
+o Hypervisor takeover and data leakage via consoles/operation tools
+o Virtualization servers infected with ransomware, simultaneously encrypting multiple VMs
+o Spread after taking over host servers via container environment vulnerabilities
+▲ Key Impacts
+Large-scale service outage / Data encryption / Unrecoverable status
+Commonality in recent security incidents: assets left unmanaged
+o Accounts/keys without a person in charge or expiration date
+o APIs deployed without authentication
+o Vendor privileges not reclaimed
+o Consoles/backups omitted from checks
+
+Security Check Recommendation for Enterprises Due to Recent Surge in Security Incidents / Korea Internet & Security Agency
+2 Response Measures by Phase
+The 4 types share the same starting point for response. Please begin by identifying your company's assets.
+Type / Phase
+01 Create Inventory Immediately
+02 Follow up with Access Control
+03 Recheck Regularly
+Account/Authentication Key
+Account/Authentication Key Ledger
+o Owner, purpose, and expiration date
+o Record last used date
+Apply Multi-Factor Authentication (MFA)
+o Login failure limits and session expiration
+o Immediate revocation of resigned or partner accounts
+o Minimize access privileges (IAM)
+Periodic Authentication Key Replacement
+o Set validity period matching purpose and risk level
+o Disable and reclaim long-unused keys
+API
+External Exposed API List
+o Include actuator and swagger paths
+o Include development and staging public addresses
+Authentication and Permission Verification per Request
+o Verify owner and client of requested data
+o Block diagnostic paths externally
+o Limit massive calls to critical APIs
+Post-Deployment External Inspection
+o Verify exposure by calling directly from the outside
+o Re-examine exception-allowed items
+Supply Chain/Cloud
+Vendor Access Ledger
+o Access IP, account, and termination date
+o Include privileges and roles delegated to vendors
+Minimize Delegated Privileges
+o Keep inter-account delegated privileges to the minimum scope
+o Set access IP and MFA conditions
+o VPN always-open -> open only when necessary
+Revoke Privileges upon Contract Termination
+o Receive recovery and disposal confirmation certificates
+o Check vendor access logs
+Virtualization/Backup
+Management Console and Backup Status
+o Hypervisor and backup management accounts
+o Identify console access paths
+Separate Management Accounts and Apply Separate MFA
+o Block external exposure of management consoles
+o Secure offline backups
+o Immutable (change/deletion-prevented) backups
+Quarterly Recovery Drills
+o Verify if restoration is possible using backups alone
+o Check console session logs
+3 Always Observe in Daily Operations
+Do this
+o Store authentication keys securely and replace them periodically
+o Verify authentication and permissions before API deployment
+o Minimize vendor access privileges
+o Store backups separately from the operational network
+Do not do this
+o Hardcode keys in source code
+o Add authentication later
+o Keep vendor VPN always open
+o Access backups using operational accounts
+4 Check for Suspected Signs of Security Incidents
+Account/Authentication Key
+Abnormal logins and authentication key usage
+Creation of unauthorized administrator accounts
+API
+Abnormal massive queries
+Unauthorized access to other users' information
+Supply Chain/Cloud Service
+Unauthorized remote access
+Access by vendors with terminated contracts
+Virtualization/Backup
+Abnormal console access
+Abnormal backup deletion or tampering
+118 / If you find such traces, please report to KISA immediately
+Dial 118 without area code (KISA Consultation Center) · BohoNara (www.boho.or.kr) Security Incident Reporting
