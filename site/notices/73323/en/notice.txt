@@ -6,22 +6,24 @@ Today, we will spread the contents of the KISA notice "Citrix Product Security U
 
 Body:
 □ Overview
-o Citrix announces security update that addresses vulnerabilities in its products [1]
+o Citrix announces security updates that address vulnerabilities in its products [1][2]
 o Users using the affected version are advised to update to the latest version as per the resolution.
 
 □ Description
-o Improper Authentication vulnerability occurring in NetScaler SVM (CVE-2026-141110) [1][2]
-o Improper Restriction of Operations within the Bounds of a Memory Buffer vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141111) [1][3]
-o Improper Restriction of Operations within the Bounds of a Memory Buffer vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141112) [1][4]
-o Out-of-bounds Write vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141113) [1][5]
-o Out-of-bounds Write vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141114) [1][6]
-o Classic Buffer Overflow vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141115) [1][7]
-o Improper Restriction of Operations within the Bounds of a Memory Buffer vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141116) [1][8]
-o Out-of-bounds Write vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141117) [1][9]
-o Out-of-bounds Write vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141118) [1][10]
-o Out-of-bounds Write vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141119) [1][11]
-o Out-of-bounds read vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141120) [1][12]
-o Injection vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141121) [1][13]
+o Improper Authentication vulnerability occurring in NetScaler SVM (CVE-2026-141110) [1][3]
+o Improper Restriction of Operations within the Bounds of a Memory Buffer vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141111) [1][4]
+o Improper Restriction of Operations within the Bounds of a Memory Buffer vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141112) [1][5]
+o Out-of-bounds Write vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141113) [1][6]
+o Out-of-bounds Write vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141114) [1][7]
+o Buffer Copy without Checking Size of Input ('Classic Buffer Overflow') vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141115) [1][8]
+o Improper Restriction of Operations within the Bounds of a Memory Buffer vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141116) [1][9]
+o Out-of-bounds Write vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141117) [1][10]
+o Out-of-bounds Write vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141118) [1][11]
+o Out-of-bounds Write vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141119) [1][12]
+o Out-of-bounds read vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141120) [1][13]
+o Improper Neutralization of Special Elements in Output Used by a Downstream Component ('Injection') vulnerability occurring in NetScaler ADC and NetScaler Gateway (CVE-2026-141121) [1][14]
+o Improper Restriction of Operations within the Bounds of a Memory Buffer vulnerability in NetScaler Console (CVE-2026-141122) [2][15]
+o Injection vulnerability occurring in NetScaler Console (CVE-2026-141123) [2][16]
 
 □ Affected Products and Solutions
 Vulnerability / Product Name / Affected Version / Fixed Version
@@ -93,24 +95,32 @@ CVE-2026-141121 / NetScaler Gateway / Below 13.1-64.43 / 13.1-64.43 or later
 CVE-2026-141121 / NetScaler Gateway / Below 14.1-73.64 / 14.1-73.64 or later
 CVE-2026-141121 / NetScaler ADC FIPS/NDcPP / Below 13.1-37.296 / 13.1-37.296 or later
 CVE-2026-141121 / NetScaler ADC FIPS / 14.1-73.64 Below FIPS / 14.1-73.64 FIPS and above
-※ Check the reference site below to perform updates [1]
+CVE-2026-141122 / NetScaler Console / Below 14.1-74.36 / 14.1-74.36 or later
+CVE-2026-141123 / NetScaler Console / Below 14.1-74.36 / 14.1-74.36 or later
+※ Check the reference site below to perform updates [1][2]
 
 □ Reference sites
 [1] https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390
-[2] https://nvd.nist.gov/vuln/detail/CVE-2026-141110
-[3] https://nvd.nist.gov/vuln/detail/CVE-2026-141111
-[4] https://nvd.nist.gov/vuln/detail/CVE-2026-141112
-[5] https://nvd.nist.gov/vuln/detail/CVE-2026-141113
-[6] https://nvd.nist.gov/vuln/detail/CVE-2026-141114
-[7] https://nvd.nist.gov/vuln/detail/CVE-2026-141115
-[8] https://nvd.nist.gov/vuln/detail/CVE-2026-141116
-[9] https://nvd.nist.gov/vuln/detail/CVE-2026-141117
-[10] https://nvd.nist.gov/vuln/detail/CVE-2026-141118
-[11] https://nvd.nist.gov/vuln/detail/CVE-2026-141119
-[12] https://nvd.nist.gov/vuln/detail/CVE-2026-141120
-[13] https://nvd.nist.gov/vuln/detail/CVE-2026-141121
+[2] https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697402
+[3] https://nvd.nist.gov/vuln/detail/CVE-2026-141110
+[4] https://nvd.nist.gov/vuln/detail/CVE-2026-141111
+[5] https://nvd.nist.gov/vuln/detail/CVE-2026-141112
+[6] https://nvd.nist.gov/vuln/detail/CVE-2026-141113
+[7] https://nvd.nist.gov/vuln/detail/CVE-2026-141114
+[8] https://nvd.nist.gov/vuln/detail/CVE-2026-141115
+[9] https://nvd.nist.gov/vuln/detail/CVE-2026-141116
+[10] https://nvd.nist.gov/vuln/detail/CVE-2026-141117
+[11] https://nvd.nist.gov/vuln/detail/CVE-2026-141118
+[12] https://nvd.nist.gov/vuln/detail/CVE-2026-141119
+[13] https://nvd.nist.gov/vuln/detail/CVE-2026-141120
+[14] https://nvd.nist.gov/vuln/detail/CVE-2026-141121
+[15] https://nvd.nist.gov/vuln/detail/CVE-2026-141122
+[16] https://nvd.nist.gov/vuln/detail/CVE-2026-141123
 
 □ Questions and inquiries
 o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
 
 □ Written by: Digital Threat Response Headquarters Vulnerability Management Center
+□ Edit history
+o (2026.12.11) first published
+o (2026.12.14) CVE-2026-141122, CVE-2026-141123 addition

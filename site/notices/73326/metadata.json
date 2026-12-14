@@ -24,5 +24,9 @@
   "source_body_verified_at": "2026-12-14T06:11:29.248Z",
   "source_body_checked_at": "2026-12-14T06:11:29.248Z",
   "source_identity_verified_for": "6b0c32d64fe87d73573171ffacb5ba18e00fdfe611527241809dcce42194dae5",
-  "board_number": 2688
+  "board_number": 2688,
+  "source_verified_at": "2026-12-14T17:58:59.529Z",
+  "source_status": "active",
+  "source_expected_title": "Apache 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-14"
 }

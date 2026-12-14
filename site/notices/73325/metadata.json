@@ -29,5 +29,9 @@
   "source_revision_baseline_sha256": "238935497053355632c99a8fb6fbf2f75a96c9baae720608077391eabc0c8103",
   "source_revision_baseline_body_sha256": "b3222e0dcf800fbf860d758d5436bed578614e4f4b44993ddc55f2c31b4a4c2b",
   "source_observed_content_sha256": "238935497053355632c99a8fb6fbf2f75a96c9baae720608077391eabc0c8103",
-  "board_number": null
+  "board_number": null,
+  "source_verified_at": "2026-12-14T17:58:59.529Z",
+  "source_status": "active",
+  "source_expected_title": "최근 침해사고 급증에 따른 기업 보안점검 권고",
+  "source_published_date": "2026-12-14"
 }
