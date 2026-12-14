@@ -15,12 +15,3 @@ def image_url(value: str) -> str | None:
         return urllib.parse.urlunsplit(url)
     except ValueError:
         return None
-
-
-def image_body(urls: list[str], language: str = "ko") -> str:
-    english = language == "en"
-    note = ("This notice was published as images. The original Korean images are shown below."
-            if english else "이미지로 게시된 공지입니다. 아래 원문 이미지를 확인해 주세요.")
-    label = "Source image" if english else "원문 이미지"
-    links = [f"{label} {i}: {url}" for i,url in enumerate(urls,1) if image_url(url)==url]
-    return note + "\n\n" + "\n".join(links)

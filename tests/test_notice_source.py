@@ -199,6 +199,24 @@ class NoticeSourceTests(unittest.TestCase):
   self.assertFalse(self.meta("333").get("source_refresh_required",False))
   self.assertEqual(self.meta("333").get("revision_history",[]),[])
 
+ def test_image_only_notice_with_no_body_remains_complete_without_repeat_recovery_or_alerts(self):
+  self.save("333",body="")
+  self.probe.side_effect=None
+  self.probe.return_value=notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","","2026-12-03",[],["https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=source-image"]))
+  self.reconcile([self.entry()]);self.reconcile([self.entry()],1800)
+  meta=self.meta("333")
+  self.assertFalse(meta.get("source_refresh_required",False))
+  self.assertEqual(meta.get("revision_history",[]),[])
+  self.assertTrue(recover_missing_notices.is_complete("333"))
+
+ def test_same_title_image_only_notices_are_not_assumed_to_have_identical_contents(self):
+  self.save("111",body="");self.save("333",body="")
+  self.probe.side_effect=None
+  self.probe.return_value=notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","","2026-12-03",[],["https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=different-image"]))
+  self.reconcile([self.entry()])
+  self.assertEqual(self.meta("111")["source_status"],"withdrawn")
+  self.assertIsNone(self.meta("111").get("replacement_notice_id"))
+
  def test_body_check_failure_keeps_a_valid_published_document_available(self):
   self.save("333")
   self.probe.side_effect=None; self.probe.return_value=notice_source.SourceProbe("unknown",evidence="HTTP 429")

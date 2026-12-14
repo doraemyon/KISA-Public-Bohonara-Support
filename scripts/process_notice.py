@@ -374,12 +374,14 @@ def parse_notice_document(document: str) -> NoticeDocument:
     body = normalize_document(render_body(content_node))
     images = list(dict.fromkeys(url for node in walk(content_node) if node.tag == "img"
                               for url in [image_notice.image_url(node.attrs.get("src",""))] if url))
-    image_only = len(body.replace(title," ").strip()) < 20 and bool(images)
-    if not title or (len(body) < 20 and not image_only):
+    image_only = not body.replace(title," ").strip() and bool(images)
+    if not title:
         fail("KISA notice title or body was unexpectedly empty.")
+    if not body and not images and any(node.tag == "img" for node in walk(content_node)):
+        fail("The notice contains an unsupported source image.")
     if image_only:
-        body = image_notice.image_body(images)
-    return NoticeDocument(title, body, published_date, parse_notice_attachments(view), images if image_only else [])
+        body = ""
+    return NoticeDocument(title, body, published_date, parse_notice_attachments(view), images)
 
 
 def notice_fingerprint(title: str, body: str) -> str:
@@ -464,7 +466,7 @@ def refresh_update_advisory_summary(document: str) -> str:
 
 def korean_document(title: str, body: str) -> str:
     summary = korean_summary(title, body)
-    return f"제목:\n{title}\n\n요약:\n{summary}\n\n본문:\n{body}\n"
+    return f"제목:\n{title}\n\n요약:\n{summary}" + (f"\n\n본문:\n{body}\n" if body.strip() else "\n")
 
 
 def english_summary(korean_title: str, english_title: str, body: str) -> str:
@@ -820,13 +822,15 @@ def repair_legacy_english_bullets(korean: str, english: str) -> str:
 
 
 def validate_english_document(korean: str, english_title: str, english: str) -> None:
-    required_sections = ("Title:\n", "\n\nSummary:\n", "\n\nBody:\n")
+    required_sections = ("Title:\n", "\n\nSummary:\n") + (("\n\nBody:\n",) if "\n\n본문:\n" in korean else ())
     if not english.startswith(required_sections[0]) or any(
         section not in english for section in required_sections[1:]
     ):
         fail("English translation did not preserve the required document sections.")
     if not english_title.strip() or english_title.strip() not in english:
         fail("English translation did not contain a usable title.")
+    if "\n\n본문:\n" not in korean and english.partition("\n\nBody:\n")[2].strip():
+        fail("English translation introduced a body absent from the source.")
     if not looks_like_english_translation(korean, english):
         fail("Final English notice validation failed.")
 
@@ -1063,7 +1067,7 @@ def translate_document_linewise(
     english_body = translate_text_linewise(body, translate_fragment)
     document = (
         f"Title:\n{english_title}\n\nSummary:\n"
-        f"{english_summary(title, english_title, body)}\n\nBody:\n{english_body}\n"
+        f"{english_summary(title, english_title, body)}" + (f"\n\nBody:\n{english_body}\n" if body.strip() else "\n")
     )
     validate_english_document(korean, english_title, document)
     return english_title, document, "+".join(used) or "source"
@@ -1226,6 +1230,12 @@ def render_page(
     }
     label = labels[language]
     source_images = [url for url in source_images or [] if isinstance(url,str) and image_notice.image_url(url)==url]
+    body_marker = "\n\n본문:\n" if language == "ko" else "\n\nBody:\n"
+    summary_marker = "\n\n요약:\n" if language == "ko" else "\n\nSummary:\n"
+    heading, separator, body_text = notice_text.partition(body_marker)
+    body_absent = (bool(separator) and not body_text.strip()) or (summary_marker in notice_text and not separator)
+    if body_absent and separator:
+        notice_text = heading.rstrip()+"\n"
     image_csp = " https://www.boho.or.kr/utl/web/imageSrc.do" if source_images else ""
     line_count = len(notice_text.rstrip().splitlines())
     download_filename = safe_text_filename(title)
@@ -1261,15 +1271,17 @@ def render_page(
           <a class="button" href="./notice.txt" download="{escaped_download_filename}">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"/><path d="M7.25 7.69V.75a.75.75 0 0 1 1.5 0v6.94l1.72-1.72a.749.749 0 1 1 1.06 1.06l-3 3a.749.749 0 0 1-1.06 0l-3-3a.749.749 0 1 1 1.06-1.06Z"/></svg>
             <span>{label['download']}</span>
-          </a>""" if not source_images else ""
-    document_body = render_source_images(language,source_images) if source_images else f"""
+          </a>"""
+    empty_body = (f'<div class="notice-body-empty" role="note"><span>{"&lt;본문 없음&gt;" if language == "ko" else "&lt;No body text&gt;"}</span></div>'
+                  if body_absent else "")
+    document_body = f"""
       <div class="notice-card__status">
         <span>{html.escape(download_filename)} · {line_count} lines</span>
         <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
       </div>
       <div class="code-view" id="notice-text" aria-label="{escaped_download_filename}">
 {notice_lines}
-      </div>"""
+      </div>{empty_body}{render_source_images(language,source_images)}"""
     return f"""<!doctype html>
 <html lang="{language}">
 <head>
@@ -1304,7 +1316,7 @@ def render_page(
           <div class="notice-meta">
             <span class="language-badge">{label['language']}</span>
             {published_meta}
-{"            <span>UTF-8</span>" if not source_images else ""}
+            <span>UTF-8</span>
           </div>
         </div>
         <div class="toolbar" aria-label="{label['actions']}">
@@ -1315,7 +1327,7 @@ def render_page(
           </a>
         </div>
       </header>
-      {document_body}{render_attachments(language, attachments or [], source_url)}{notice_revisions.render_history(language, revision_history)}
+{document_body}{render_attachments(language, attachments or [], source_url)}{notice_revisions.render_history(language, revision_history)}
     </article>
   </main>
   <script src="../../../assets/app.js" defer></script>
@@ -1499,13 +1511,13 @@ def document_title(notice_text: str, language: str, fallback: str = "") -> str:
 
 def korean_document_parts(notice_text: str) -> tuple[str, str]:
     match = re.fullmatch(
-        r"제목:\n(?P<title>[^\n]+)\n\n요약:\n.*?\n\n본문:\n(?P<body>.*)\n?",
+        r"제목:\n(?P<title>[^\n]+)\n\n요약:\n.*?(?:\n\n본문:\n(?P<body>.*))?\n?",
         notice_text,
         flags=re.DOTALL,
     )
     if not match:
         return "", ""
-    return match.group("title").strip(), match.group("body").strip()
+    return match.group("title").strip(), (match.group("body") or "").strip()
 
 
 def stored_body_differs_from_source(directory: Path, metadata: dict) -> bool:
@@ -1519,7 +1531,7 @@ def stored_body_differs_from_source(directory: Path, metadata: dict) -> bool:
         title, body = korean_document_parts((directory / "ko/notice.txt").read_text(encoding="utf-8"))
     except OSError:
         return False
-    return bool(title and body and notice_fingerprint(title, body) != current)
+    return bool(title and notice_fingerprint(title, body) != current)
 
 
 def render_stored_notice_pages(notice_directory: Path, metadata: dict) -> None:
@@ -1621,9 +1633,11 @@ def write_notice(
 ) -> None:
     previous = notice_retention.metadata_for(SITE_ROOT, notice_id)
     previous_body_digest = previous.get("source_body_sha256", "")
+    previous_body = ""
     old_text = SITE_ROOT / "notices" / notice_id / "ko" / "notice.txt"
     if old_text.exists():
         old_title, old_body = korean_document_parts(old_text.read_text(encoding="utf-8"))
+        previous_body = old_body
         previous_body_digest = notice_fingerprint(old_title, old_body)
     for language, text in (("ko", korean), ("en", english)):
         target = SITE_ROOT / "notices" / notice_id / language
@@ -1643,16 +1657,19 @@ def write_notice(
     # Keep authoritative-source evidence across retranslation and file regeneration.
     metadata.update({key: value for key, value in previous.items() if key.startswith("source_")})
     metadata["source_images"] = source_images or []
-    metadata["source_body_format"] = "original-images" if source_images else "html-text"
+    current_body = korean_document_parts(korean)[1]
+    metadata["source_body_format"] = ("mixed-content" if current_body else "original-images") if source_images else "html-text"
+    representation_changed = (previous.get("source_body_format") == "image-ocr" or
+        (previous.get("source_body_format") == "original-images" and previous_body.startswith("이미지로 게시된 공지입니다.") and not current_body))
     metadata.pop("source_ocr_provider",None)
-    if previous.get("source_body_format") == "image-ocr":
+    if representation_changed:
         # Changing our representation is not a change made by KISA.
         previous_body_digest = ""
         metadata = {key:value for key,value in metadata.items() if not key.startswith("source_revision_baseline_")}
         metadata.pop("source_observed_content_sha256",None)
     previous_history = previous.get("revision_history")
     metadata["revision_history"] = [dict(event) for event in previous_history if isinstance(event, dict)] if isinstance(previous_history, list) else []
-    if previous.get("source_body_format") == "image-ocr":
+    if representation_changed:
         metadata["revision_history"] = []
     metadata["source_refresh_required"] = False
     metadata["source_verification_pending"] = False
@@ -1745,14 +1762,14 @@ def main() -> None:
         english_title = english_lines[1].strip() if len(english_lines) > 1 else title
         translation_provider = str(cached_metadata.get("translation_provider", "cached"))
         print("Reused the existing English translation.")
-    elif notice.source_images:
+    elif not body.strip():
         english_title = str(cached_metadata.get("english_title", "")).strip()
         if not english_title or re.search(r"[가-힣]",english_title):
             english_title, _document, _provider = english_document(
                 title,body,gemini_api_key,gemini_model,cloudflare_account_id,cloudflare_api_token,
                 os.environ.get("MYMEMORY_CONTACT_EMAIL", "").strip())
-        english = f"Title:\n{english_title}\n\nSummary:\n{english_summary(title,english_title,body)}\n\nBody:\n{image_notice.image_body(notice.source_images,'en')}\n"
-        translation_provider = "original-images"
+        english = f"Title:\n{english_title}\n\nSummary:\n{english_summary(title,english_title,body)}\n"
+        translation_provider = "original-images" if notice.source_images else "title-summary"
     else:
         english_title, english, translation_provider = english_document(
             title,body,gemini_api_key,gemini_model,cloudflare_account_id,cloudflare_api_token,

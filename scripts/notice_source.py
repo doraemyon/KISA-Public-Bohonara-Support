@@ -35,7 +35,7 @@ def stored_fingerprint(path: Path) -> str:
         title, body = process_notice.korean_document_parts((path / "ko/notice.txt").read_text(encoding="utf-8"))
     except OSError:
         return ""
-    return fingerprint(title, body) if title and body else ""
+    return fingerprint(title, body) if title else ""
 
 def probe_source(url: str) -> SourceProbe:
     """A timeout, challenge or unfamiliar HTML never establishes a withdrawal."""
@@ -180,14 +180,16 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
                 current_content = notice_revisions.content_fingerprint(current, document.attachments)
                 notice_revisions.record_change(metadata, previous_content, current_content, stamp,
                                                previous_body=previous_body_digest, current_body=current)
-                if entry.notice_id in active:
+                if entry.notice_id in active and document.body.strip() and not document.source_images:
                     fingerprints[current] = entry.notice_id
                 if restored or current != cached or metadata.get("title") != entry.title:
                     metadata["source_refresh_required"] = True
-                elif document.attachments != process_notice.stored_attachments(before):
+                elif (document.attachments != process_notice.stored_attachments(before) or
+                      document.source_images != before.get("source_images",[])):
                     # Attachment-only edits update the footer without retranslation,
                     # a body-change marker, or a subscriber notification.
                     metadata["attachments"] = document.attachments
+                    metadata["source_images"] = document.source_images
                     notice_revisions.mark_published(metadata, current_content, stamp)
                     process_notice.render_stored_notice_pages(path, metadata)
             elif verify:

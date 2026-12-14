@@ -11,7 +11,7 @@ import process_notice
 
 def body_digest(text: str) -> str:
     title, body = process_notice.korean_document_parts(text)
-    return process_notice.notice_fingerprint(title, body) if title and body else ""
+    return process_notice.notice_fingerprint(title, body) if title else ""
 
 
 def classify(directory: Path, metadata: dict) -> tuple[int, int, int]:

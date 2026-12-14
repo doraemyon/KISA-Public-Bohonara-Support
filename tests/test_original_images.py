@@ -19,8 +19,7 @@ class OriginalImageNoticeTests(unittest.TestCase):
         with mock.patch.object(process_notice.urllib.request,"urlopen",side_effect=AssertionError("Image data must not be fetched")):
             notice=process_notice.parse_notice_document(HTML)
         self.assertEqual(notice.source_images,[IMAGE,IMAGE+"2"])
-        self.assertIn("이미지로 게시된 공지",notice.body)
-        self.assertIn(IMAGE,notice.body)
+        self.assertEqual(notice.body,"")
         self.assertNotIn("01\n",notice.body)
 
     def test_only_official_image_paths_are_embedded(self):
@@ -36,11 +35,33 @@ class OriginalImageNoticeTests(unittest.TestCase):
             page=process_notice.render_page(language,"Example","body","https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=333",source_images=[IMAGE,IMAGE+"2"])
             self.assertEqual(page.count('<img src="https://www.boho.or.kr/utl/web/imageSrc.do'),2)
             self.assertIn('referrerpolicy="no-referrer"',page)
-            self.assertNotIn('id="notice-text"',page)
-            self.assertNotIn('id="copy-all"',page)
-            self.assertNotIn('download=',page)
+            self.assertIn('id="notice-text"',page)
+            self.assertIn('id="copy-all"',page)
             self.assertNotIn('<figcaption>',page)
-        self.assertIn("original Korean images",image_notice.image_body([IMAGE],"en"))
+
+    def test_empty_body_is_a_separate_centered_note_and_copy_includes_title_and_summary_only(self):
+        text=process_notice.korean_document("기업 보안점검 권고","")
+        self.assertEqual(process_notice.korean_document_parts(text),("기업 보안점검 권고",""))
+        page=process_notice.render_page("ko","기업 보안점검 권고",text,"https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=333",source_images=[IMAGE])
+        parser=process_notice.DocumentParser();parser.feed(page)
+        copy=next(n for n in process_notice.walk(parser.root) if n.attrs.get("id")=="notice-text")
+        lines=[process_notice.plain_inline(n) for n in process_notice.walk(copy) if process_notice.has_class(n,"line-content")]
+        self.assertEqual("\n".join(lines),text.rstrip())
+        self.assertNotIn("본문", "\n".join(lines))
+        self.assertNotIn(IMAGE,"\n".join(lines))
+        self.assertIn('&lt;본문 없음&gt;',page)
+        self.assertGreater(page.index('class="notice-body-empty"'),page.index('id="notice-text"'))
+        self.assertIn('id="copy-all"',page)
+
+    def test_mixed_notices_keep_real_text_and_images_without_reading_image_contents(self):
+        mixed=HTML.replace('<img src=', '<p>□ 정보 공유</p><p>보안점검 결과를 안내드립니다.</p><img src=',1)
+        notice=process_notice.parse_notice_document(mixed)
+        self.assertIn('보안점검 결과',notice.body)
+        self.assertEqual(len(notice.source_images),2)
+        page=process_notice.render_page("ko",notice.title,process_notice.korean_document(notice.title,notice.body),"https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=333",source_images=notice.source_images)
+        self.assertIn('보안점검 결과',page)
+        self.assertNotIn('notice-body-empty',page)
+        self.assertEqual(page.count('<img src="https://www.boho.or.kr/utl/web/imageSrc.do'),2)
 
     def test_replaces_previously_transcribed_content_without_model_calls_or_revision_notifications(self):
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(process_notice,"SITE_ROOT",Path(temp)/"site"):

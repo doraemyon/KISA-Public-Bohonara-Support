@@ -401,6 +401,17 @@ a {
   margin: 16px 0 24px;
 }
 
+.notice-body-empty {
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  border-top: 1px solid var(--border-muted);
+  background: var(--canvas-subtle);
+  color: var(--fg-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 .notice-source-images img {
   display: block;
   max-width: 100%;

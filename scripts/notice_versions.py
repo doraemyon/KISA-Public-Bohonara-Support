@@ -39,7 +39,7 @@ def previous_version(directory: Path, event: dict) -> dict | None:
             title, body = process_notice.korean_document_parts(ko)
             attachments = process_notice.stored_attachments(meta)
             fingerprint = notice_revisions.content_fingerprint(process_notice.notice_fingerprint(title, body), attachments)
-            if not title or not body or fingerprint != before:
+            if not title or fingerprint != before:
                 continue
             en = git("show", f"{commit}:{prefix}/en/notice.txt")
             english_title = process_notice.document_title(en, "en")
