@@ -15,7 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from functools import cache
 from html.parser import HTMLParser
@@ -25,6 +25,7 @@ from typing import Callable, Iterable
 import offline_translation
 import notice_retention
 import notice_revisions
+import image_notice
 
 
 MAX_PAGE_BYTES = 2_000_000
@@ -153,6 +154,8 @@ class NoticeDocument:
     body: str
     published_date: str
     attachments: list[str]
+    source_images: list[str] = field(default_factory=list)
+    ocr_provider: str = ""
 
 
 @dataclass
@@ -370,9 +373,19 @@ def parse_notice_document(document: str) -> NoticeDocument:
     title = normalize_inline(plain_inline(title_node))
     published_date = normalize_published_date(plain_inline(date_node))
     body = normalize_document(render_body(content_node))
-    if not title or len(body) < 20:
+    images = list(dict.fromkeys(url for node in walk(content_node) if node.tag == "img"
+                              for url in [image_notice.image_url(node.attrs.get("src",""))] if url))
+    image_only = len(body.replace(title," ").strip()) < 20 and bool(images)
+    if not title or (len(body) < 20 and not image_only):
         fail("KISA notice title or body was unexpectedly empty.")
-    return NoticeDocument(title, body, published_date, parse_notice_attachments(view))
+    return NoticeDocument(title, body, published_date, parse_notice_attachments(view), images if image_only else [])
+
+
+def resolve_image_document(notice: NoticeDocument, notice_id: str, *, allow_ocr: bool = True) -> NoticeDocument:
+    if not notice.source_images:
+        return notice
+    body, provider = image_notice.extract(notice_id,notice.source_images,notice.body,allow_ocr=allow_ocr)
+    return replace(notice,body=normalize_document(body),ocr_provider=provider)
 
 
 def notice_fingerprint(title: str, body: str) -> str:
@@ -406,7 +419,7 @@ def fetch_notice(url: str) -> NoticeDocument:
     identities = document_source_ids(parser.root)
     if identities != {validate_notice_url(url)[1]}:
         fail("KISA returned a different or removed source notice identity.")
-    return parse_notice_document(document)
+    return resolve_image_document(parse_notice_document(document), validate_notice_url(url)[1])
 
 
 def is_update_advisory(title: str, body: str) -> bool:
@@ -1161,6 +1174,19 @@ def render_attachments(language: str, attachments: list[str], source_url: str) -
       </section>"""
 
 
+def render_source_images(language: str, images: list[str]) -> str:
+    images = [url for url in images if isinstance(url,str) and image_notice.image_url(url)==url]
+    if not images:
+        return ""
+    english = language == "en"
+    heading = "Source images" if english else "원문 이미지"
+    note = ("The body was transcribed from images. Refer to the source images for the original tables and diagrams."
+            if english else "이미지에서 옮긴 본문입니다. 원래 표와 그림은 원문 이미지에서 확인할 수 있습니다.")
+    links = "".join(f'<li><a href="{html.escape(url,quote=True)}" target="_blank" rel="noreferrer">{heading} {i}</a></li>'
+                    for i,url in enumerate(images,1))
+    return f'<section class="notice-attachments" aria-labelledby="notice-images-title"><h2 id="notice-images-title">{heading}</h2><p>{note}</p><ul>{links}</ul></section>'
+
+
 def render_site_header(root: str, label: str, *, archive: bool = False) -> str:
     inner = "topbar__inner site-header__inner" if archive else "topbar__inner"
     return f"""  <header class="site-header topbar">
@@ -1178,6 +1204,7 @@ def render_page(
     published_date: str = "",
     attachments: list[str] | None = None,
     revision_history: list[dict] | None = None,
+    source_images: list[str] | None = None,
 ) -> str:
     labels = {
         "ko": {
@@ -1288,7 +1315,7 @@ def render_page(
       </div>
       <div class="code-view" id="notice-text" aria-label="{escaped_download_filename}">
 {notice_lines}
-      </div>{render_attachments(language, attachments or [], source_url)}{notice_revisions.render_history(language, revision_history)}
+      </div>{render_attachments(language, attachments or [], source_url)}{render_source_images(language,source_images or [])}{notice_revisions.render_history(language, revision_history)}
     </article>
   </main>
   <script src="../../../assets/app.js" defer></script>
@@ -1513,7 +1540,7 @@ def render_stored_notice_pages(notice_directory: Path, metadata: dict) -> None:
             page_title = f"KISA security notice {notice_directory.name}"
         (target / "index.html").write_text(
             render_page(language, page_title, notice_text, source_url, published_date, attachments,
-                        metadata.get("revision_history")),
+                        metadata.get("revision_history"),metadata.get("source_images",[])),
             encoding="utf-8",
             newline="\n",
         )
@@ -1590,6 +1617,8 @@ def write_notice(
     attachments: list[str],
     board_number: int | None = None,
     board_number_known: bool = False,
+    source_images: list[str] | None = None,
+    ocr_provider: str = "",
 ) -> None:
     previous = notice_retention.metadata_for(SITE_ROOT, notice_id)
     previous_body_digest = previous.get("source_body_sha256", "")
@@ -1614,6 +1643,9 @@ def write_notice(
     }
     # Keep authoritative-source evidence across retranslation and file regeneration.
     metadata.update({key: value for key, value in previous.items() if key.startswith("source_")})
+    metadata["source_images"] = source_images or []
+    metadata["source_body_format"] = "image-ocr" if source_images else "html-text"
+    metadata["source_ocr_provider"] = ocr_provider
     previous_history = previous.get("revision_history")
     metadata["revision_history"] = [dict(event) for event in previous_history if isinstance(event, dict)] if isinstance(previous_history, list) else []
     metadata["source_refresh_required"] = False
@@ -1708,15 +1740,17 @@ def main() -> None:
         translation_provider = str(cached_metadata.get("translation_provider", "cached"))
         print("Reused the existing English translation.")
     else:
-        english_title, english, translation_provider = english_document(
-            title,
-            body,
-            gemini_api_key,
-            gemini_model,
-            cloudflare_account_id,
-            cloudflare_api_token,
-            os.environ.get("MYMEMORY_CONTACT_EMAIL", "").strip(),
-        )
+        image_translation = None
+        if notice.ocr_provider and gemini_api_key:
+            try:
+                translated_title, translated = translate_with_gemini(korean,gemini_api_key,gemini_model,timeout=30,attempts=1)
+                translated_title, translated = finalize_english_document(title,body,translated_title,translated)
+                image_translation = translated_title, translated, "gemini"
+            except (OSError,RuntimeError,ValueError):
+                print("WARNING: Whole-image-document translation unavailable; using the standard translation chain.",file=sys.stderr)
+        english_title, english, translation_provider = image_translation or english_document(
+            title,body,gemini_api_key,gemini_model,cloudflare_account_id,cloudflare_api_token,
+            os.environ.get("MYMEMORY_CONTACT_EMAIL", "").strip())
 
     translation_status = "complete"
 
@@ -1750,6 +1784,8 @@ def main() -> None:
         attachments=notice.attachments,
         board_number=board_entry.ordinal if board_entry else cached_metadata.get("board_number"),
         board_number_known=board_entry is not None or "board_number" in cached_metadata,
+        source_images=notice.source_images,
+        ocr_provider=notice.ocr_provider,
     )
     write_output("notice_id", notice_id)
     write_output("translation_provider", translation_provider)

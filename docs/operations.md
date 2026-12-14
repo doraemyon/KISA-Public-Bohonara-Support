@@ -377,6 +377,18 @@ D1의 `notice_document_versions`에 덮어쓰기 전의 국문·영문 HTML/TXT�
 
 이 공개 저장소의 표준 Ubuntu 러너는 [GitHub Actions 무료 대상](https://docs.github.com/en/billing/concepts/product-billing/github-actions)입니다. 정기 실행은 하루 337회(5분 288회 + 30분 48회 + 일일 1회)이며 새 공지의 즉시 실행은 별도입니다. 기존 게시 확인에서 문서 150개의 해시를 매번 읽는다고 가정하면 약 50,550행/일로, D1 무료 읽기 500만 행/일의 약 1.01%입니다. 실제 DB 사용량에는 다른 조회·구독·알림 처리와 인덱스 조회도 포함됩니다. [D1 무료 한도](https://developers.cloudflare.com/d1/platform/pricing/)는 읽기 500만 행/일·쓰기 10만 행/일이며, [Workers 무료 요청 한도](https://developers.cloudflare.com/workers/platform/limits/)는 10만 회/일입니다. 검증을 위해 새 유료 서비스나 별도 Worker 예약 작업을 추가하지 않습니다.
 
+## 이미지 본문 공지
+
+HTML에 본문 텍스트가 거의 없고 KISA 이미지가 있는 경우, 빈 문서로 처리하지 않고 이미지의 텍스트를 추출합니다. 일반 HTML 공지에 포함된 장식 이미지는 OCR 대상이 아닙니다. 다운로드는 HTTPS KISA 이미지 경로만 허용하며 리다이렉트, 외부 호스트, 지원하지 않는 형식·과도한 용량/PNG 크기를 차단합니다.
+
+추출은 기존 `PUBLIC_NOTICE_GEMINI_API_KEY`와 모델 설정을 이용합니다. 이 경로를 사용할 수 없으면 GitHub Actions CPU에서 Tesseract.js의 한국어·영어 모델을 사용합니다. 추가 유료 OCR 서비스는 구성하지 않습니다. CPU OCR 품질 기준에 못 미치거나 일부 이미지의 텍스트가 빠진 경우에는 불완전한 문서를 게시하지 않고 복구 대기열에서 재시도합니다. OCR 결과도 번역 구조·CVE·버전·참고 링크 검증과 국문·영문 동시 게시 규칙을 따릅니다.
+
+`data/image_ocr_cache/<공지번호>.json`에 이미지 URL·SHA-256·추출 텍스트를 저장합니다. 이미지가 같으면 모델을 다시 호출하지 않으며, 같은 URL의 파일이 교체돼도 이미지 바이트의 SHA-256으로 캐시를 무효화합니다. 정기 원문 대조 중 미추출/변경 이미지를 만나면 먼저 번역·갱신 대상으로 돌리고, 추출 전에는 본문 차이를 추정해 수정 이력을 만들지 않습니다. 이 캐시도 공지 보관기간 만료 시 정리합니다.
+
+문서 하단의 **원문 이미지**는 KISA가 제공하는 원래 이미지로 연결됩니다. 복사·TXT에는 추출한 본문만 들어갑니다. 도표·카드의 시각적 배치까지 텍스트로 재현하는 기능은 아니며, 정확한 원래 배치는 원문 이미지에서 확인할 수 있습니다.
+
+수동으로 문서만 복구할 때는 **Publish KISA notices to D1 → Run workflow**에서 해당 `notice_url`, `notice_title`, **Recover documents without creating revision notifications**(`silent=true`)를 지정합니다. 기존 일반 알림의 발송 완료 기록은 초기화하지 않습니다. Worker가 자동으로 호출할 때는 이 옵션의 기본값이 `false`이므로 이후의 실제 본문 수정 알림 정책을 유지합니다.
+
 ## 신청 정보 관리
 
 관리자 웹 화면과 관리 API는 제공하지 않습니다. 가입 신청은 지정된 Telegram 관리자에게 전달되며, 승인·거절 후에도 원래 신청 정보와 처리 결과를 같은 메시지에 보존합니다. 운영 DB의 신청·구독 기록과 보관기간 정책은 공개 공지 목록과 분리합니다.

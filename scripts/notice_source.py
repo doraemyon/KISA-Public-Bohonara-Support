@@ -64,7 +64,12 @@ def probe_source(url: str) -> SourceProbe:
                 process_notice.parse_notice_document(html)
                 return SourceProbe("removed", evidence="source identity replaced")
             return SourceProbe("unknown", evidence="unrecognized response")
-        return SourceProbe("present", process_notice.parse_notice_document(html), "valid source document")
+        document = process_notice.parse_notice_document(html)
+        try:
+            document = process_notice.resolve_image_document(document,expected_id,allow_ocr=False)
+        except process_notice.image_notice.ImageTextPending:
+            return SourceProbe("needs-ocr",document,"source image text extraction pending")
+        return SourceProbe("present", document, "valid source document")
     except urllib.error.HTTPError as error:
         return SourceProbe("removed" if error.code in (404, 410) else "unknown", evidence=f"HTTP {error.code}")
     except (OSError, RuntimeError, ValueError):
@@ -82,6 +87,7 @@ def remove_public_files(path: Path) -> None:
         target = path / relative
         if not target.resolve().is_relative_to(path.resolve()): raise RuntimeError("Invalid notice file path.")
         target.unlink(missing_ok=True)
+    process_notice.image_notice.remove_cache(path.name)
 
 def reconcile(entries, since: date, until: date, *, now: datetime | None = None) -> list[str]:
     if not entries: raise RuntimeError("An empty source snapshot cannot remove notices.")
@@ -190,6 +196,10 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
                     metadata["attachments"] = document.attachments
                     notice_revisions.mark_published(metadata, current_content, stamp)
                     process_notice.render_stored_notice_pages(path, metadata)
+            elif (result.state == "needs-ocr" and document is not None and document.title == entry.title and
+                  document.published_date == entry.published.isoformat()):
+                metadata.update(source_verification_pending=True,source_refresh_required=True,
+                                source_body_check_error="source image text extraction pending")
             elif verify:
                 metadata.update(source_verification_pending=True, source_refresh_required=True)
             else:

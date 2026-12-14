@@ -39,6 +39,10 @@ describe("public notice archive", () => {
     expect(archiveLink(version, page, new URL(archive.origin))).toBe(version);
     expect(archiveLink("/notices/72298/revisions/'OR1=1/ko/", page, new URL(archive.origin))).toBeNull();
     expect(archiveLink("javascript:alert(1)", page, archive)).toBeNull();
+    const image="https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=public-image";
+    expect(archiveLink(image,page,archive)).toBe(image);
+    expect(archiveLink(image+"&redirect=external",page,archive)).toBeNull();
+    expect(archiveLink("https://attacker.example/utl/web/imageSrc.do?urlEncrypt=x",page,archive)).toBeNull();
   });
 
   it("serves downloads and readiness from D1 without requesting the old archive", async () => {

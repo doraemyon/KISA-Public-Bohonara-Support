@@ -209,6 +209,17 @@ class NoticeSourceTests(unittest.TestCase):
   self.assertEqual(meta["source_body_check_error"],"HTTP 429")
   self.assertTrue(recover_missing_notices.is_complete("333"))
 
+ def test_changed_image_is_queued_for_extraction_without_guessing_a_body_revision(self):
+  self.save("333")
+  self.probe.side_effect=None
+  self.probe.return_value=notice_source.SourceProbe("needs-ocr",process_notice.NoticeDocument("Spring","","2026-12-03",[],["https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=x"]))
+  self.reconcile([self.entry()])
+  meta=self.meta("333")
+  self.assertTrue(meta["source_refresh_required"])
+  self.assertTrue(meta["source_verification_pending"])
+  self.assertEqual(meta.get("revision_history",[]),[])
+  self.assertFalse(recover_missing_notices.is_complete("333"))
+
  def test_attachment_list_change_updates_the_footer_without_a_body_revision(self):
   self.save("333")
   self.probe.side_effect=None

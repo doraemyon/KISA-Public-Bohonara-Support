@@ -91,6 +91,10 @@ export function archiveLink(value: string, source: URL, base: URL): string | nul
     }
     if (target.origin === KISA_ORIGIN && !target.username && !target.password) {
       if (target.pathname.startsWith("/kr/")) return target.href;
+      const params = target.searchParams;
+      if (target.pathname === "/utl/web/imageSrc.do" && !target.hash &&
+          [...params.keys()].length === 1 && params.getAll("urlEncrypt").length === 1 &&
+          (params.get("urlEncrypt")?.length ?? 0) > 0 && (params.get("urlEncrypt")?.length ?? 0) <= 1600) return target.href;
     }
   } catch {
     // Malformed URLs are omitted from the mirrored page.

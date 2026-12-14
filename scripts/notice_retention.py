@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
+import image_notice
 
 KOREA = timezone(timedelta(hours=9))
 FILES = ("ko/index.html", "ko/notice.txt", "en/index.html", "en/notice.txt")
@@ -46,6 +47,8 @@ def retire(site: Path, notice_id: str, metadata: dict) -> None:
         if not path.resolve().is_relative_to(directory.resolve()):
             raise ValueError("Notice file is outside its directory.")
         path.unlink(missing_ok=True)
+    # OCR text has the same lifetime as the public document it came from.
+    image_notice.remove_cache(notice_id)
     # Titles, dates and IDs stay available for deduplication and expiry responses.
     metadata["retention_expired"] = True
     (directory / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
