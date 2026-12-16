@@ -30,5 +30,9 @@
   "source_body_verified_at": "2026-12-16T05:42:37.065Z",
   "source_body_checked_at": "2026-12-16T05:42:37.065Z",
   "source_identity_verified_for": "29099e7d39775053643a4d529791b2f0b2e83d14bc36e04b029fa392a18e4111",
-  "board_number": 2690
+  "board_number": 2690,
+  "source_verified_at": "2026-12-16T06:57:44.078Z",
+  "source_status": "active",
+  "source_expected_title": "IIS NET 취약점 보안점검 권고",
+  "source_published_date": "2026-12-16"
 }

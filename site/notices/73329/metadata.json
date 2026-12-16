@@ -24,5 +24,9 @@
   "source_body_verified_at": "2026-12-16T06:50:26.516Z",
   "source_body_checked_at": "2026-12-16T06:50:26.516Z",
   "source_identity_verified_for": "631543d7cd825361cd25d5659d69b5146ba0819cfc542f5a2a9486898eade3bf",
-  "board_number": 2691
+  "board_number": 2691,
+  "source_verified_at": "2026-12-16T06:57:44.078Z",
+  "source_status": "active",
+  "source_expected_title": "Oracle 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-16"
 }
