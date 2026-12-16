@@ -5,6 +5,7 @@ import { findNoticeVersion, noticeVersions, renderNoticeVersions, versionTime, t
 import { noticeIdFromLink } from "./rss";
 import { renderSiteHeader, SITE_SHELL_STYLESHEET } from "./site-header";
 import type { Env, InlineKeyboard } from "./types";
+import { NOTICE_IMAGE_PATH, serveNoticeImage } from "./notice-images";
 
 type Language = "ko" | "en";
 
@@ -87,7 +88,7 @@ export function archiveLink(value: string, source: URL, base: URL): string | nul
     if (target.origin === base.origin && target.pathname.startsWith(base.pathname)) {
       const path = "/" + target.pathname.slice(base.pathname.length);
       if (path === "/" || path === "/index.html") return "/notices/";
-      if (DOCUMENT_PATH.test(path) || VERSION_PATH.test(path) || path === STYLE_PATH || path === COPY_PATH) return path;
+      if (DOCUMENT_PATH.test(path) || VERSION_PATH.test(path) || NOTICE_IMAGE_PATH.test(path) || path === STYLE_PATH || path === COPY_PATH) return path;
     }
     if (target.origin === KISA_ORIGIN && !target.username && !target.password) {
       if (target.pathname.startsWith("/kr/")) return target.href;
@@ -163,7 +164,7 @@ function renderArchiveHtml(response: Response, source: URL, base: URL, language?
       element(element) {
         element.removeAttribute("srcset");
         const src = archiveLink(element.getAttribute("src") ?? "",source,base);
-        if (src?.startsWith("https://www.boho.or.kr/utl/web/imageSrc.do?")) {
+        if (src && (src.startsWith("https://www.boho.or.kr/utl/web/imageSrc.do?") || NOTICE_IMAGE_PATH.test(src))) {
           element.setAttribute("src",src);
           element.setAttribute("referrerpolicy","no-referrer");
           element.setAttribute("loading","lazy");
@@ -271,6 +272,7 @@ export async function serveNoticePage(url: URL, env: Env): Promise<Response | nu
     return new Response(NOTICE_STATUS_SCRIPT, { headers: archiveHeaders("text/javascript", "public, max-age=300") });
   }
   const document = DOCUMENT_PATH.exec(path);
+  if (NOTICE_IMAGE_PATH.test(path)) return serveNoticeImage(env.DB,path);
   const version = VERSION_PATH.exec(path);
   const statusId = PUBLICATION_PATH.exec(path)?.[1];
   const index = path === "/notices/";

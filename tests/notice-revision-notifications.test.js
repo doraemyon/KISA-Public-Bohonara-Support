@@ -2,7 +2,9 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleNoticePublication } from "../src/notice-storage";
-import { revisionNotification } from "../src/notice-revisions";
+import { revisionNotification, sameDayRevision, suppressLateRevisionDeliveries } from "../src/notice-revisions";
+import { storeNoticeImage } from "../src/notice-images";
+import { createHash } from "node:crypto";
 import { discordNoticeMessage, processDiscordNotices } from "../src/discord";
 import { findNoticeVersion, noticeVersions, renderNoticeVersions } from "../src/notice-versions";
 import { serveNoticePage } from "../src/notice-pages";
@@ -22,7 +24,7 @@ function database() {
     sql, failQueue: false,
     prepare(query) {
       let values = [];
-      const params = () => Object.fromEntries(values.map((value, i) => [String(i + 1), value]));
+      const params = () => Object.fromEntries(values.map((value, i) => [String(i + 1), value instanceof ArrayBuffer ? Buffer.from(value) : value]));
       return {
         bind(...args) { values = args; return this; },
         async first() { return sql.prepare(query).get(params()) ?? null; },
@@ -54,12 +56,42 @@ function database() {
 const origin = "https://alerts.example.test";
 const envFor = db => ({ DB:db, PUBLIC_BASE_URL:origin, NOTICE_WORKFLOW_REPOSITORY:"example/publisher" });
 const request = payload => new Request(origin+"/internal/notice-publication", {method:"POST",body:JSON.stringify(payload)});
-const payload = () => ({ kind:"document", id:"73307", digest:"a".repeat(64), publishedDate:"2026-12-09",
+const payload = () => ({ kind:"document", id:"73307", digest:"a".repeat(64), publishedDate:"2026-12-10",
   koHtml:"updated-ko", enHtml:"updated-en", koText:"updated-ko-text", enText:"updated-en-text",
   revision:{id:"b".repeat(64),observedAt:"2026-12-10T00:00:00Z",title:"Microsoft 제품 보안 업데이트 권고",notify:true,
     beforeBodySha256:'1'.repeat(64),afterBodySha256:'2'.repeat(64)} });
 
 describe("existing-notice revision notifications", () => {
+  it("uses KST publication days and cancels pending corrections at midnight on both platforms", async () => {
+    expect(sameDayRevision('2026-12-10','2026-12-10T14:59:59Z','2026-12-10T14:59:59Z')).toBe(true);
+    expect(sameDayRevision('2026-12-10','2026-12-10T15:00:00Z','2026-12-10T15:00:00Z')).toBe(false);
+    const db=database();
+    await handleNoticePublication(request(payload()),envFor(db));
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(2);
+    await suppressLateRevisionDeliveries(db,'2026-12-10T15:00:00Z');
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(0);
+    expect(db.sql.prepare("SELECT skip_reason FROM discord_webhook_deliveries").get().skip_reason).toBe('outside publication day');
+    db.sql.close();
+  });
+
+  it("uploads each original image once, serves unchanged bytes, and removes it with the notice", async () => {
+    const db=database();const env=envFor(db);
+    const bytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7r8AAAAASUVORK5CYII=','base64');
+    const hash=createHash('sha256').update(bytes).digest('hex');
+    const image={kind:'image',id:'73307',digest:'e'.repeat(64),sha256:hash,contentType:'image/png',base64:bytes.toString('base64'),publishedDate:'2026-12-10'};
+    expect((await handleNoticePublication(request(image),env)).status).toBe(200);
+    await handleNoticePublication(request(image),env);
+    expect(db.sql.prepare('SELECT COUNT(*) AS n FROM notice_images').get().n).toBe(1);
+    expect(await storeNoticeImage(db,{...image,sha256:'f'.repeat(64)})).toBe(false);
+    expect(await storeNoticeImage(db,{...image,contentType:'image/svg+xml'})).toBe(false);
+    const response=await serveNoticePage(new URL('/notices/73307/images/'+hash+'.png',origin),env);
+    expect(response.headers.get('Content-Type')).toBe('image/png');
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes);
+    db.sql.prepare("INSERT INTO notice_expirations(notice_id,published_date,expired_at,reason) VALUES('73307','2026-01-01','2026-12-10','withdrawn')").run();
+    expect(db.sql.prepare('SELECT COUNT(*) AS n FROM notice_images').get().n).toBe(0);
+    db.sql.close();
+  });
+
   it("suppresses proven attachment-only revisions and hides their old version links, even after replay", async () => {
     const db=database();const env=envFor(db);db.sql.prepare('UPDATE notice_documents SET digest=?').run('3'.repeat(64));
     await handleNoticePublication(request(payload()),env);
@@ -190,10 +222,12 @@ describe("existing-notice revision notifications", () => {
     db.sql.close();
   });
 
-  it("still notifies a new verified edit to an older retained notice", async () => {
+  it("updates an older retained notice and its history without notifying", async () => {
     const db=database();const data=payload();data.publishedDate='2026-01-01';
     await handleNoticePublication(request(data),envFor(db));
-    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(2);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM deliveries WHERE status='pending'").get().n).toBe(0);
+    expect(db.sql.prepare("SELECT COUNT(*) AS n FROM discord_webhook_deliveries WHERE sent_at IS NULL").get().n).toBe(0);
+    expect(db.sql.prepare("SELECT ko_text FROM notice_documents").get().ko_text).toBe('updated-ko-text');
     db.sql.close();
   });
 

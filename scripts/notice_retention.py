@@ -47,6 +47,11 @@ def retire(site: Path, notice_id: str, metadata: dict) -> None:
             raise ValueError("Notice file is outside its directory.")
         path.unlink(missing_ok=True)
     # Titles, dates and IDs stay available for deduplication and expiry responses.
+    images = directory / "images"
+    if images.is_dir() and not images.is_symlink():
+        for image in images.iterdir():
+            if re.fullmatch(r"[0-9a-f]{64}\.(png|jpg|gif|webp)",image.name) and image.resolve().is_relative_to(directory.resolve()):
+                image.unlink()
     metadata["retention_expired"] = True
     (directory / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

@@ -1,6 +1,8 @@
 from __future__ import annotations
 from pathlib import Path
 import json
+import base64
+from hashlib import sha256
 import sys
 import tempfile
 import unittest
@@ -15,6 +17,33 @@ HTML = f'<section id="View"><div class="b_title"><h2>기업 보안점검 권고<
 
 
 class OriginalImageNoticeTests(unittest.TestCase):
+    def test_inline_rasters_remain_identical_and_do_not_inflate_bilingual_documents(self):
+        raw = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7r8AAAAASUVORK5CYII=")
+        uri = "data:image/png;base64," + base64.b64encode(raw).decode()
+        notice = process_notice.parse_notice_document(HTML.replace(IMAGE,uri).replace(uri+"2",uri))
+        filename = sha256(raw).hexdigest()+".png"
+        self.assertEqual(notice.embedded_images,{filename:raw})
+        self.assertEqual(notice.source_images,["../images/"+filename])
+        self.assertEqual(notice.body,"")
+        with tempfile.TemporaryDirectory() as temp, mock.patch.object(process_notice,"SITE_ROOT",Path(temp)/"site"):
+            korean = process_notice.korean_document(notice.title,"")
+            english = "Title:\nSecurity Check Advisory\n\nSummary:\nAn advisory.\n"
+            process_notice.write_notice("333","https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=333",
+                notice.title,"Security Check Advisory",notice.published_date,korean,english,"original-images",
+                attachments=[],source_images=notice.source_images,embedded_images=notice.embedded_images)
+            folder=process_notice.SITE_ROOT/"notices/333"
+            self.assertEqual((folder/"images"/filename).read_bytes(),raw)
+            for language in ("ko","en"):
+                page=(folder/language/"index.html").read_text(encoding="utf-8")
+                self.assertIn("../images/"+filename,page)
+                self.assertNotIn("base64,",page)
+                self.assertNotIn("본문 없음",(folder/language/"notice.txt").read_text(encoding="utf-8"))
+
+    def test_inline_image_validation_rejects_svg_mismatched_types_and_corrupt_base64(self):
+        for source in ["data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=", "data:image/png;base64,SGVsbG8=",
+                       "data:image/png;base64,!!!", "data:image/png;base64,"+"A"*1_700_000]:
+            self.assertIsNone(image_notice.embedded_image(source))
+
     def test_image_only_parser_keeps_original_urls_without_reading_pixels(self):
         with mock.patch.object(process_notice.urllib.request,"urlopen",side_effect=AssertionError("Image data must not be fetched")):
             notice=process_notice.parse_notice_document(HTML)

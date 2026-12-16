@@ -4,6 +4,7 @@ import { expiredNoticeBatch, expiredPublishedDate, retentionDay } from "./notice
 import { sourceWithdrawals, sourceRefreshes } from "./notice-source";
 import { parseNoticeRevision, revisionPublicationStatements } from "./notice-revisions";
 import type { Env } from "./types";
+import { storeNoticeImage } from "./notice-images";
 
 const MAX_PUBLICATION_BYTES = 1_800_000;
 const DOCUMENT_COLUMNS = {
@@ -69,12 +70,13 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
   if (!await isNoticePublisher(request, repository, audience)) return json({ ok: false }, 401);
 
   if (request.method === "GET") {
-    const [index, documents, expired, retention, versions] = await env.DB.batch<{ notice_id: string; digest: string; value: string; reason:string; expired_at:string; replaced_at:string }>([
+    const [index, documents, expired, retention, versions, images] = await env.DB.batch<{ notice_id: string; digest: string; value: string; reason:string; expired_at:string; replaced_at:string; sha256:string }>([
       env.DB.prepare("SELECT digest FROM notice_archive_index WHERE id = 1"),
       env.DB.prepare("SELECT notice_id, digest FROM notice_documents"),
       env.DB.prepare("SELECT notice_id,reason,expired_at FROM notice_expirations"),
       env.DB.prepare("SELECT value FROM bot_state WHERE key = 'notice_retention_day'"),
       env.DB.prepare("SELECT notice_id,replaced_at FROM notice_document_versions"),
+      env.DB.prepare("SELECT notice_id,sha256 FROM notice_images"),
     ]);
     return json({
       index: index.results[0]?.digest ?? "",
@@ -84,6 +86,7 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
       retentionDay: retention.results[0]?.value ?? "",
       documents: Object.fromEntries(documents.results.map((row) => [row.notice_id, row.digest])),
       versions: versions.results.map(row => `${row.notice_id}:${row.replaced_at}`),
+      images: images.results.map(row => `${row.notice_id}:${row.sha256}`),
     });
   }
   if (request.method !== "POST") return json({ ok: false }, 405);
@@ -99,7 +102,10 @@ export async function handleNoticePublication(request: Request, env: Env): Promi
   const { digest } = record;
   if (typeof digest !== "string" || !/^[0-9a-f]{64}$/.test(digest)) return json({ ok: false }, 400);
 
-  if (record.kind === "index" && nonempty(record.html)) {
+  if (record.kind === "image") {
+    if (expiredPublishedDate(record.publishedDate)) return json({ok:true,expired:true});
+    return json({ok:await storeNoticeImage(env.DB,record)}, 200);
+  } else if (record.kind === "index" && nonempty(record.html)) {
     const index = env.DB.prepare(
       `INSERT INTO notice_archive_index (id, digest, html) VALUES (1, ?1, ?2)
        ON CONFLICT (id) DO UPDATE SET digest = excluded.digest, html = excluded.html

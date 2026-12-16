@@ -43,12 +43,19 @@ class NoticeRevisionTests(unittest.TestCase):
             self.assertFalse(process_notice.stored_notice_entries()[0]["has_revisions"])
 
     def test_first_comparison_is_silent_and_only_subsequent_changes_notify(self):
-        meta = {}
+        meta = {"published_date":"2026-12-04"}
         notice_revisions.record_change(meta, "a" * 64, "b" * 64, "2026-12-04T00:00:00Z")
         self.assertFalse(meta["revision_history"][0]["notify_eligible"])
         self.assertTrue(notice_revisions.has_baseline(meta))
         notice_revisions.record_change(meta, "a" * 64, "c" * 64, "2026-12-04T00:30:00Z")
         self.assertTrue(meta["revision_history"][1]["notify_eligible"])
+
+    def test_revision_policy_uses_korean_midnight_and_blocks_next_day_retries(self):
+        self.assertTrue(notice_revisions.same_day_revision("2026-12-16","2026-12-16T14:59:59Z","2026-12-16T14:59:59Z"))
+        self.assertFalse(notice_revisions.same_day_revision("2026-12-16","2026-12-16T15:00:00Z"))
+        self.assertFalse(notice_revisions.same_day_revision("2026-12-16","2026-12-16T14:59:59Z","2026-12-16T15:00:00Z"))
+        self.assertTrue(notice_revisions.same_day_revision("2026-12-17","2026-12-16T15:00:00Z"))
+        self.assertFalse(notice_revisions.same_day_revision(None,"2026-12-16T14:00:00Z"))
 
     def test_a_copied_repository_must_establish_its_own_silent_baseline(self):
         meta = {}
@@ -112,7 +119,7 @@ class NoticeRevisionTests(unittest.TestCase):
         self.assertEqual(notice_revisions.render_history("ko", [event]), "")
 
     def test_a_later_attachment_change_does_not_repeat_a_body_change_awaiting_translation(self):
-        meta = {}
+        meta = {"published_date":"2026-12-04"}
         notice_revisions.record_change(meta,"", "a"*64,"2026-12-04T00:00:00Z",current_body="1"*64)
         notice_revisions.record_change(meta,"a"*64, "b"*64,"2026-12-04T00:30:00Z",previous_body="1"*64,current_body="2"*64)
         notice_revisions.record_change(meta,"a"*64, "c"*64,"2026-12-04T01:00:00Z",previous_body="1"*64,current_body="2"*64)

@@ -155,6 +155,7 @@ class NoticeDocument:
     published_date: str
     attachments: list[str]
     source_images: list[str] = field(default_factory=list)
+    embedded_images: dict[str, bytes] = field(default_factory=dict)
 
 
 @dataclass
@@ -372,8 +373,19 @@ def parse_notice_document(document: str) -> NoticeDocument:
     title = normalize_inline(plain_inline(title_node))
     published_date = normalize_published_date(plain_inline(date_node))
     body = normalize_document(render_body(content_node))
-    images = list(dict.fromkeys(url for node in walk(content_node) if node.tag == "img"
-                              for url in [image_notice.image_url(node.attrs.get("src",""))] if url))
+    images, embedded = [], {}
+    for node in walk(content_node):
+        if node.tag != "img":
+            continue
+        source = node.attrs.get("src", "")
+        inline = image_notice.embedded_image(source) if source.startswith("data:") else None
+        if inline:
+            name, raw = inline
+            embedded[name] = raw
+            source = "../images/" + name
+        url = image_notice.image_url(source)
+        if url and url not in images:
+            images.append(url)
     image_only = not body.replace(title," ").strip() and bool(images)
     if not title:
         fail("KISA notice title or body was unexpectedly empty.")
@@ -381,7 +393,7 @@ def parse_notice_document(document: str) -> NoticeDocument:
         fail("The notice contains an unsupported source image.")
     if image_only:
         body = ""
-    return NoticeDocument(title, body, published_date, parse_notice_attachments(view), images)
+    return NoticeDocument(title, body, published_date, parse_notice_attachments(view), images, embedded)
 
 
 def notice_fingerprint(title: str, body: str) -> str:
@@ -1630,7 +1642,14 @@ def write_notice(
     board_number: int | None = None,
     board_number_known: bool = False,
     source_images: list[str] | None = None,
+    embedded_images: dict[str, bytes] | None = None,
 ) -> None:
+    for name, raw in (embedded_images or {}).items():
+        if not image_notice.LOCAL_IMAGE.fullmatch("../images/" + name):
+            fail("Invalid original image filename.")
+        target = SITE_ROOT / "notices" / notice_id / "images" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
     previous = notice_retention.metadata_for(SITE_ROOT, notice_id)
     previous_body_digest = previous.get("source_body_sha256", "")
     previous_body = ""
@@ -1808,6 +1827,7 @@ def main() -> None:
         board_number=board_entry.ordinal if board_entry else cached_metadata.get("board_number"),
         board_number_known=board_entry is not None or "board_number" in cached_metadata,
         source_images=notice.source_images,
+        embedded_images=notice.embedded_images,
     )
     write_output("notice_id", notice_id)
     write_output("translation_provider", translation_provider)

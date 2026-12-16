@@ -21,7 +21,7 @@ import { handleDiscordAdminCommand, handleDiscordCallback, processDiscordNotices
 import { DISCORD_AUTH_PATH, DISCORD_CALLBACK_PATH, DISCORD_NAME_PATH, DISCORD_RESUME_PATH } from "./discord-connection";
 import { completeDiscordSignup, resumeDiscordSignup, startDiscordSignup, submitDiscordName } from "./discord-signup";
 import { dispatchNoticePublication } from "./notice-dispatch";
-import { revisionNotification } from "./notice-revisions";
+import { revisionNotification, suppressLateRevisionDeliveries } from "./notice-revisions";
 import { noticeKeyboard, serveNoticePage } from "./notice-pages";
 import { handleNoticePublication } from "./notice-storage";
 import { renderOnboardingPage } from "./onboarding";
@@ -427,7 +427,9 @@ async function deliverOne(env: Env, delivery: PendingDelivery, hasAttachment: bo
   const lease = await env.DB.prepare(`UPDATE deliveries SET attempts=attempts+1,next_attempt_at=?4
     WHERE notice_id=?1 AND chat_id=?2 AND attempts=?3 AND status='pending'
     AND next_attempt_at<=?5 AND revision_id IS ?6
-    AND (revision_id IS NULL OR EXISTS(SELECT 1 FROM notice_revision_events r WHERE r.revision_id=deliveries.revision_id AND r.notify_eligible=1))`)
+    AND (revision_id IS NULL OR EXISTS(SELECT 1 FROM notice_revision_events r JOIN notices n ON n.notice_id=r.notice_id
+      WHERE r.revision_id=deliveries.revision_id AND r.notify_eligible=1 AND date(n.published_at)=date(r.observed_at,'+9 hours')
+      AND date(r.observed_at,'+9 hours')=date(?5,'+9 hours')))`)
     .bind(delivery.notice_id, delivery.chat_id, delivery.attempts, new Date(Date.now()+120_000).toISOString(),
       new Date().toISOString(), revision).run();
   if ((lease.meta.changes ?? 0) < 1) return;
@@ -489,6 +491,7 @@ async function deliverOne(env: Env, delivery: PendingDelivery, hasAttachment: bo
 }
 
 async function processPendingDeliveries(env: Env): Promise<void> {
+  await suppressLateRevisionDeliveries(env.DB);
   const result = await env.DB.prepare(
     `SELECT d.notice_id, d.chat_id, d.attempts,
             n.title, n.link, n.published_at, d.revision_id, r.observed_at AS revision_observed_at
@@ -496,7 +499,8 @@ async function processPendingDeliveries(env: Env): Promise<void> {
      JOIN notices n ON n.notice_id = d.notice_id
      LEFT JOIN notice_revision_events r ON r.revision_id = d.revision_id
      WHERE d.status = 'pending' AND d.next_attempt_at <= ?1
-       AND (d.revision_id IS NULL OR r.notify_eligible=1)
+       AND (d.revision_id IS NULL OR (r.notify_eligible=1 AND date(n.published_at)=date(r.observed_at,'+9 hours')
+         AND date(r.observed_at,'+9 hours')=date(?1,'+9 hours')))
        AND NOT EXISTS (SELECT 1 FROM notice_expirations e WHERE e.notice_id=d.notice_id)
      ORDER BY n.discovered_at, d.chat_id
      LIMIT ?2`,

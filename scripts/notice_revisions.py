@@ -9,6 +9,15 @@ import os
 import re
 
 BASELINE_VERSION = 1
+KOREA = timezone(timedelta(hours=9))
+
+
+def same_day_revision(published: object, observed: object, now: object = None) -> bool:
+    stamp = timestamp(observed)
+    if not isinstance(published,str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",published) or stamp is None:
+        return False
+    observed_day = stamp.astimezone(KOREA).date().isoformat()
+    return published == observed_day and (now is None or (timestamp(now) is not None and timestamp(now).astimezone(KOREA).date().isoformat() == observed_day))
 
 
 def timestamp(value: object) -> datetime | None:
@@ -66,7 +75,7 @@ def record_change(metadata: dict, previous_digest: str, current_digest: str, obs
         "after_sha256": current_digest,
         "before_body_sha256": before_body,
         "after_body_sha256": after_body,
-        "notify_eligible": eligible and before_body != after_body,
+        "notify_eligible": eligible and before_body != after_body and same_day_revision(metadata.get("published_date"), observed_at),
     })
 
 

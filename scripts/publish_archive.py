@@ -5,6 +5,8 @@ from base64 import urlsafe_b64decode
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
+import base64
+from datetime import datetime, timezone
 import os
 from pathlib import Path
 import re
@@ -85,6 +87,8 @@ def document(path: Path) -> tuple[str, bytes]:
                 payload["revision"] = {"id": sha256(identity.encode("utf-8")).hexdigest(),
                                        "observedAt": observed, "title": meta["title"],
                                        "notify": event.get("notify_eligible") is True and process_notice.notice_revisions.body_revision(event)
+                                                 and process_notice.notice_revisions.same_day_revision(meta.get("published_date"),observed,
+                                                     datetime.now(timezone.utc).isoformat())
                                                  and os.environ.get("NOTICE_SILENT","").lower() != "true"}
                 if event.get("before_body_sha256") and event.get("after_body_sha256"):
                     payload["revision"].update(beforeBodySha256=event["before_body_sha256"], afterBodySha256=event["after_body_sha256"])
@@ -130,6 +134,8 @@ def main() -> None:
         raise
     site = process_notice.SITE_ROOT
     pending: list[bytes] = []
+    images: list[bytes] = []
+    known_images = set(manifest.get("images", []))
     versions: list[bytes] = []
     known_versions = set(manifest.get("versions", []))
     total = 0
@@ -153,6 +159,14 @@ def main() -> None:
         digest, body = document(path)
         total += 1
         if manifest["documents"].get(path.name) != digest:
+            for source in metadata.get("source_images", []):
+                match = process_notice.image_notice.LOCAL_IMAGE.fullmatch(source)
+                if match and f"{path.name}:{match[1]}" not in known_images:
+                    raw = (path / "images" / source.rsplit("/",1)[-1]).read_bytes()
+                    images.append(package({"kind":"image","id":path.name,"sha256":match[1],
+                        "publishedDate":metadata.get("published_date", ""),
+                        "contentType":"image/" + ("jpeg" if match[2] == "jpg" else match[2]),
+                        "base64":base64.b64encode(raw).decode("ascii")})[1])
             pending.append(body)
         for event in metadata.get("revision_history", []) or []:
             if not process_notice.notice_revisions.body_revision(event) or not event.get("published_at") or f"{path.name}:{event.get('observed_at', '')}" in known_versions:
@@ -167,6 +181,9 @@ def main() -> None:
         raise RuntimeError("There are no notice records to publish safely.")
 
     # Never advance the public index until every listed document has been stored.
+    for body in images:
+        if request_json(url,jwt,body,stage="Original notice image upload").get("ok") is not True:
+            raise RuntimeError("Worker did not acknowledge the original image.")
     with ThreadPoolExecutor(max_workers=3) as pool:
         for result in pool.map(lambda body: request_json(url, jwt, body, stage="D1 document upload"), pending):
             if result.get("ok") is not True:

@@ -1,7 +1,7 @@
 import { maxSubscribers } from "./config";
 import { discordApi, discordId, discordSignupConfig, openWebhook, removeWebhook, webhookPath } from "./discord-connection";
 import { noticeKeyboard } from "./notice-pages";
-import { revisionNotification } from "./notice-revisions";
+import { revisionNotification, suppressLateRevisionDeliveries } from "./notice-revisions";
 import { applicationReceipt, answerTelegramCallback, editTelegramMessage, sendTelegramMessage } from "./telegram";
 import type { Env, TelegramCallbackQuery } from "./types";
 
@@ -163,7 +163,9 @@ async function deliver(env: Env, delivery: Delivery, key: string, now: string): 
   const lease = await env.DB.prepare(
     "UPDATE discord_webhook_deliveries SET attempts = attempts + 1, next_attempt_at = ?3 " +
     "WHERE subscription_id = ?1 AND notice_id = ?2 AND attempts = ?4 AND sent_at IS NULL AND next_attempt_at <= ?5 AND revision_id IS ?6 " +
-    "AND (revision_id IS NULL OR EXISTS(SELECT 1 FROM notice_revision_events r WHERE r.revision_id=discord_webhook_deliveries.revision_id AND r.notify_eligible=1))",
+    "AND (revision_id IS NULL OR EXISTS(SELECT 1 FROM notice_revision_events r JOIN notices n ON n.notice_id=r.notice_id " +
+    "WHERE r.revision_id=discord_webhook_deliveries.revision_id AND r.notify_eligible=1 AND date(n.published_at)=date(r.observed_at,'+9 hours') " +
+    "AND date(r.observed_at,'+9 hours')=date(?5,'+9 hours')))",
   ).bind(delivery.subscription_id, delivery.notice_id, new Date(Date.now() + 120_000).toISOString(), delivery.attempts, now, delivery.revision_id ?? null).run();
   if ((lease.meta.changes ?? 0) < 1) return;
   let retry = Math.min(3600, 60 * 2 ** Math.min(delivery.attempts, 6));
@@ -205,6 +207,7 @@ export async function processDiscordNotices(env: Env): Promise<void> {
   const config = discordSignupConfig(env);
   if (!config) return;
   const now = new Date().toISOString();
+  await suppressLateRevisionDeliveries(env.DB,now);
   await env.DB.batch([
     env.DB.prepare("DELETE FROM discord_signup_states WHERE expires_at <= ?1").bind(now),
     env.DB.prepare(
@@ -220,7 +223,8 @@ export async function processDiscordNotices(env: Env): Promise<void> {
     ",d.revision_id,r.observed_at AS revision_observed_at FROM discord_webhook_deliveries d JOIN discord_webhook_subscriptions s ON s.id = d.subscription_id " +
     "LEFT JOIN notice_revision_events r ON r.revision_id=d.revision_id " +
     "JOIN notices n USING (notice_id) WHERE s.approved_at IS NOT NULL AND d.sent_at IS NULL AND d.next_attempt_at <= ?1 " +
-    "AND (d.revision_id IS NULL OR r.notify_eligible=1) " +
+    "AND (d.revision_id IS NULL OR (r.notify_eligible=1 AND date(n.published_at)=date(r.observed_at,'+9 hours') " +
+    "AND date(r.observed_at,'+9 hours')=date(?1,'+9 hours'))) " +
     "AND (d.is_test = 1 OR NOT EXISTS (SELECT 1 FROM discord_webhook_deliveries p WHERE p.subscription_id = d.subscription_id " +
     "AND p.sent_at IS NULL AND p.is_test = 0 AND p.notice_id < d.notice_id)) ORDER BY d.is_test DESC, d.next_attempt_at LIMIT 10",
   ).bind(now).all<Delivery>();

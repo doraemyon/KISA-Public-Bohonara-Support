@@ -31,6 +31,27 @@ export function revisionNotification(title: string, observedAt: string): string 
   return `[공지 본문 변경 알림]\n${title}\n${checked}`;
 }
 
+export function sameDayRevision(published: unknown, observed: string, now = new Date().toISOString()): boolean {
+  const day = (value: string) => {
+    const stamp = Date.parse(value);
+    return Number.isFinite(stamp) ? new Date(stamp + 9 * 3600_000).toISOString().slice(0,10) : null;
+  };
+  return typeof published === "string" && /^\d{4}-\d{2}-\d{2}$/.test(published) &&
+    day(observed) === published && day(now) === published;
+}
+
+export async function suppressLateRevisionDeliveries(db: D1Database, now = new Date().toISOString()): Promise<void> {
+  const allowed = `SELECT 1 FROM notice_revision_events r JOIN notices n ON n.notice_id=r.notice_id
+    WHERE r.revision_id=revision_id AND r.notify_eligible=1 AND date(n.published_at)=date(r.observed_at,'+9 hours')
+    AND date(r.observed_at,'+9 hours')=date(?1,'+9 hours')`;
+  await db.batch([
+    db.prepare(`UPDATE deliveries SET status='skipped',last_error='outside publication day'
+      WHERE revision_id IS NOT NULL AND status='pending' AND NOT EXISTS(${allowed.replace('r.revision_id=revision_id','r.revision_id=deliveries.revision_id')})`).bind(now),
+    db.prepare(`UPDATE discord_webhook_deliveries SET sent_at=?1,skip_reason='outside publication day'
+      WHERE revision_id IS NOT NULL AND sent_at IS NULL AND NOT EXISTS(${allowed.replace('r.revision_id=revision_id','r.revision_id=discord_webhook_deliveries.revision_id')})`).bind(now),
+  ]);
+}
+
 export function revisionPublicationStatements(
   db: D1Database, noticeId: string, digest: string, publishedDate: unknown, revision: NoticeRevision,
 ): D1PreparedStatement[] {
@@ -49,7 +70,8 @@ export function revisionPublicationStatements(
       AND NOT EXISTS(SELECT 1 FROM notice_expirations WHERE notice_id=?2)
       ON CONFLICT(revision_id) DO UPDATE SET body_changed=0,notify_eligible=0
       WHERE excluded.body_changed=0 AND notice_revision_events.body_changed<>0`)
-      .bind(revision.id, noticeId, revision.observedAt, revision.title, digest, revision.notify ? 1 : 0, revision.bodyChanged === false ? 0 : 1),
+      .bind(revision.id, noticeId, revision.observedAt, revision.title, digest,
+        revision.notify && sameDayRevision(publishedDate,revision.observedAt,now) ? 1 : 0, revision.bodyChanged === false ? 0 : 1),
     db.prepare(`INSERT INTO deliveries(notice_id,chat_id,status,attempts,next_attempt_at,revision_id)
       SELECT ?1,s.chat_id,'pending',0,?2,?3 FROM subscribers s
       WHERE EXISTS(SELECT 1 FROM notice_revision_events WHERE revision_id=?3 AND queued_at IS NULL AND notify_eligible=1)
