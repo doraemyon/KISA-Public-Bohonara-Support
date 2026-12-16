@@ -1,0 +1,34 @@
+{
+  "format_version": 6,
+  "notice_id": "73328",
+  "title": "IIS NET 취약점 보안점검 권고",
+  "english_title": "IIS NET vulnerability security check recommendation",
+  "published_date": "2026-12-16",
+  "source_url": "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=73328",
+  "translation_provider": "original-images",
+  "translation_status": "complete",
+  "attachments": [
+    "붙임1. IIS NET 취약점 악용 탐지 룰 및 침해지표 활용 가이드.pdf",
+    "붙임2. IIS NET 취약점 악용 탐지 룰 참고자료.txt"
+  ],
+  "source_images": [
+    "../images/c63ba608a04acd611ee2569ec344d43f08903526226cbb5b6231d64a420035ee.png",
+    "../images/db7c19814833f3ee3f66ca3b90750549f31c237cabeae34bade338e04884e053.png"
+  ],
+  "source_body_format": "original-images",
+  "revision_history": [],
+  "source_refresh_required": false,
+  "source_verification_pending": false,
+  "source_body_sha256": "d99a7a759f559313859aee0cc5d5e45d899003a9465b4d280c26f2b6aad92a15",
+  "source_current_body_sha256": "d99a7a759f559313859aee0cc5d5e45d899003a9465b4d280c26f2b6aad92a15",
+  "source_revision_baseline_at": "2026-12-16T05:42:37.065Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "bbbf679fa0ebb420dee9d761de3b95f0f98d7b448e9208842de32071b447237f",
+  "source_revision_baseline_body_sha256": "d99a7a759f559313859aee0cc5d5e45d899003a9465b4d280c26f2b6aad92a15",
+  "source_observed_content_sha256": "bbbf679fa0ebb420dee9d761de3b95f0f98d7b448e9208842de32071b447237f",
+  "source_body_verified_at": "2026-12-16T05:42:37.065Z",
+  "source_body_checked_at": "2026-12-16T05:42:37.065Z",
+  "source_identity_verified_for": "29099e7d39775053643a4d529791b2f0b2e83d14bc36e04b029fa392a18e4111",
+  "board_number": 2690
+}
