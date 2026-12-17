@@ -1,32 +1,32 @@
 Title:
-Apache Tomcat Product Security Update Advisory
+Apache Product Security Update Advisory
 
 Summary:
-Today, we will spread the contents of the KISA notice "Apache Tomcat Product Security Update Advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
+Today, we will spread the contents of the KISA notice "Apache Product Security Update Advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
 
 Body:
 □ Overview
-o The Apache Foundation has released a security update to address vulnerabilities in its products. [1]~[17]
-o Users running an affected version are advised to update to the latest version according to the workaround.
+o Apache Foundation announces security update that addresses vulnerabilities in its products [1]~[17]
+o Users using the affected version are advised to update to the latest version as per the resolution.
 
 □ Description
-o Key Exchange without Entity Authentication vulnerability in Apache Tomcat (CVE-2026-133325) [1][18]
+o Key Exchange without Entity Authentication vulnerability occurring in Apache Tomcat (CVE-2026-133325) [1][18]
 o Improper Synchronization Vulnerability in Apache Tomcat (CVE-2026-136989) [2][19]
-o HTTP Request/Response Smuggling Vulnerability in Apache Tomcat (CVE-2026-135329) [3][20]
-o Missing Release of Memory after Effective Lifetime vulnerability in Apache Tomcat (CVE-2026-137115) [4][21]
+o HTTP Request/Response Smuggling vulnerability occurring in Apache Tomcat (CVE-2026-135329) [3][20]
+o Missing Release of Memory after Effective Lifetime vulnerability occurring in Apache Tomcat (CVE-2026-137115) [4][21]
 o Improper Enforcement of Message Integrity During Transmission in a Communication Channel vulnerability in Apache Tomcat (CVE-2026-140028) [5][22]
-o Buffer Under-read Vulnerability in Apache Tomcat (CVE-2026-135281) [6][23]
-o Uncontrolled Resource Consumption Vulnerability in Apache Tomcat (CVE-2026-135103) [7][24]
-o Missing Release of Memory after Effective Lifetime vulnerability in Apache Tomcat (CVE-2026-137918) [8][25]
-o Missing Release of Memory after Effective Lifetime vulnerability in Apache Tomcat (CVE-2026-133868) [9][26]
+o Buffer Under-read Vulnerability Occurring in Apache Tomcat (CVE-2026-135281) [6][23]
+o Uncontrolled Resource Consumption vulnerability occurring in Apache Tomcat (CVE-2026-135103) [7][24]
+o Missing Release of Memory after Effective Lifetime vulnerability occurring in Apache Tomcat (CVE-2026-137918) [8][25]
+o Missing Release of Memory after Effective Lifetime vulnerability occurring in Apache Tomcat (CVE-2026-133868) [9][26]
 o Missing Release of Resource after Effective Lifetime vulnerability in Apache Tomcat (CVE-2026-132614) [10][27]
-o Improper Input Validation Vulnerability in Apache Tomcat (CVE-2026-94232) [11][28]
-o Authentication Bypass Using an Alternate Path or Channel vulnerability in Apache Tomcat (CVE-2026-138046) [12][29]
-o HTTP Request/Response Smuggling Vulnerability in Apache Tomcat (CVE-2026-136767) [13][30]
-o Incorrect Implementation of Authentication Algorithm vulnerability in Apache Tomcat (CVE-2026-135902) [14][31]
-o Improper Neutralization of Whitespace vulnerability in Apache Tomcat (CVE-2026-118580) [15][32]
+o Improper Input Validation vulnerability occurring in Apache Tomcat (CVE-2026-94232) [11][28]
+o Authentication Bypass Using an Alternate Path or Channel vulnerability occurring in Apache Tomcat (CVE-2026-138046) [12][29]
+o HTTP Request/Response Smuggling vulnerability occurring in Apache Tomcat (CVE-2026-136767) [13][30]
+o Incorrect Implementation of Authentication Algorithm vulnerability occurring in Apache Tomcat (CVE-2026-135902) [14][31]
+o Improper Neutralization of Whitespace Vulnerability in Apache Tomcat (CVE-2026-118580) [15][32]
 o Insertion of Sensitive Information into Externally-Accessible File or Directory vulnerability in Apache Tomcat (CVE-2026-136450) [16][33]
-o Inefficient Algorithmic Complexity vulnerability in Apache Tomcat (CVE-2026-137599) [17][34]
+o Inefficient Algorithmic Complexity vulnerability occurring in Apache Tomcat (CVE-2026-137599) [17][34]
 
 □ Affected Products and Solutions
 Vulnerability / Product Name / Affected Version / Fixed Version
@@ -81,7 +81,7 @@ CVE-2026-136450 / Apache Tomcat / 9.0.0.M1 or later and below 9.0.125 / 9.0.125 
 CVE-2026-137599 / Apache Tomcat / 11.0.0-M1 or later and below 11.0.30 / 11.0.30 or later
 CVE-2026-137599 / Apache Tomcat / 10.1.0-M1 or later and below 10.1.63 / 10.1.63 or later
 CVE-2026-137599 / Apache Tomcat / 9.0.0.M1 or later and below 9.0.125 / 9.0.125 or later
-※ Perform updates by referring to the sites listed below. [1]~[17]
+※ Check the reference site below to perform updates [1]~[17]
 
 □ Reference sites
 [1] https://lists.apache.org/thread/b53dmjwf81667pw1r27zxx8s6hw71bdn
@@ -120,6 +120,6 @@ CVE-2026-137599 / Apache Tomcat / 9.0.0.M1 or later and below 9.0.125 / 9.0.125 
 [34] https://nvd.nist.gov/vuln/detail/CVE-2026-137599
 
 □ Questions and inquiries
-o Korea Internet & Security Agency Cyber Complaint Center: 118 (no area code needed)
+o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
 
-□ Prepared by: Vulnerability Management Center, Digital Threat Response Headquarters
+□ Written by: Digital Threat Response Headquarters Vulnerability Management Center

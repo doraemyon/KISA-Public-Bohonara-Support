@@ -24,5 +24,9 @@
   "source_body_verified_at": "2026-12-17T07:40:27.823Z",
   "source_body_checked_at": "2026-12-17T07:40:27.823Z",
   "source_identity_verified_for": "980b2ed3f49f8c2972dae1286f18f1a4e9145b7ea7c19b71c6aa238d4e35b6bf",
-  "board_number": 2693
+  "board_number": 2693,
+  "source_verified_at": "2026-12-17T12:53:59.350Z",
+  "source_status": "active",
+  "source_expected_title": "Cisco 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-17"
 }
