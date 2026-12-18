@@ -24,5 +24,9 @@
   "source_body_verified_at": "2026-12-18T05:10:37.783Z",
   "source_body_checked_at": "2026-12-18T05:10:37.783Z",
   "source_identity_verified_for": "e63ad844a8c2b757786e94ccdea39f75d8e5a6a7ac56c0172877266f46b69f02",
-  "board_number": 2695
+  "board_number": 2695,
+  "source_verified_at": "2026-12-18T08:07:45.152Z",
+  "source_status": "active",
+  "source_expected_title": "지란지교시큐리티 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-18"
 }
