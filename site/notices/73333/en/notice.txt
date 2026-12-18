@@ -1,0 +1,27 @@
+Title:
+Jiranjigyo Security Product Security Update Advisory
+
+Summary:
+Today, we will spread the contents of the KISA notice "Jiranjigyo Security Product Security Update Advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
+
+Body:
+□ Overview
+o Jiranjigyo Security provides security patches that resolve vulnerabilities occurring in its products.
+o Users using the affected version should apply the latest security patch through Jiranjigyo Security technical support.
+
+□ Description
+o Insufficient input value verification vulnerability occurring in MobileKeeper solution
+
+□ Affected Products and Solutions
+Manufacturer / Product Name / Affected Version / solution
+Jiranjigyo Security / MobileKeeper / 4.0 / MobileKeeper 4.0 Secure Patch 1.0
+Jiranjigyo Security / MobileKeeper / 4.1 / MobileKeeper 4.1 Secure Patch 1.0
+Jiranjigyo Security / MobileKeeper / 5.0.2 or earlier / MobileKeeper 5.0 Secure Patch 1.0
+※ Security patches are being applied sequentially for each customer through the manufacturer's engineer, so it is recommended that you contact the manufacturer to apply the patch.
+※ Service suspension recommended until patch application
+
+□ Questions and inquiries
+o Jiranjigyo Security technical support: 031-625-8333
+o Jiran Jigyo Security Email: ysg75@jiran.com
+
+□ Written by: Digital Threat Response Headquarters Vulnerability Management Center
