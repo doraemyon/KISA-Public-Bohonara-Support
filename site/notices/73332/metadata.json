@@ -24,5 +24,9 @@
   "source_body_verified_at": "2026-12-18T01:00:29.065Z",
   "source_body_checked_at": "2026-12-18T01:00:29.065Z",
   "source_identity_verified_for": "1781faf63a0f9c050df8da8239a24cfae7306849da4b949a833dc0f62ceca756",
-  "board_number": 2694
+  "board_number": 2694,
+  "source_verified_at": "2026-12-18T01:45:00.702Z",
+  "source_status": "active",
+  "source_expected_title": "Trellix 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-18"
 }
