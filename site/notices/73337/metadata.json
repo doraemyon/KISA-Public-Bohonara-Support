@@ -24,5 +24,9 @@
   "source_body_verified_at": "2026-12-18T08:40:35.274Z",
   "source_body_checked_at": "2026-12-18T08:40:35.274Z",
   "source_identity_verified_for": "b1f5586000cc0acc9b4d59d26f950b97446dbe9ce2fbfe5ab38f73a790b3e4f8",
-  "board_number": 2699
+  "board_number": 2699,
+  "source_verified_at": "2026-12-18T10:05:57.083Z",
+  "source_status": "active",
+  "source_expected_title": "Node.js 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-18"
 }
