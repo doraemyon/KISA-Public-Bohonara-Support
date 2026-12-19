@@ -13,5 +13,15 @@
   "source_status": "active",
   "source_expected_title": "Synology 제품 보안 업데이트 권고",
   "source_published_date": "2026-10-29",
-  "source_body_sha256": "5810e1bb148ba742cd9a5dd38eec83d8bcd5c0ae283c9671349fc920c3095a86"
+  "source_body_sha256": "5810e1bb148ba742cd9a5dd38eec83d8bcd5c0ae283c9671349fc920c3095a86",
+  "source_body_checked_at": "2026-12-19T14:57:46.041Z",
+  "source_body_verified_at": "2026-12-19T14:57:46.041Z",
+  "source_current_body_sha256": "5810e1bb148ba742cd9a5dd38eec83d8bcd5c0ae283c9671349fc920c3095a86",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-19T14:57:46.041Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "2bfb777b5862e170102c0a216eeaa84a28ca31e700ee94cfa3aaea38452a05a4",
+  "source_revision_baseline_body_sha256": "5810e1bb148ba742cd9a5dd38eec83d8bcd5c0ae283c9671349fc920c3095a86",
+  "source_observed_content_sha256": "2bfb777b5862e170102c0a216eeaa84a28ca31e700ee94cfa3aaea38452a05a4"
 }

@@ -13,5 +13,15 @@
   "source_status": "active",
   "source_expected_title": "Oracle 제품 보안 업데이트 권고",
   "source_published_date": "2026-10-30",
-  "source_body_sha256": "4cd2fed5f58fd3d9e48aa514c12103c5d813aa070aa86ef375a86e28a81e4c30"
+  "source_body_sha256": "4cd2fed5f58fd3d9e48aa514c12103c5d813aa070aa86ef375a86e28a81e4c30",
+  "source_body_checked_at": "2026-12-19T14:57:46.041Z",
+  "source_body_verified_at": "2026-12-19T14:57:46.041Z",
+  "source_current_body_sha256": "4cd2fed5f58fd3d9e48aa514c12103c5d813aa070aa86ef375a86e28a81e4c30",
+  "source_verification_pending": false,
+  "source_revision_baseline_at": "2026-12-19T14:57:46.041Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "36c34e39d3132574deb40becdcb47ccbb1d10d65c3a02b1010a2ecb389f7e8e2",
+  "source_revision_baseline_body_sha256": "4cd2fed5f58fd3d9e48aa514c12103c5d813aa070aa86ef375a86e28a81e4c30",
+  "source_observed_content_sha256": "36c34e39d3132574deb40becdcb47ccbb1d10d65c3a02b1010a2ecb389f7e8e2"
 }
