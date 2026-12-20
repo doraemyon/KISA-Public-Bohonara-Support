@@ -26,6 +26,7 @@ import offline_translation
 import notice_retention
 import notice_revisions
 import image_notice
+import notice_tables
 
 
 MAX_PAGE_BYTES = 2_000_000
@@ -156,6 +157,7 @@ class NoticeDocument:
     attachments: list[str]
     source_images: list[str] = field(default_factory=list)
     embedded_images: dict[str, bytes] = field(default_factory=dict)
+    tables: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -235,6 +237,36 @@ def render_table(node: Node) -> str:
         if cells:
             lines.append(" / ".join(cells))
     return "\n".join(lines) + ("\n" if lines else "")
+
+
+def large_tables(content: Node) -> list[dict]:
+    """Keep HTML cells before the public plain-text view flattens their boundaries."""
+    tables = []
+    for table in walk(content):
+        if table.tag != "table":
+            continue
+        rows = []
+        headers = 0
+        groups = [child for child in table.children if isinstance(child, Node)]
+        for group in groups:
+            if group.tag not in ("thead", "tbody", "tr"):
+                continue
+            for row in ([group] if group.tag == "tr" else group.children):
+                if not isinstance(row, Node) or row.tag != "tr":
+                    continue
+                cells = [c for c in row.children if isinstance(c, Node) and c.tag in ("th", "td")]
+                values = [normalize_inline(plain_inline(c)) for c in cells]
+                if not any(values):
+                    continue
+                if headers == len(rows) and (group.tag == "thead" or
+                        all(c.tag == "th" and c.attrs.get("scope") != "row" for c in cells) or
+                        (not rows and notice_tables.looks_like_header(values))):
+                    headers += 1
+                rows.append([[value, notice_tables.span(c.attrs.get("rowspan")),
+                              notice_tables.span(c.attrs.get("colspan"))] for c, value in zip(cells, values)])
+        if len(rows) - headers >= notice_tables.MIN_ROWS:
+            tables.append({"headers": headers, "rows": rows})
+    return tables
 
 
 def render_body(node: Node | str) -> str:
@@ -395,7 +427,8 @@ def parse_notice_document(document: str) -> NoticeDocument:
         fail("The notice contains an unsupported source image.")
     if image_only:
         body = ""
-    return NoticeDocument(title, body, published_date, parse_notice_attachments(view), images, embedded)
+    tables = large_tables(content_node) if body and published_date >= notice_tables.START_DATE else []
+    return NoticeDocument(title, body, published_date, parse_notice_attachments(view), images, embedded, tables)
 
 
 def notice_fingerprint(title: str, body: str) -> str:
@@ -1217,6 +1250,7 @@ def render_page(
     attachments: list[str] | None = None,
     revision_history: list[dict] | None = None,
     source_images: list[str] | None = None,
+    table_panel: str = "",
 ) -> str:
     labels = {
         "ko": {
@@ -1341,7 +1375,7 @@ def render_page(
           </a>
         </div>
       </header>
-{document_body}{render_attachments(language, attachments or [], source_url)}{notice_revisions.render_history(language, revision_history)}
+{table_panel}{document_body}{render_attachments(language, attachments or [], source_url)}{notice_revisions.render_history(language, revision_history)}
     </article>
   </main>
   <script src="../../../assets/app.js" defer></script>
@@ -1558,6 +1592,9 @@ def render_stored_notice_pages(notice_directory: Path, metadata: dict) -> None:
     published_date = str(metadata.get("published_date", "")).strip()
     attachments = stored_attachments(metadata)
     fallbacks = {"ko": str(metadata.get("title", "")), "en": str(metadata.get("english_title", ""))}
+    panels = {}
+    if metadata.get("export_tables") and metadata.get("source_table_exports_enabled") is True:
+        panels = notice_tables.panels(notice_directory, metadata, safe_text_filename)
     for language in ("ko", "en"):
         target = notice_directory / language
         notice_path = target / "notice.txt"
@@ -1569,7 +1606,7 @@ def render_stored_notice_pages(notice_directory: Path, metadata: dict) -> None:
             page_title = f"KISA security notice {notice_directory.name}"
         (target / "index.html").write_text(
             render_page(language, page_title, notice_text, source_url, published_date, attachments,
-                        metadata.get("revision_history"),metadata.get("source_images",[])),
+                        metadata.get("revision_history"),metadata.get("source_images",[]),panels.get(language,"")),
             encoding="utf-8",
             newline="\n",
         )
@@ -1648,12 +1685,16 @@ def write_notice(
     board_number_known: bool = False,
     source_images: list[str] | None = None,
     embedded_images: dict[str, bytes] | None = None,
+    tables: list[dict] | None = None,
 ) -> None:
     image_notice.save_original_images(SITE_ROOT / "notices" / notice_id, embedded_images or {})
     previous = notice_retention.metadata_for(SITE_ROOT, notice_id)
     previous_body_digest = previous.get("source_body_sha256", "")
     previous_body = ""
     old_text = SITE_ROOT / "notices" / notice_id / "ko" / "notice.txt"
+    # Only a first publication can opt in. Later edits and archive rebuilds
+    # inherit the decision, including when a small table grows past 30 rows.
+    new_document = not old_text.exists() and not previous.get("source_body_sha256") and not previous.get("title")
     if old_text.exists():
         old_title, old_body = korean_document_parts(old_text.read_text(encoding="utf-8"))
         previous_body = old_body
@@ -1675,6 +1716,10 @@ def write_notice(
     }
     # Keep authoritative-source evidence across retranslation and file regeneration.
     metadata.update({key: value for key, value in previous.items() if key.startswith("source_")})
+    if new_document and published_date >= notice_tables.START_DATE and not notice_retention.is_archived(previous):
+        metadata["source_table_exports_enabled"] = True
+    if metadata.get("source_table_exports_enabled") is True and tables:
+        metadata["export_tables"] = tables
     if notice_retention.is_archived(previous):
         metadata["source_archive_only"] = True
     metadata["source_images"] = source_images or []
@@ -1830,6 +1875,7 @@ def main() -> None:
         board_number_known=board_entry is not None or "board_number" in cached_metadata,
         source_images=notice.source_images,
         embedded_images=notice.embedded_images,
+        tables=notice.tables,
     )
     write_output("notice_id", notice_id)
     write_output("translation_provider", translation_provider)

@@ -224,10 +224,16 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None,
                     # Persist the bytes before publishing references, including
                     # when a previous check already wrote the same image paths.
                     image_notice.save_original_images(path, document.embedded_images)
+                    tables = document.tables if metadata.get("source_table_exports_enabled") is True else []
                     if (document.attachments != process_notice.stored_attachments(before) or
-                            document.source_images != before.get("source_images", [])):
+                            document.source_images != before.get("source_images", []) or
+                            tables != before.get("export_tables", [])):
                         metadata["attachments"] = document.attachments
                         metadata["source_images"] = document.source_images
+                        if tables:
+                            metadata["export_tables"] = tables
+                        else:
+                            metadata.pop("export_tables", None)
                         notice_revisions.mark_published(metadata, current_content, stamp)
                         process_notice.render_stored_notice_pages(path, metadata)
             elif verify:
@@ -261,6 +267,7 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None,
         for key in ("source_missing_since", "source_missing_checks", "source_missing_evidence"):
             metadata.pop(key, None)
         remove_public_files(path)
+        metadata.pop("export_tables", None)
         removed.append(notice_id)
         if metadata != original: write(path / "metadata.json", metadata)
     return removed

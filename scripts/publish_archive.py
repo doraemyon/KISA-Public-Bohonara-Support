@@ -59,12 +59,26 @@ def request_json(url: str, token: str, body: bytes | None = None, *, stage: str)
     raise RuntimeError("Archive request failed.")
 
 
+MAX_PUBLICATION_BYTES = 1_800_000
+
+
 def package(payload: dict) -> tuple[str, bytes]:
     encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    if payload.get("kind") == "document" and len(encoded) + len(',"digest":""') + 64 > MAX_PUBLICATION_BYTES:
+        # Keep the bilingual pair available even if optional workbooks push an
+        # otherwise valid document past the Worker's publication limit.
+        for key in ("koHtml", "enHtml"):
+            page = payload.get(key, "")
+            before, start, rest = page.partition('<section class="table-export" hidden ')
+            _, end, after = rest.partition("</section>")
+            if start and end:
+                payload[key] = before + after
+        encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        print(f"::warning::Omitting oversized table downloads for notice {payload['id']}.")
     digest = sha256(encoded).hexdigest()
     payload["digest"] = digest
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    if len(body) > 1_800_000:
+    if len(body) > MAX_PUBLICATION_BYTES:
         raise RuntimeError(f"Archive {payload.get('id', 'index')} exceeds the publication limit.")
     return digest, body
 
@@ -230,7 +244,7 @@ def main() -> None:
         if refresh_changes:
             payload["updating"] = updating
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        if len(body) > 1_800_000:
+        if len(body) > MAX_PUBLICATION_BYTES:
             raise RuntimeError("The retained index and expiry batch exceed the publication limit.")
     if (manifest["index"] != digest or cleanup or source_changes or refresh_changes) and request_json(url, jwt, body, stage="D1 index and retention publication").get("ok") is not True:
         raise RuntimeError("Worker did not acknowledge the index and retention cleanup.")

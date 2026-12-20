@@ -315,6 +315,39 @@ a {
   fill: currentColor;
 }
 
+.table-export {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-muted);
+  font-size: 13px;
+}
+
+.table-export__bar, .table-export__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.table-export__bar {
+  justify-content: space-between;
+}
+
+.table-export summary {
+  width: fit-content;
+  padding-block: 5px;
+  color: var(--accent-fg);
+  cursor: pointer;
+}
+
+.table-export p, .table-export [role="status"]:not(:empty) {
+  display: block;
+  margin: 6px 0;
+  max-width: 64ch;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  word-break: keep-all;
+}
+
 .notice-card__status {
   display: flex;
   min-height: 36px;

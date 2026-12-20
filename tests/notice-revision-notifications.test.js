@@ -62,6 +62,34 @@ const payload = () => ({ kind:"document", id:"73307", digest:"a".repeat(64), pub
     beforeBodySha256:'1'.repeat(64),afterBodySha256:'2'.repeat(64)} });
 
 describe("existing-notice revision notifications", () => {
+  it("skips queued, new and revised notices on both platforms while paused, with no replay", async () => {
+    const db = database();
+    const pending = () => db.sql.prepare(`SELECT
+      (SELECT COUNT(*) FROM deliveries WHERE status='pending') AS telegram,
+      (SELECT COUNT(*) FROM discord_webhook_deliveries WHERE sent_at IS NULL) AS discord`).get();
+    const queueNew = id => {
+      db.sql.prepare("INSERT INTO notices VALUES(?, 'New','url','2026-12-10','2026-12-10')").run(id);
+      db.sql.prepare("INSERT INTO deliveries(notice_id,chat_id,next_attempt_at) VALUES(?,'101','2026-12-10')").run(id);
+      db.sql.prepare("INSERT INTO discord_webhook_deliveries(subscription_id,notice_id,next_attempt_at) VALUES(1,?,'2026-12-10')").run(id);
+    };
+    queueNew("73308");
+    expect(pending()).toEqual({telegram:1, discord:1});
+    db.sql.exec("INSERT OR REPLACE INTO bot_state(key,value) VALUES('notice_delivery_paused','1')");
+    expect(pending()).toEqual({telegram:0, discord:0});
+    queueNew("73309");
+    expect((await handleNoticePublication(request(payload()),envFor(db))).status).toBe(200);
+    expect(db.sql.prepare("SELECT ko_text FROM notice_documents").get().ko_text).toBe("updated-ko-text");
+    expect(db.sql.prepare("SELECT COUNT(*) n FROM deliveries WHERE last_error='notice delivery paused'").get().n).toBe(4);
+    expect(db.sql.prepare("SELECT COUNT(*) n FROM discord_webhook_deliveries WHERE skip_reason='notice delivery paused'").get().n).toBe(3);
+    db.sql.exec("DELETE FROM bot_state WHERE key='notice_delivery_paused'");
+    await handleNoticePublication(request(payload()),envFor(db));
+    db.sql.exec("INSERT OR IGNORE INTO discord_webhook_deliveries(subscription_id,notice_id,next_attempt_at) VALUES(1,'73309','2026-12-10')");
+    expect(pending()).toEqual({telegram:0, discord:0});
+    queueNew("73310");
+    expect(pending()).toEqual({telegram:1, discord:1});
+    db.sql.close();
+  });
+
   it("uses KST publication days and cancels pending corrections at midnight on both platforms", async () => {
     expect(sameDayRevision('2026-12-10','2026-12-10T14:59:59Z','2026-12-10T14:59:59Z')).toBe(true);
     expect(sameDayRevision('2026-12-10','2026-12-10T15:00:00Z','2026-12-10T15:00:00Z')).toBe(false);

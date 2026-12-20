@@ -46,8 +46,7 @@ function legacyCopy(value) {
   return copied;
 }
 
-async function copyNotice() {
-  const value = getNoticeValue();
+async function copyText(value) {
   let copied = legacyCopy(value);
 
   if (!copied && window.isSecureContext && navigator.clipboard?.writeText) {
@@ -59,6 +58,11 @@ async function copyNotice() {
     }
   }
 
+  return copied;
+}
+
+async function copyNotice() {
+  const copied = await copyText(getNoticeValue());
   if (!copied) {
     const selection = window.getSelection();
     if (selection) {
@@ -91,6 +95,55 @@ async function copyNotice() {
 if (copyButton && noticeText && copyStatus) {
   copyButton.addEventListener("click", copyNotice);
 }
+
+function saveTableFile(file, name) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function setupTableExport(panel) {
+  const bytes = selector => Uint8Array.from(
+    atob(panel.querySelector(selector).content.textContent.trim()), ch => ch.charCodeAt(0));
+  const stem = panel.dataset.name;
+  const type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  panel.querySelector("[data-save-xlsx]").addEventListener("click", () => {
+    saveTableFile(new Blob([bytes("[data-xlsx]")], { type }), stem + ".xlsx");
+  });
+  const details = panel.querySelector("details");
+  const status = panel.querySelector('[role="status"]');
+  const en = document.documentElement.lang === "en";
+  details.hidden = true;
+  panel.hidden = false;
+  // Decode before the user clicks to keep the clipboard call within the user gesture.
+  try {
+    const stream = new Blob([bytes("[data-xml]")]).stream().pipeThrough(new DecompressionStream("deflate"));
+    const xml = await new Response(stream).text();
+    panel.querySelector("[data-save-xml]").addEventListener("click", () => {
+      saveTableFile(new Blob([xml], { type: "text/plain;charset=utf-8" }), stem + ".xml.txt");
+    });
+    panel.querySelector("[data-copy-xml]").addEventListener("click", async () => {
+      const copied = await copyText(xml);
+      status.textContent = copied
+        ? (en ? "XML copied." : "서식이 포함된 XML을 복사했습니다.")
+        : (en ? "Copy failed. Save the text file instead." : "복사하지 못했습니다. 서식 텍스트를 저장해 주세요.");
+    });
+    details.hidden = false;
+  } catch {
+    // The native Excel download is independent of browser decompression support.
+    const hint = document.createElement("p");
+    hint.textContent = en ? "Use a current browser to copy formatted text." : "서식 텍스트 복사는 최신 브라우저에서 이용할 수 있습니다.";
+    panel.appendChild(hint);
+  }
+}
+
+const tablePanel = document.querySelector(".table-export");
+if (tablePanel) setupTableExport(tablePanel);
 
 const noticeSearch = document.getElementById("notice-search");
 const noticeCount = document.getElementById("notice-count");

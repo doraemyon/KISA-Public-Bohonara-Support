@@ -1,0 +1,156 @@
+"""Exercise exports with synthetic records only. No KISA requests or bot calls."""
+import base64
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
+import zlib
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import notice_tables as nt
+import notice_retention
+import process_notice as pn
+import publish_archive
+
+
+def table(count, header="th"):
+    label = ["제품명", "취약점", "영향받는 버전", "해결 버전"]
+    heading = "".join(f"<{header}>{name}</{header}>" for name in label)
+    rows = [f"<tr>{heading}</tr>", "<tr><td>&nbsp;</td></tr>"]
+    for i in range(count):
+        product = '<td rowspan="2">제품 A / B &amp; C</td>' if i == 0 else "" if i == 1 else f"<td>제품 {i}</td>"
+        rows.append(f"<tr>{product}<td>CVE-2026-12345</td><td>001.02</td><td>1.10</td></tr>")
+    return "<table>" + "".join(rows) + "</table>"
+
+
+def parse(content, published=nt.START_DATE):
+    return pn.parse_notice_document(
+        f'<section id="View"><div class="b_title"><h2>테스트 제품 보안 업데이트 권고</h2>'
+        f'<span>{published}</span></div><div class="content_html">{content}</div></section>')
+
+
+def write(site, document):
+    en_body = document.body
+    for a, b in [("제품명", "Product name"), ("제품", "Product"), ("취약점", "CVE"),
+                 ("영향받는 버전", "Affected version"), ("해결 버전", "Fixed version")]:
+        en_body = en_body.replace(a, b)
+    with patch.object(pn, "SITE_ROOT", site):
+        pn.write_notice("99999", "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=99999",
+                        document.title, "Test product advisory", document.published_date,
+                        pn.korean_document(document.title, document.body),
+                        "Title:\nTest product advisory\n\nSummary:\nTest\n\nBody:\n" + en_body + "\n",
+                        "test", attachments=[], tables=document.tables)
+    return site / "notices/99999"
+
+
+def unpack(page):
+    def data(key):
+        return base64.b64decode(re.search(f'<template data-{key}>([^<]+)</template>', page)[1], validate=True)
+    return data("xlsx"), zlib.decompress(data("xml")).decode("utf-8")
+
+
+class NoticeTableTests(unittest.TestCase):
+    def test_threshold_per_table_not_cve_count_and_no_history(self):
+        self.assertFalse(parse(table(29) + table(29)).tables)
+        self.assertFalse(parse(table(33), "2026-12-19").tables)
+        self.assertFalse(parse("<p>A / B / C</p>" * 80).tables)
+        self.assertEqual(len(parse(table(30, "td") + table(31) + table(1)).tables), 2)
+        self.assertFalse(parse(table(29, "td")).tables)
+        no_header = "<table>" + "<tr><td>01</td><td>01.10</td></tr>" * 30 + "</table>"
+        self.assertEqual(nt.grid(parse(no_header).tables[0])[1], ["01", "01.10"])
+
+    def test_native_cells_and_spans(self):
+        rows = nt.grid(parse(table(30)).tables[0])
+        self.assertEqual(len(rows), 31)
+        self.assertEqual(rows[1], ["제품 A / B & C", "CVE-2026-12345", "001.02", "1.10"])
+        self.assertEqual(rows[2], rows[1])
+        header = ('<thead><tr><th rowspan="2">Product</th><th colspan="2">Versions</th></tr>'
+                  '<tr><th>From</th><th>To</th></tr></thead>')
+        data = '<tr><td>App</td><td>01</td><td>02</td></tr>'
+        sheet = nt.grid(parse("<table>" + header + data * 30 + "</table>").tables[0])
+        self.assertEqual(sheet[0], ["Product", "Versions · From", "Versions · To"])
+
+    def test_only_new_notices_opt_in_and_later_revisions_can_cross_threshold(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            path = write(site, parse(table(29)))
+            self.assertNotIn("data-xlsx", (path / "ko/index.html").read_text("utf-8"))
+            write(site, parse(table(30)))
+            self.assertIn("data-xlsx", (path / "ko/index.html").read_text("utf-8"))
+            write(site, parse(table(29)))
+            self.assertNotIn("data-xlsx", (path / "ko/index.html").read_text("utf-8"))
+            meta = notice_retention.metadata_for(site, "99999")
+            meta.pop("source_table_exports_enabled")
+            (path / "metadata.json").write_text(json.dumps(meta), encoding="utf-8")
+            write(site, parse(table(31)))
+            self.assertNotIn("data-xlsx", (path / "ko/index.html").read_text("utf-8"))
+
+    def test_roundtrip_both_languages_styles_and_no_formulas(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            doc = parse(table(30).replace("제품 2<", "=1+1<") + table(31))
+            path = write(site, doc)
+            digest, payload = publish_archive.document(path)
+            self.assertNotIn("revision", json.loads(payload))
+            with patch.object(pn, "SITE_ROOT", site):
+                pn.refresh_stored_notice_pages()
+            self.assertEqual(digest, publish_archive.document(path)[0])
+            for lang, product in (("ko", "제품"), ("en", "Product")):
+                page = (path / lang / "index.html").read_text("utf-8")
+                self.assertNotIn("data-xlsx", (path / lang / "notice.txt").read_text("utf-8"))
+                self.assertLess(page.index("data-xlsx"), page.index('id="notice-text"'))
+                binary, xml = unpack(page)
+                with ZipFile(BytesIO(binary)) as archive:
+                    self.assertIsNone(archive.testzip())
+                    self.assertIn("xl/worksheets/sheet2.xml", archive.namelist())
+                    for key in archive.namelist():
+                        ET.fromstring(archive.read(key))
+                    sheet = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+                    self.assertIsNone(sheet.find(".//{*}f"))
+                    self.assertEqual(sheet.find(".//{*}autoFilter").get("ref"), "B5:E35")
+                    self.assertEqual(sheet.find(".//{*}pane").get("ySplit"), "5")
+                    cells = [c.text for c in sheet.findall(".//{*}t")]
+                    self.assertIn(product + " A / B & C", cells)
+                    self.assertIn("=1+1", cells)
+                    self.assertIn("001.02", cells)
+                    self.assertIn(nt.FONT, archive.read("xl/styles.xml").decode())
+                root = ET.fromstring(xml)
+                self.assertNotIn("ss:Formula", xml)
+                self.assertIn(nt.NAVY, xml)
+                self.assertIn(nt.FONT, xml)
+                legacy = root.findall("{*}Worksheet")
+                self.assertEqual(len(legacy), 2)
+                self.assertEqual(cells, [v.text for v in legacy[0].findall(".//{*}Data")])
+            notice_retention.retire(site, "99999", notice_retention.metadata_for(site, "99999"))
+            self.assertNotIn("export_tables", notice_retention.metadata_for(site, "99999"))
+
+    def test_unsupported_export_does_not_break_notices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            doc = parse(table(30).replace('<td rowspan="2">', '<td colspan="256">'))
+            path = write(site, doc)
+            for language in ("ko", "en"):
+                page = (path / language / "index.html").read_text("utf-8")
+                self.assertNotIn("data-xlsx", page)
+                self.assertIn("CVE-2026-12345", page)
+
+    def test_large_table_and_payload_limits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write(Path(tmp), parse(table(1417)))
+            _, payload = publish_archive.document(path)
+            self.assertIn("data-xlsx", json.loads(payload)["koHtml"])
+            with patch.object(publish_archive, "MAX_PUBLICATION_BYTES", len(payload) - 1):
+                _, reduced = publish_archive.document(path)
+            for lang in ("ko", "en"):
+                page = json.loads(reduced)[lang + "Html"]
+                self.assertNotIn("data-xlsx", page)
+                self.assertIn("CVE-2026-12345", page)
+            with patch.object(publish_archive, "MAX_PUBLICATION_BYTES", 100):
+                with self.assertRaises(RuntimeError):
+                    publish_archive.document(path)

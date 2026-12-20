@@ -62,6 +62,7 @@ def retire(site: Path, notice_id: str, metadata: dict) -> None:
         for image in images.iterdir():
             if re.fullmatch(r"[0-9a-f]{64}\.(png|jpg|gif|webp)",image.name) and image.resolve().is_relative_to(directory.resolve()):
                 image.unlink()
+    metadata.pop("export_tables", None)
     metadata["retention_expired"] = True
     (directory / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
