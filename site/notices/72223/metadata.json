@@ -14,8 +14,8 @@
   "source_expected_title": "Plex 제품 보안 업데이트 권고",
   "source_published_date": "2026-10-20",
   "source_body_sha256": "2061dc912fb2a74cf3076bcdf5aeb3a75234b2d5d829b39e48ae10752d74d353",
-  "source_body_checked_at": "2026-12-19T02:45:24.041Z",
-  "source_body_verified_at": "2026-12-19T02:45:24.041Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "2061dc912fb2a74cf3076bcdf5aeb3a75234b2d5d829b39e48ae10752d74d353",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-19T02:45:24.041Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "edcaaf3e708c9cd448f02d9a74e4c871cff691e6a14881407818cdb406c590f1",
   "source_revision_baseline_body_sha256": "2061dc912fb2a74cf3076bcdf5aeb3a75234b2d5d829b39e48ae10752d74d353",
-  "source_observed_content_sha256": "edcaaf3e708c9cd448f02d9a74e4c871cff691e6a14881407818cdb406c590f1"
+  "source_observed_content_sha256": "edcaaf3e708c9cd448f02d9a74e4c871cff691e6a14881407818cdb406c590f1",
+  "source_archive_only": true,
+  "source_identity_verified_for": "ec3aa5ff66c3db2a176018988ce18f8be66e9a3f52f13133e98ff71d3d3fe279"
 }

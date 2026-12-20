@@ -13,5 +13,17 @@
   "source_status": "active",
   "source_expected_title": "VMware 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-25",
-  "source_body_sha256": "a75563bd7e78fb7ffbf8c75c8a8e82e8ff76cb27b8d3b33f988dea5f01453315"
+  "source_body_sha256": "a75563bd7e78fb7ffbf8c75c8a8e82e8ff76cb27b8d3b33f988dea5f01453315",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
+  "source_current_body_sha256": "a75563bd7e78fb7ffbf8c75c8a8e82e8ff76cb27b8d3b33f988dea5f01453315",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "86866b795d333a7c8d24d2892cddcdd3ac0064de9d9d016238a574e5b840356f",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "5cf5b2c19742381ef9d01f11ffcac4ec8eba77d3cddb9c50ba4efcb664e214d4",
+  "source_revision_baseline_body_sha256": "a75563bd7e78fb7ffbf8c75c8a8e82e8ff76cb27b8d3b33f988dea5f01453315",
+  "source_observed_content_sha256": "5cf5b2c19742381ef9d01f11ffcac4ec8eba77d3cddb9c50ba4efcb664e214d4"
 }

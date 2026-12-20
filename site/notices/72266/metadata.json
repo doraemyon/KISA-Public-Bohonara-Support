@@ -14,8 +14,8 @@
   "source_expected_title": "Termix 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-03",
   "source_body_sha256": "8399d32cac973816a5599ff79bf695e7a5eefbe589f6ef0eebd0b734abe52c36",
-  "source_body_checked_at": "2026-12-19T19:05:12.020Z",
-  "source_body_verified_at": "2026-12-19T19:05:12.020Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "8399d32cac973816a5599ff79bf695e7a5eefbe589f6ef0eebd0b734abe52c36",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-19T19:05:12.020Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "5335783711c66bd3eb181de86e958372d455fb7f85371a7e91afb37bf5fb11f5",
   "source_revision_baseline_body_sha256": "8399d32cac973816a5599ff79bf695e7a5eefbe589f6ef0eebd0b734abe52c36",
-  "source_observed_content_sha256": "5335783711c66bd3eb181de86e958372d455fb7f85371a7e91afb37bf5fb11f5"
+  "source_observed_content_sha256": "5335783711c66bd3eb181de86e958372d455fb7f85371a7e91afb37bf5fb11f5",
+  "source_archive_only": true,
+  "source_identity_verified_for": "86e060e8d72630cb470558bb04fc92a63860f5f2ef4c049a0992709592bbccb1"
 }

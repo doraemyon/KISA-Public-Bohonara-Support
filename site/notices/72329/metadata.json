@@ -13,5 +13,17 @@
   "source_status": "active",
   "source_expected_title": "Drupal 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-26",
-  "source_body_sha256": "97c4c6e36fdf436d7568f10cece8cf87f471c9e7a0e00e23f7577dc0a0dc08c0"
+  "source_body_sha256": "97c4c6e36fdf436d7568f10cece8cf87f471c9e7a0e00e23f7577dc0a0dc08c0",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
+  "source_current_body_sha256": "97c4c6e36fdf436d7568f10cece8cf87f471c9e7a0e00e23f7577dc0a0dc08c0",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "6668f1ae505b11bc9ed23a5e62238ced31e10be0df09c3d4c47dd1cdddea8747",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "f0f41f8b8d2dc6f841916c1a2395a24bf328ea9e2e3d76b3ee0f45c0c0ea3f73",
+  "source_revision_baseline_body_sha256": "97c4c6e36fdf436d7568f10cece8cf87f471c9e7a0e00e23f7577dc0a0dc08c0",
+  "source_observed_content_sha256": "f0f41f8b8d2dc6f841916c1a2395a24bf328ea9e2e3d76b3ee0f45c0c0ea3f73"
 }

@@ -16,8 +16,8 @@
   "source_expected_title": "코인 탈취를 위한 악성URL 유포에 따른 스미싱 주의",
   "source_published_date": "2026-10-16",
   "source_body_sha256": "573a9d00f33a83117f0b2aa8489140dac47867b65d69887fd6524f9a1a5a89d1",
-  "source_body_checked_at": "2026-12-18T23:50:35.547Z",
-  "source_body_verified_at": "2026-12-18T23:50:35.547Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "573a9d00f33a83117f0b2aa8489140dac47867b65d69887fd6524f9a1a5a89d1",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-18T23:50:35.547Z",
@@ -31,5 +31,7 @@
     "../images/081fcc6460814819c49e6eb636566ad099af7c500afa991310d50623355f6d34.png",
     "../images/1cb8ff3590f33429c46ab488ea5691c323a09b7586515b212beef89a7c7d53bf.png",
     "../images/6be9a1d7cbabb52934bccc63d4f66d1f5351f40e93e5566b70b1b13fad6aacc4.png"
-  ]
+  ],
+  "source_archive_only": true,
+  "source_identity_verified_for": "8b40157b6aee1a14ce9a66b3450e39b597634e3fda5424b9fa9ee933882efbeb"
 }

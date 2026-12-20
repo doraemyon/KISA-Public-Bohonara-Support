@@ -14,13 +14,16 @@
   "source_expected_title": "Check Point 제품 보안 업데이트 권고",
   "source_published_date": "2026-09-18",
   "source_body_sha256": "e32c58d3ed933f7f18062da011a1c8aefde28992db50300c2afdeffe2d7eaafa",
-  "source_body_checked_at": "2026-12-12T18:52:18.705Z",
-  "source_body_verified_at": "2026-12-12T18:52:18.705Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "e32c58d3ed933f7f18062da011a1c8aefde28992db50300c2afdeffe2d7eaafa",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-12T18:52:18.705Z",
   "source_revision_baseline_version": 1,
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "917410625a1dc2d742bc353c041278ef482b28bbd8f424ac9623116195395be4",
-  "source_observed_content_sha256": "917410625a1dc2d742bc353c041278ef482b28bbd8f424ac9623116195395be4"
+  "source_observed_content_sha256": "917410625a1dc2d742bc353c041278ef482b28bbd8f424ac9623116195395be4",
+  "source_archive_only": true,
+  "source_identity_verified_for": "f59dd432eede37060933879f0552a92ef9f9f92506c04e4ab26041912c78ce3a",
+  "source_revision_baseline_body_sha256": "e32c58d3ed933f7f18062da011a1c8aefde28992db50300c2afdeffe2d7eaafa"
 }

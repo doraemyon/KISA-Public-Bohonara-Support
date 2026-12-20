@@ -14,8 +14,8 @@
   "source_expected_title": "Zyxel 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-05",
   "source_body_sha256": "bd6e600ba3f22c3de30c6f08f1c2509628c9b05876184fd6a071117cd7a67bb1",
-  "source_body_checked_at": "2026-12-19T22:04:27.341Z",
-  "source_body_verified_at": "2026-12-19T22:04:27.341Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "bd6e600ba3f22c3de30c6f08f1c2509628c9b05876184fd6a071117cd7a67bb1",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-19T22:04:27.341Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "356e9ddca0cc355b40752e7697fa67b156fd561cce97c4cebdcd08021f583b6e",
   "source_revision_baseline_body_sha256": "bd6e600ba3f22c3de30c6f08f1c2509628c9b05876184fd6a071117cd7a67bb1",
-  "source_observed_content_sha256": "356e9ddca0cc355b40752e7697fa67b156fd561cce97c4cebdcd08021f583b6e"
+  "source_observed_content_sha256": "356e9ddca0cc355b40752e7697fa67b156fd561cce97c4cebdcd08021f583b6e",
+  "source_archive_only": true,
+  "source_identity_verified_for": "1f5c5cda074b348974e870fef2c743b2a0f51e43ba6b885e2b188cf3f9a150b7"
 }

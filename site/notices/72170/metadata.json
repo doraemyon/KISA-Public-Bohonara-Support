@@ -14,13 +14,16 @@
   "source_expected_title": "Gitea 제품 보안 업데이트 권고",
   "source_published_date": "2026-08-27",
   "source_body_sha256": "cf8705bfe6abeb3353d1464afecd8fc644a9463aad13349fbaad0799b83b0e8f",
-  "source_body_checked_at": "2026-12-12T18:52:18.705Z",
-  "source_body_verified_at": "2026-12-12T18:52:18.705Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "cf8705bfe6abeb3353d1464afecd8fc644a9463aad13349fbaad0799b83b0e8f",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-12T18:52:18.705Z",
   "source_revision_baseline_version": 1,
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "46d6f573e0d3216dd02536f322ea33e6507ec94634658fad9816ea61b8ba474e",
-  "source_observed_content_sha256": "46d6f573e0d3216dd02536f322ea33e6507ec94634658fad9816ea61b8ba474e"
+  "source_observed_content_sha256": "46d6f573e0d3216dd02536f322ea33e6507ec94634658fad9816ea61b8ba474e",
+  "source_archive_only": true,
+  "source_identity_verified_for": "6d1d6a1cfcd088fe3873275aa88e3a39d2db6e42c781dc3aa12b86689e278f87",
+  "source_revision_baseline_body_sha256": "cf8705bfe6abeb3353d1464afecd8fc644a9463aad13349fbaad0799b83b0e8f"
 }

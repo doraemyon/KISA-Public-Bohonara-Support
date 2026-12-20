@@ -14,8 +14,8 @@
   "source_expected_title": "Cisco 제품 보안 업데이트 권고",
   "source_published_date": "2026-09-18",
   "source_body_sha256": "bd4fdae89266559a9ccd5763696a919bb9a794ca4aa1196cdd39de3596b71d3a",
-  "source_body_checked_at": "2026-12-13T07:57:12.405Z",
-  "source_body_verified_at": "2026-12-13T07:57:12.405Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "bd4fdae89266559a9ccd5763696a919bb9a794ca4aa1196cdd39de3596b71d3a",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-13T07:57:12.405Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "59de41a5ef2b8f538ee4b59dbc13ecb3dcd48d363a518f9fa5be3247ad7d16d2",
   "source_revision_baseline_body_sha256": "bd4fdae89266559a9ccd5763696a919bb9a794ca4aa1196cdd39de3596b71d3a",
-  "source_observed_content_sha256": "59de41a5ef2b8f538ee4b59dbc13ecb3dcd48d363a518f9fa5be3247ad7d16d2"
+  "source_observed_content_sha256": "59de41a5ef2b8f538ee4b59dbc13ecb3dcd48d363a518f9fa5be3247ad7d16d2",
+  "source_archive_only": true,
+  "source_identity_verified_for": "636f34b64b2756d08049c1775d93db504a1081387f9a121def4e2abc3fd5892a"
 }

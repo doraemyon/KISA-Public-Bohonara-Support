@@ -14,13 +14,16 @@
   "source_expected_title": "H2 제품 보안 업데이트 권고",
   "source_published_date": "2026-08-31",
   "source_body_sha256": "447f9ccfec27501f1088a7808f055dbe7a196719a137e66d46cea73fab07992c",
-  "source_body_checked_at": "2026-12-12T18:52:18.705Z",
-  "source_body_verified_at": "2026-12-12T18:52:18.705Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "447f9ccfec27501f1088a7808f055dbe7a196719a137e66d46cea73fab07992c",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-12T18:52:18.705Z",
   "source_revision_baseline_version": 1,
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "a1e5beb19a924424102686ce3fa0560eb2545a5b0d7ca4c112bccdf921094138",
-  "source_observed_content_sha256": "a1e5beb19a924424102686ce3fa0560eb2545a5b0d7ca4c112bccdf921094138"
+  "source_observed_content_sha256": "a1e5beb19a924424102686ce3fa0560eb2545a5b0d7ca4c112bccdf921094138",
+  "source_archive_only": true,
+  "source_identity_verified_for": "0737b7ba3529ce5685838dc44397ba9dcd5b2789a3367ef63b640ac3dc396473",
+  "source_revision_baseline_body_sha256": "447f9ccfec27501f1088a7808f055dbe7a196719a137e66d46cea73fab07992c"
 }

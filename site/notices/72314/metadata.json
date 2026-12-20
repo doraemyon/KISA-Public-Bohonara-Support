@@ -5,13 +5,40 @@
   "english_title": "NGINX Product Security Update Advisory",
   "published_date": "2026-11-19",
   "source_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=72314",
-  "translation_provider": "gemini",
+  "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2641,
   "source_verified_at": "2026-12-04T01:06:28Z",
   "source_status": "active",
   "source_expected_title": "NGINX 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-19",
-  "source_body_sha256": "938fcb8b7872606494d8b48975220e1e4c73f55635a4f02f198dd42147029e18"
+  "source_body_sha256": "6e8d806bdb5f323551290509b2f101a70bd4afce0bd723c9b71e3a7135a3426c",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:36:50.954Z",
+  "source_body_verified_at": "2026-12-20T20:36:50.954Z",
+  "source_current_body_sha256": "6e8d806bdb5f323551290509b2f101a70bd4afce0bd723c9b71e3a7135a3426c",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "a78d7b5e3b4fd0df9a373e177e4b3bc0259ce8b5b2ffaa148d357beb1a7a9b4d",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "baceab6842b283577627afb292e08c31a73595b0414f1b38075f1a5abf581ef2",
+  "source_revision_baseline_body_sha256": "6e8d806bdb5f323551290509b2f101a70bd4afce0bd723c9b71e3a7135a3426c",
+  "source_observed_content_sha256": "baceab6842b283577627afb292e08c31a73595b0414f1b38075f1a5abf581ef2",
+  "source_refresh_required": false,
+  "source_images": [],
+  "source_body_format": "html-text",
+  "revision_history": [
+    {
+      "observed_at": "2026-12-20T20:35:17.147Z",
+      "before_sha256": "b504ef23c4ff5a74995ada1a257cb57619f6a7efca88d81e09117e28124b4f98",
+      "after_sha256": "baceab6842b283577627afb292e08c31a73595b0414f1b38075f1a5abf581ef2",
+      "before_body_sha256": "938fcb8b7872606494d8b48975220e1e4c73f55635a4f02f198dd42147029e18",
+      "after_body_sha256": "6e8d806bdb5f323551290509b2f101a70bd4afce0bd723c9b71e3a7135a3426c",
+      "notify_eligible": false,
+      "published_at": "2026-12-20T20:36:50.954Z"
+    }
+  ],
+  "source_restored_at": "2026-12-20T20:36:50.954Z",
+  "board_number": 2641
 }

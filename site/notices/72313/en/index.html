@@ -58,7 +58,7 @@
       </header>
 
       <div class="notice-card__status">
-        <span>Oracle Product Security Update Advisory.txt · 37 lines</span>
+        <span>Oracle Product Security Update Advisory.txt · 137 lines</span>
         <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
       </div>
       <div class="code-view" id="notice-text" aria-label="Oracle Product Security Update Advisory.txt">
@@ -70,36 +70,143 @@
         <div class="code-line" data-line="6"><span class="line-content"></span></div>
         <div class="code-line" data-line="7"><span class="line-content">Body:</span></div>
         <div class="code-line" data-line="8"><span class="line-content">□ Overview</span></div>
-        <div class="code-line" data-line="9"><span class="line-content">o Oracle has released security updates to address vulnerabilities in its products [1]</span></div>
-        <div class="code-line" data-line="10"><span class="line-content">o Users running affected versions are advised to update to the latest version according to the mitigation measures</span></div>
+        <div class="code-line" data-line="9"><span class="line-content">o Oracle announces security update that addresses vulnerabilities in its products [1]</span></div>
+        <div class="code-line" data-line="10"><span class="line-content">o Users using the affected version are advised to update to the latest version as per the resolution.</span></div>
         <div class="code-line" data-line="11"><span class="line-content"></span></div>
         <div class="code-line" data-line="12"><span class="line-content">□ Description</span></div>
-        <div class="code-line" data-line="13"><span class="line-content">o Out-of-bounds Write vulnerability occurring in the Base64 decoder of OpenJDK (CVE-2026-114938) [1][2]</span></div>
-        <div class="code-line" data-line="14"><span class="line-content"></span></div>
-        <div class="code-line" data-line="15"><span class="line-content">□ Affected Products and Solutions</span></div>
-        <div class="code-line" data-line="16"><span class="line-content">Vulnerability / Product Name / Affected Version / Fixed Version</span></div>
-        <div class="code-line" data-line="17"><span class="line-content">CVE-2026-114938 / Oracle Java SE / 8u511b33-perf / 8u513 (1.8.0_513-b04)</span></div>
-        <div class="code-line" data-line="18"><span class="line-content">CVE-2026-114938 / Oracle Java SE / 17.0.21.0.3 / 17.0.21.1</span></div>
-        <div class="code-line" data-line="19"><span class="line-content">CVE-2026-114938 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1</span></div>
-        <div class="code-line" data-line="20"><span class="line-content">CVE-2026-114938 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1</span></div>
-        <div class="code-line" data-line="21"><span class="line-content">CVE-2026-114938 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1</span></div>
-        <div class="code-line" data-line="22"><span class="line-content">CVE-2026-114938 / Oracle GraalVM for JDK / 17.0.21.0.3 / 17.0.21.1</span></div>
-        <div class="code-line" data-line="23"><span class="line-content">CVE-2026-114938 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1</span></div>
-        <div class="code-line" data-line="24"><span class="line-content">CVE-2026-114938 / Oracle GraalVM Enterprise Edition / 21.3.20.0.3 / 21.3.20.1</span></div>
-        <div class="code-line" data-line="25"><span class="line-content">※ For OpenJDK-based distributions (Eclipse Temurin, Amazon Corretto, Azul Zulu, Microsoft OpenJDK, Red Hat OpenJDK, etc.), apply the patched version provided by each distribution</span></div>
-        <div class="code-line" data-line="26"><span class="line-content">※ Check the reference sites below and perform the update [1][3][4]</span></div>
-        <div class="code-line" data-line="27"><span class="line-content"></span></div>
-        <div class="code-line" data-line="28"><span class="line-content">□ Reference sites</span></div>
-        <div class="code-line" data-line="29"><span class="line-content">[1] https://www.oracle.com/security-alerts/cspunov2026.html</span></div>
-        <div class="code-line" data-line="30"><span class="line-content">[2] https://www.cve.org/CVERecord?id=CVE-2026-114938</span></div>
-        <div class="code-line" data-line="31"><span class="line-content">[3] https://www.oracle.com/java/technologies/javase/17-0-21-1-relnotes.html</span></div>
-        <div class="code-line" data-line="32"><span class="line-content">[4] https://docs.oracle.com/en/graalvm/release-calendar.html</span></div>
-        <div class="code-line" data-line="33"><span class="line-content"></span></div>
-        <div class="code-line" data-line="34"><span class="line-content">□ Questions and inquiries</span></div>
-        <div class="code-line" data-line="35"><span class="line-content">o Korea Internet &amp; Security Agency (KISA) Cyber Civil Center: Dial 118 without area code</span></div>
-        <div class="code-line" data-line="36"><span class="line-content"></span></div>
-        <div class="code-line" data-line="37"><span class="line-content">□ Written by: Vulnerability Management Center, Digital Threat Response Division</span></div>
+        <div class="code-line" data-line="13"><span class="line-content">o XML External Entity (XXE) Injection and SSRF Vulnerabilities in libxml2 of Oracle Java SE, Oracle JavaFX (CVE-2026-86144) [1][2]</span></div>
+        <div class="code-line" data-line="14"><span class="line-content">o Heap-based Buffer Overflow vulnerability occurring in Oracle Java SE Compiler (CVE-2026-114938) [1][3]</span></div>
+        <div class="code-line" data-line="15"><span class="line-content">o Information disclosure and data corruption vulnerability in JGSS of Oracle Java SE (CVE-2026-114939) [1][4]</span></div>
+        <div class="code-line" data-line="16"><span class="line-content">o Information disclosure and data corruption vulnerability in JSSE of Oracle Java SE (CVE-2026-114940) [1][5]</span></div>
+        <div class="code-line" data-line="17"><span class="line-content">o Denial of service and data corruption vulnerabilities in Compiler of Oracle Java SE (CVE-2026-114941) [1][6]</span></div>
+        <div class="code-line" data-line="18"><span class="line-content">o Denial of service and data corruption vulnerabilities in Libraries in Oracle Java SE (CVE-2026-114942) [1][7]</span></div>
+        <div class="code-line" data-line="19"><span class="line-content"></span></div>
+        <div class="code-line" data-line="20"><span class="line-content">□ Affected Products and Solutions</span></div>
+        <div class="code-line" data-line="21"><span class="line-content">Vulnerability / Product Name / Affected Version / Fixed Version</span></div>
+        <div class="code-line" data-line="22"><span class="line-content">CVE-2026-86144 / Oracle Java SE / 8u511b33 / 8u513 (1.8.0_513-b04)</span></div>
+        <div class="code-line" data-line="23"><span class="line-content">CVE-2026-86144 / Oracle JavaFX / 21.0.13 / 21.0.13.1</span></div>
+        <div class="code-line" data-line="24"><span class="line-content">CVE-2026-86144 / Oracle JavaFX / 25.0.5 / 25.0.5.1</span></div>
+        <div class="code-line" data-line="25"><span class="line-content">CVE-2026-86144 / Oracle JavaFX / 27.0.1 / 27.0.1.1</span></div>
+        <div class="code-line" data-line="26"><span class="line-content">CVE-2026-114938 / Oracle Java SE / 8u511b33-perf / 8u513-perf (1.8.0_513-perf-b4)</span></div>
+        <div class="code-line" data-line="27"><span class="line-content">CVE-2026-114938 / Oracle Java SE / 17.0.21.0.3 / 17.0.21.1</span></div>
+        <div class="code-line" data-line="28"><span class="line-content">CVE-2026-114938 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1</span></div>
+        <div class="code-line" data-line="29"><span class="line-content">CVE-2026-114938 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1</span></div>
+        <div class="code-line" data-line="30"><span class="line-content">CVE-2026-114938 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1</span></div>
+        <div class="code-line" data-line="31"><span class="line-content">CVE-2026-114938 / Oracle GraalVM for JDK / 17.0.21.0.3 / 17.0.21.1</span></div>
+        <div class="code-line" data-line="32"><span class="line-content">CVE-2026-114938 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1</span></div>
+        <div class="code-line" data-line="33"><span class="line-content">CVE-2026-114938 / Oracle GraalVM Enterprise Edition / 21.3.20.0.3 / 21.3.20.1</span></div>
+        <div class="code-line" data-line="34"><span class="line-content">CVE-2026-114939 / Oracle Java SE / 8u511b33 / 8u513 (1.8.0_513-b04)</span></div>
+        <div class="code-line" data-line="35"><span class="line-content">CVE-2026-114939 / Oracle Java SE / 8u511b33-perf / 8u513-perf (1.8.0_513-perf-b4)</span></div>
+        <div class="code-line" data-line="36"><span class="line-content">CVE-2026-114939 / Oracle Java SE / 11.0.33.0.3 / 11.0.33.1</span></div>
+        <div class="code-line" data-line="37"><span class="line-content">CVE-2026-114939 / Oracle Java SE / 17.0.21.0.3 / 17.0.21.1</span></div>
+        <div class="code-line" data-line="38"><span class="line-content">CVE-2026-114939 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1</span></div>
+        <div class="code-line" data-line="39"><span class="line-content">CVE-2026-114939 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1</span></div>
+        <div class="code-line" data-line="40"><span class="line-content">CVE-2026-114939 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1</span></div>
+        <div class="code-line" data-line="41"><span class="line-content">CVE-2026-114939 / Oracle GraalVM for JDK / 17.0.21.0.3 / 17.0.21.1</span></div>
+        <div class="code-line" data-line="42"><span class="line-content">CVE-2026-114939 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1</span></div>
+        <div class="code-line" data-line="43"><span class="line-content">CVE-2026-114939 / Oracle GraalVM Enterprise Edition / 21.3.20.0.3 / 21.3.20.1</span></div>
+        <div class="code-line" data-line="44"><span class="line-content">CVE-2026-114940 / Oracle Java SE / 8u511b33 / 8u513 (1.8.0_513-b04)</span></div>
+        <div class="code-line" data-line="45"><span class="line-content">CVE-2026-114940 / Oracle Java SE / 8u511b33-perf / 8u513-perf (1.8.0_513-perf-b4)</span></div>
+        <div class="code-line" data-line="46"><span class="line-content">CVE-2026-114940 / Oracle Java SE / 11.0.33.0.3 / 11.0.33.1</span></div>
+        <div class="code-line" data-line="47"><span class="line-content">CVE-2026-114940 / Oracle Java SE / 17.0.21.0.3 / 17.0.21.1</span></div>
+        <div class="code-line" data-line="48"><span class="line-content">CVE-2026-114940 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1</span></div>
+        <div class="code-line" data-line="49"><span class="line-content">CVE-2026-114940 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1</span></div>
+        <div class="code-line" data-line="50"><span class="line-content">CVE-2026-114940 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1</span></div>
+        <div class="code-line" data-line="51"><span class="line-content">CVE-2026-114940 / Oracle GraalVM for JDK / 17.0.21.0.3 / 17.0.21.1</span></div>
+        <div class="code-line" data-line="52"><span class="line-content">CVE-2026-114940 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1</span></div>
+        <div class="code-line" data-line="53"><span class="line-content">CVE-2026-114940 / Oracle GraalVM Enterprise Edition / 21.3.20.0.3 / 21.3.20.1</span></div>
+        <div class="code-line" data-line="54"><span class="line-content">CVE-2026-114941 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1</span></div>
+        <div class="code-line" data-line="55"><span class="line-content">CVE-2026-114941 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1</span></div>
+        <div class="code-line" data-line="56"><span class="line-content">CVE-2026-114941 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1</span></div>
+        <div class="code-line" data-line="57"><span class="line-content">CVE-2026-114941 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1</span></div>
+        <div class="code-line" data-line="58"><span class="line-content">CVE-2026-114942 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1</span></div>
+        <div class="code-line" data-line="59"><span class="line-content">CVE-2026-114942 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1</span></div>
+        <div class="code-line" data-line="60"><span class="line-content">CVE-2026-114942 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1</span></div>
+        <div class="code-line" data-line="61"><span class="line-content">CVE-2026-114942 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1</span></div>
+        <div class="code-line" data-line="62"><span class="line-content">※ OpenJDK-based distributions (Eclipse Temurin, Amazon Corretto, Azul Zulu, Microsoft OpenJDK, Red Hat OpenJDK, etc.) apply modified versions for each distribution. [8][9][10][11][12][13][14][15][16][17]</span></div>
+        <div class="code-line" data-line="63"><span class="line-content">※ Previous versions of the affected version may also be affected by the vulnerability, so it is recommended to update to the resolved version.</span></div>
+        <div class="code-line" data-line="64"><span class="line-content">※ Check the reference site below to perform updates [1]</span></div>
+        <div class="code-line" data-line="65"><span class="line-content"></span></div>
+        <div class="code-line" data-line="66"><span class="line-content">□ Reference sites</span></div>
+        <div class="code-line" data-line="67"><span class="line-content">[1] https://www.oracle.com/security-alerts/cspunov2026.html</span></div>
+        <div class="code-line" data-line="68"><span class="line-content">[2] https://nvd.nist.gov/vuln/detail/CVE-2026-86144</span></div>
+        <div class="code-line" data-line="69"><span class="line-content">[3] https://nvd.nist.gov/vuln/detail/CVE-2026-114938</span></div>
+        <div class="code-line" data-line="70"><span class="line-content">[4] https://nvd.nist.gov/vuln/detail/CVE-2026-114939</span></div>
+        <div class="code-line" data-line="71"><span class="line-content">[5] https://nvd.nist.gov/vuln/detail/CVE-2026-114940</span></div>
+        <div class="code-line" data-line="72"><span class="line-content">[6] https://nvd.nist.gov/vuln/detail/CVE-2026-114941</span></div>
+        <div class="code-line" data-line="73"><span class="line-content">[7] https://nvd.nist.gov/vuln/detail/CVE-2026-114942</span></div>
+        <div class="code-line" data-line="74"><span class="line-content"></span></div>
+        <div class="code-line" data-line="75"><span class="line-content">□ OpenJDK-based distribution security update reference site (CVE-2026-114938 etc.)</span></div>
+        <div class="code-line" data-line="76"><span class="line-content">[8] Amazon Corretto (17 series): https://github.com/corretto/corretto-17/blob/develop/CHANGELOG.md</span></div>
+        <div class="code-line" data-line="77"><span class="line-content">[9] Amazon Corretto (21 series): https://github.com/corretto/corretto-21/blob/develop/CHANGELOG.md</span></div>
+        <div class="code-line" data-line="78"><span class="line-content">[10] Amazon Corretto (25 series): https://github.com/corretto/corretto-25/blob/develop/CHANGELOG.md</span></div>
+        <div class="code-line" data-line="79"><span class="line-content">[11] Amazon Corretto (27 series): https://github.com/corretto/corretto-27/blob/develop/CHANGELOG.md</span></div>
+        <div class="code-line" data-line="80"><span class="line-content">[12] Azul Zulu : https://docs.azul.com/core/release-notes.html</span></div>
+        <div class="code-line" data-line="81"><span class="line-content">[13] Red Hat OpenJDK : https://access.redhat.com/security/vulnerabilities/RHSB-2026-018</span></div>
+        <div class="code-line" data-line="82"><span class="line-content">[14] Eclipse Temurin : https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell</span></div>
+        <div class="code-line" data-line="83"><span class="line-content">[15] Microsoft OpenJDK : https://devblogs.microsoft.com/java/java-openjdk-november-2026-critical-patch-update/</span></div>
+        <div class="code-line" data-line="84"><span class="line-content">[16] Alpine : https://gitlab.alpinelinux.org/alpine/aports/-/blob/master/community/openjdk17/APKBUILD</span></div>
+        <div class="code-line" data-line="85"><span class="line-content">[17] Ubuntu : https://ubuntu.com/security/CVE-2026-114938</span></div>
+        <div class="code-line" data-line="86"><span class="line-content"></span></div>
+        <div class="code-line" data-line="87"><span class="line-content">□ Java4Shell(CVE-2026-114938) Frequently Asked Questions (FAQ) for Vulnerability Response</span></div>
+        <div class="code-line" data-line="88"><span class="line-content"></span></div>
+        <div class="code-line" data-line="89"><span class="line-content">[Q1] What vulnerability is Java4Shell?</span></div>
+        <div class="code-line" data-line="90"><span class="line-content">[A1] A vulnerability that may cause memory corruption when Java decodes Base64 data. An affected environment could cause a service outage or allow an attacker to remotely execute code without authentication.</span></div>
+        <div class="code-line" data-line="91"><span class="line-content"></span></div>
+        <div class="code-line" data-line="92"><span class="line-content">[Q2] Do I need to check versions lower than the ones in the notice?</span></div>
+        <div class="code-line" data-line="93"><span class="line-content">[A2] Yes. Previous versions of the same family may also be affected. For example, Red Hat OpenJDK 17 series 17.0.6 Since it is subject to inspection, 17.0.11 If you are using , make sure the security patches have been applied to the packages you installed.</span></div>
+        <div class="code-line" data-line="94"><span class="line-content"></span></div>
+        <div class="code-line" data-line="95"><span class="line-content">[Q3] Do I also need to update Java 8 or Java 11?</span></div>
+        <div class="code-line" data-line="96"><span class="line-content">[A3] CVE-2026-114938 Only regular Java 8 and Java 11 are not affected by this vulnerability. The exception is Oracle Java 8 Enterprise Performance Pack, which has -perf in the version name. If you are using 8u511b33-perf, update to 8u513-perf.</span></div>
+        <div class="code-line" data-line="97"><span class="line-content"></span></div>
+        <div class="code-line" data-line="98"><span class="line-content">[Q4] What should I do about Java 7, 9, and 16 that are not notified?</span></div>
+        <div class="code-line" data-line="99"><span class="line-content">[A4] This notice does not specify whether this version will be affected. Check with the vendor of the Java distribution you are using, and if the security support for the version has ended, check compatibility and switch to a supported version.</span></div>
+        <div class="code-line" data-line="100"><span class="line-content"></span></div>
+        <div class="code-line" data-line="101"><span class="line-content">[Q5] Which version should I update Oracle Java SE and GraalVM to?</span></div>
+        <div class="code-line" data-line="102"><span class="line-content">[A5] The resolved versions by product and series are as follows.</span></div>
+        <div class="code-line" data-line="103"><span class="line-content">Oracle Java 8 Enterprise Performance Pack → 8u513-perf</span></div>
+        <div class="code-line" data-line="104"><span class="line-content">Oracle Java SE 17 or Oracle GraalVM for JDK 17 → 17.0.21.1</span></div>
+        <div class="code-line" data-line="105"><span class="line-content">Oracle Java SE 21 or Oracle GraalVM for JDK 21 → 21.0.13.1</span></div>
+        <div class="code-line" data-line="106"><span class="line-content">Oracle Java SE 25 → 25.0.5.1</span></div>
+        <div class="code-line" data-line="107"><span class="line-content">Oracle Java SE 27 → 27.0.1.1</span></div>
+        <div class="code-line" data-line="108"><span class="line-content">Oracle GraalVM Enterprise Edition 21.3 → 21.3.20.1</span></div>
+        <div class="code-line" data-line="109"><span class="line-content"></span></div>
+        <div class="code-line" data-line="110"><span class="line-content">[Q6] Where do I get updates for Oracle Java and OpenJDK?</span></div>
+        <div class="code-line" data-line="111"><span class="line-content">[A6] Download Oracle Java from Oracle&#x27;s official download page and OpenJDK from the official distribution site of the distribution you are using. Information on distributions such as Red Hat, Eclipse Temurin, Amazon Corretto, and Alpine can be found in this notice at the ‘OpenJDK-based distribution security update reference site’. [8]~[17]You can check it here.</span></div>
+        <div class="code-line" data-line="112"><span class="line-content"></span></div>
+        <div class="code-line" data-line="113"><span class="line-content">[Q7] Can I just check java -version on the server?</span></div>
+        <div class="code-line" data-line="114"><span class="line-content">[A7] java -version shows the version of Java currently running in the command window. Your service or container may use a separate Java, so check the actual execution path and full version. After patching, restart the service or redeploy the container and make sure it runs with the resolved version.</span></div>
+        <div class="code-line" data-line="115"><span class="line-content"></span></div>
+        <div class="code-line" data-line="116"><span class="line-content">[Q8] What CPU environments are affected?</span></div>
+        <div class="code-line" data-line="117"><span class="line-content">[A8] The environment confirmed so far is an x86-64 CPU that supports AVX-512 VBMI instructions, so it is only affected if both the vulnerable version and the corresponding CPU environment are satisfied.</span></div>
+        <div class="code-line" data-line="118"><span class="line-content"></span></div>
+        <div class="code-line" data-line="119"><span class="line-content">[Q9] What should I do about Java embedded in network equipment or commercial solutions?</span></div>
+        <div class="code-line" data-line="120"><span class="line-content">[A9] Please inform the manufacturer or maintenance company of the product name, model name, firmware or software version to check whether it is affected. For affected products, apply patches or firmware updates provided by the manufacturer.</span></div>
+        <div class="code-line" data-line="121"><span class="line-content"></span></div>
+        <div class="code-line" data-line="122"><span class="line-content">[Q10] Are there any temporary measures if it is difficult to update immediately?</span></div>
+        <div class="code-line" data-line="123"><span class="line-content">[A10] In Red Hat OpenJDK and Eclipse Temurin, weak optimizations can be turned off by adding -XX:-UseBASE64Intrinsics to the JVM startup options and then restarting the corresponding Java service. Instructions for the distribution you are using [13], [14]Please take temporary action accordingly and update to the resolved version as soon as possible.</span></div>
+        <div class="code-line" data-line="124"><span class="line-content"></span></div>
+        <div class="code-line" data-line="125"><span class="line-content">□ Questions and inquiries</span></div>
+        <div class="code-line" data-line="126"><span class="line-content">o Korea Internet &amp; Security Agency Cyber ​​Complaint Center: 118 without area code</span></div>
+        <div class="code-line" data-line="127"><span class="line-content"></span></div>
+        <div class="code-line" data-line="128"><span class="line-content">□ Written by: Digital Threat Response Headquarters Vulnerability Management Center</span></div>
+        <div class="code-line" data-line="129"><span class="line-content"></span></div>
+        <div class="code-line" data-line="130"><span class="line-content">□ Edit history</span></div>
+        <div class="code-line" data-line="131"><span class="line-content">o (2026.11.18) first published</span></div>
+        <div class="code-line" data-line="132"><span class="line-content">o (2026.11.18) CVE-2026-86144, CVE-2026-114939, CVE-2026-114940, CVE-2026-114941, CVE-2026-114942 addition, CVE-2026-114938 Description supplement</span></div>
+        <div class="code-line" data-line="133"><span class="line-content">o (2026.11.18) CVE-2026-114938, CVE-2026-114939, CVE-2026-114940 Fixed version, added notice of impact on previous version</span></div>
+        <div class="code-line" data-line="134"><span class="line-content">o (2026.11.18) OpenJDK-based distribution security update reference site added</span></div>
+        <div class="code-line" data-line="135"><span class="line-content">o (2026.11.19) OpenJDK-based distribution security update reference site (Eclipse Temurin, Microsoft OpenJDK, Alpine, Ubuntu) added</span></div>
+        <div class="code-line" data-line="136"><span class="line-content">o (2026.11.19) Add frequently asked questions (FAQ)</span></div>
+        <div class="code-line" data-line="137"><span class="line-content">o (2026.11.20) Frequently Asked Questions (FAQ) A3, A8 Supplementary explanation</span></div>
       </div>
+      <section class="notice-attachments notice-history" aria-labelledby="notice-history-title">
+        <h2 id="notice-history-title">Change detection history</h2>
+        <p>These are the times this service detected source changes, not KISA&#x27;s actual edit times. Only changes observed after monitoring began are recorded.</p>
+        <ul>
+          <li><time datetime="2026-12-20T20:35:17.147000Z">2026-12-21 05:35:17 KST</time> · Source content change detected</li>
+        </ul>
+      </section>
     </article>
   </main>
   <script src="../../../assets/app.js" defer></script>

@@ -14,8 +14,8 @@
   "source_expected_title": "WordPress 제품 보안 업데이트 권고",
   "source_published_date": "2026-09-23",
   "source_body_sha256": "1ddd9fbbc1a8621aeaade997390f5228626e1d7d9e6cb4ea14603aeee7eb5b9c",
-  "source_body_checked_at": "2026-12-13T07:57:12.405Z",
-  "source_body_verified_at": "2026-12-13T07:57:12.405Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "1ddd9fbbc1a8621aeaade997390f5228626e1d7d9e6cb4ea14603aeee7eb5b9c",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-13T07:57:12.405Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "2b018b1f7f9446368339e37c83040cf692c066c425217f87ecec3d5731341ccf",
   "source_revision_baseline_body_sha256": "1ddd9fbbc1a8621aeaade997390f5228626e1d7d9e6cb4ea14603aeee7eb5b9c",
-  "source_observed_content_sha256": "2b018b1f7f9446368339e37c83040cf692c066c425217f87ecec3d5731341ccf"
+  "source_observed_content_sha256": "2b018b1f7f9446368339e37c83040cf692c066c425217f87ecec3d5731341ccf",
+  "source_archive_only": true,
+  "source_identity_verified_for": "e05e8120069ab3057c373fa96ee07ce390c0bb47f4b002bad742e9cef6bca2dd"
 }

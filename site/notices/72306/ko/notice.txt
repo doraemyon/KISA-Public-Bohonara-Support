@@ -10,7 +10,7 @@ o Vates社는 자사 제품에서 발생하는 취약점을 해결한 보안 업
 o 영향을 받는 버전을 사용 중인 사용자는 해결 방안에 따라 최신 버전으로 업데이트 권고
 
 □ 설명
-o Xen Orchestra에서 발생하는 Improper Authentication 취약점(VSA-2026-062) [1]
+o Xen Orchestra에서 발생하는 Improper Authentication 취약점 [1]
 
 □ 영향을 받는 제품 및 해결 방안
 제품명 / 영향받는 버전 / 해결 버전

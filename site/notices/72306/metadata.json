@@ -8,10 +8,37 @@
   "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2633,
   "source_verified_at": "2026-12-04T01:06:28Z",
   "source_status": "active",
   "source_expected_title": "Vates 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-13",
-  "source_body_sha256": "c992af4a8d4db2b2f36d6e9b05dd010bb6f4dde182f655c0fdc46f88391dcb26"
+  "source_body_sha256": "076f4251853cc3b8eb252977579389cc32912a83cb5ba0b8cc95a252078f6201",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:37:50.789Z",
+  "source_body_verified_at": "2026-12-20T20:37:50.789Z",
+  "source_current_body_sha256": "076f4251853cc3b8eb252977579389cc32912a83cb5ba0b8cc95a252078f6201",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "b2d356c7a88a4f4b21d49440dcc5ea5c8a674e8f9c87ea55dba95c43bc854e75",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "cecaeaea40ca95005d85eab863151987a6bf98cc14479bbe3e558b61e30b77d7",
+  "source_revision_baseline_body_sha256": "076f4251853cc3b8eb252977579389cc32912a83cb5ba0b8cc95a252078f6201",
+  "source_observed_content_sha256": "cecaeaea40ca95005d85eab863151987a6bf98cc14479bbe3e558b61e30b77d7",
+  "source_refresh_required": false,
+  "source_images": [],
+  "source_body_format": "html-text",
+  "revision_history": [
+    {
+      "observed_at": "2026-12-20T20:35:17.147Z",
+      "before_sha256": "df777e7c6237b9cc5aeeba3b92a383480e373361aeb46733a1ca10f9e9e41e0d",
+      "after_sha256": "cecaeaea40ca95005d85eab863151987a6bf98cc14479bbe3e558b61e30b77d7",
+      "before_body_sha256": "c992af4a8d4db2b2f36d6e9b05dd010bb6f4dde182f655c0fdc46f88391dcb26",
+      "after_body_sha256": "076f4251853cc3b8eb252977579389cc32912a83cb5ba0b8cc95a252078f6201",
+      "notify_eligible": false,
+      "published_at": "2026-12-20T20:37:50.789Z"
+    }
+  ],
+  "source_restored_at": "2026-12-20T20:37:50.789Z",
+  "board_number": 2633
 }

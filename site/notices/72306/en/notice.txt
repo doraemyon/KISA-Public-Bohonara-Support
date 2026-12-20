@@ -10,7 +10,7 @@ o Vates announces security update that addresses vulnerabilities in its products
 o Users using the affected version are advised to update to the latest version as per the resolution.
 
 □ Description
-o Improper Authentication Vulnerability in Xen Orchestra (VSA-2026-062) [1]
+o Improper Authentication vulnerability occurring in Xen Orchestra [1]
 
 □ Affected Products and Solutions
 Product Name / Affected Version / Fixed Version

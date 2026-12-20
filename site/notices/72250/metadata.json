@@ -14,8 +14,8 @@
   "source_expected_title": "Samba 제품 보안 업데이트 권고",
   "source_published_date": "2026-10-29",
   "source_body_sha256": "142810119314e4ebd444344d6a792b296cd4c4bc3ec7eaaca8c2e30f1c261d04",
-  "source_body_checked_at": "2026-12-19T14:57:46.041Z",
-  "source_body_verified_at": "2026-12-19T14:57:46.041Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "142810119314e4ebd444344d6a792b296cd4c4bc3ec7eaaca8c2e30f1c261d04",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-19T14:57:46.041Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "b3876e213f84779a03af25e3ab252ff6ea4ab95e4b6414234be0192d1f7c0c79",
   "source_revision_baseline_body_sha256": "142810119314e4ebd444344d6a792b296cd4c4bc3ec7eaaca8c2e30f1c261d04",
-  "source_observed_content_sha256": "b3876e213f84779a03af25e3ab252ff6ea4ab95e4b6414234be0192d1f7c0c79"
+  "source_observed_content_sha256": "b3876e213f84779a03af25e3ab252ff6ea4ab95e4b6414234be0192d1f7c0c79",
+  "source_archive_only": true,
+  "source_identity_verified_for": "613eb7217ab24c7f9ecac1e491259737cb64f9004d03c1f76207c79364a27b4d"
 }

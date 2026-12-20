@@ -13,8 +13,8 @@
   "source_expected_title": "Jenkins 제품 보안 업데이트 권고",
   "source_published_date": "2026-12-01",
   "source_body_sha256": "5f0518d2cbd61ae48ed4547e80e92534e72b0c678c50b5bb869581a82facd2a4",
-  "source_body_checked_at": "2026-12-15T13:53:00.300Z",
-  "source_body_verified_at": "2026-12-15T13:53:00.300Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "5f0518d2cbd61ae48ed4547e80e92534e72b0c678c50b5bb869581a82facd2a4",
   "source_verification_pending": false,
   "source_identity_verified_for": "e6b7eeb3c996ae3b7322876bd5f1d5c6a7942ec9490b56e2e7dfc0be2012721e",
@@ -37,5 +37,6 @@
   ],
   "source_restored_at": "2026-12-12T18:32:57.031Z",
   "board_number": 2660,
-  "source_revision_baseline_body_sha256": "5f0518d2cbd61ae48ed4547e80e92534e72b0c678c50b5bb869581a82facd2a4"
+  "source_revision_baseline_body_sha256": "5f0518d2cbd61ae48ed4547e80e92534e72b0c678c50b5bb869581a82facd2a4",
+  "source_archive_only": true
 }

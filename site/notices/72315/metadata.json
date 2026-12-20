@@ -13,5 +13,17 @@
   "source_status": "active",
   "source_expected_title": "Oracle 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-19",
-  "source_body_sha256": "7ae6dea4f8cad7c7693bae374aca9eefeaae90605c94667e4bb32df0531e0e0b"
+  "source_body_sha256": "7ae6dea4f8cad7c7693bae374aca9eefeaae90605c94667e4bb32df0531e0e0b",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
+  "source_current_body_sha256": "7ae6dea4f8cad7c7693bae374aca9eefeaae90605c94667e4bb32df0531e0e0b",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "2f65192fad28dba8eee3291e3e057e7ca7a49f498f4cd160f1dcffc8849d72cc",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "b68d898928f1b392ceb0637838c10ab090f6f3d3f49a4b00c6a2191a44097afe",
+  "source_revision_baseline_body_sha256": "7ae6dea4f8cad7c7693bae374aca9eefeaae90605c94667e4bb32df0531e0e0b",
+  "source_observed_content_sha256": "b68d898928f1b392ceb0637838c10ab090f6f3d3f49a4b00c6a2191a44097afe"
 }

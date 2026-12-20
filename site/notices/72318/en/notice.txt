@@ -5,30 +5,29 @@ Summary:
 Today, we will spread the contents of the KISA notice "PHP Product Security Update Advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
 
 Body:
-PHP Product Security Update Advisory
 □ Overview
-o The PHP Group announces a security update that addresses vulnerabilities in its products. [1][2][3][4]
-o Users running affected versions are advised to update to the latest version according to the workaround.
+o The PHP Group releases security updates that address vulnerabilities in its products [1][2][3][4]
+o Users using the affected version are advised to update to the latest version as per the resolution.
 
 □ Description
-o Improper Input Validation and Deserialization of Untrusted Data vulnerabilities in PHP (CVE-2026-115560) [1][5]
-o Time-of-check Time-of-use (TOCTOU) Race Condition and Improper Synchronization Vulnerabilities in PHP (CVE-2026-126714) [1][6]
-o Use-After-Free and Incomplete Cleanup Vulnerabilities in PHP (CVE-2026-129182) [1][7]
-o HTTP Request Smuggling and Always-Incorrect Control Flow Implementation vulnerabilities in PHP (CVE-2026-129289) [1][8]
-o Use-After-Free Vulnerability in PHP (CVE-2026-129474) [1][9]
-o Use-After-Free and Incomplete Cleanup Vulnerabilities in PHP (CVE-2026-129481) [1][10]
-o Use-After-Free and Incomplete Cleanup Vulnerabilities in PHP (CVE-2026-129496) [1][11]
-o Uncontrolled Resource Consumption and Inefficient Algorithmic Complexity vulnerabilities in PHP (CVE-2026-127960) [1][12]
+o Improper Input Validation, Deserialization of Untrusted Data vulnerabilities occurring in PHP (CVE-2026-115560) [1][5]
+o Time-of-check Time-of-use (TOCTOU) Race Condition, Improper Synchronization vulnerability that occurs in PHP (CVE-2026-126714) [1][6]
+o Use After Free, Incomplete Cleanup vulnerabilities occurring in PHP (CVE-2026-129182) [1][7]
+o HTTP Request Smuggling, Always-Incorrect Control Flow Implementation vulnerabilities occurring in PHP (CVE-2026-129289) [1][8]
+o Use After Free Vulnerability in PHP (CVE-2026-129474) [1][9]
+o Use After Free, Incomplete Cleanup vulnerabilities occurring in PHP (CVE-2026-129481) [1][10]
+o Use After Free, Incomplete Cleanup vulnerabilities occurring in PHP (CVE-2026-129496) [1][11]
+o Uncontrolled Resource Consumption, Inefficient Algorithmic Complexity vulnerabilities occurring in PHP (CVE-2026-127960) [1][12]
 o Cleartext Transmission of Sensitive Information vulnerability in PHP (CVE-2026-128064) [1][13]
-o Improper Verification of Cryptographic Signature and Algorithm Downgrade Vulnerabilities in PHP (CVE-2026-128090) [1][14]
-o Use-After-Free Vulnerability in PHP (CVE-2026-129291) [1][15]
-o Cross-Site Scripting Vulnerability in PHP (CVE-2026-129292) [1][16]
-o Integer Overflow or Wraparound, Unchecked Return Value vulnerabilities in PHP (CVE-2026-129438) [1][17]
-o Double Free and Use-After-Free Vulnerabilities in PHP (CVE-2026-129501) [1][18]
-o Use-After-Free Vulnerability in PHP (CVE-2026-129506) [1][19]
-o Out-of-bounds Read, Out-of-bounds Write, and Use of Out-of-range Pointer Offset vulnerabilities in PHP (CVE-2026-129538) [1][20]
-o Out-of-bounds Read and Use of Uninitialized Resource vulnerabilities in PHP (CVE-2026-15353) [1][21]
-o Integer Overflow or Wraparound Vulnerability in PHP (CVE-2026-48841) [1][22]
+o Improper Verification of Cryptographic Signature, Algorithm Downgrade vulnerability occurring in PHP (CVE-2026-128090) [1][14]
+o Use After Free Vulnerability in PHP (CVE-2026-129291) [1][15]
+o Cross-site scripting vulnerability occurring in PHP (CVE-2026-129292) [1][16]
+o Integer Overflow or Wraparound, Unchecked Return Value vulnerabilities that occur in PHP (CVE-2026-129438) [1][17]
+o Double Free, Use After Free Vulnerabilities in PHP (CVE-2026-129501) [1][18]
+o Use After Free Vulnerability in PHP (CVE-2026-129506) [1][19]
+o Out-of-bounds Read, Out-of-bounds Write, Use of Out-of-range Pointer Offset vulnerabilities occurring in PHP (CVE-2026-129538) [1][20]
+o Out-of-bounds Read, Use of Uninitialized Resource vulnerability in PHP (CVE-2026-15353) [1][21]
+o Integer Overflow or Wraparound vulnerability occurring in PHP (CVE-2026-48841) [1][22]
 
 □ Affected Products and Solutions
 Vulnerability / Product Name / Affected Version / Fixed Version
@@ -89,10 +88,10 @@ CVE-2026-15353 / PHP 8.3 / Below 8.3.37 / 8.3.37 or later
 CVE-2026-15353 / PHP 8.4 / Below 8.4.28 / 8.4.28 or later
 CVE-2026-15353 / PHP 8.5 / Below 8.5.13 / 8.5.13 or later
 CVE-2026-48841 / PHP 8.5 / Below 8.5.13 / 8.5.13 or later
-※ PHP 8.1 For versions earlier than this, official security support has ended, and it is recommended to upgrade to a supported version. [1]
-※ PHP 7.4, 8.0, 8.1 Since the versions may vary depending on the vendor's resolution version and temporary mitigation measures, it is recommended to take action after checking the vendor's security recommendations.
-※ PHP 8.2 is 2026.12.31. PHP as security support is scheduled to end 8.3 Recommendation to switch to [4]
-※ Perform updates by referring to the sites listed below. [1]
+※ PHP 8.1 Official security support for the following versions has ended, so upgrading to a supported version is recommended. [1]
+※ PHP 7.4, 8.0, 8.1 Since the resolution version and temporary mitigation measures may differ depending on the vendor, check the vendor's security advisory and recommend action.
+※ PHP 8.2 Is 2026.12.31. PHP due to end of security support 8.3 Recommend to switch to above [4]
+※ Check the reference site below to perform updates [1][2][3][4]
 
 □ Reference sites
 [1] https://www.php.net/archive/2026.php#2026-11-19-4
@@ -119,6 +118,6 @@ CVE-2026-48841 / PHP 8.5 / Below 8.5.13 / 8.5.13 or later
 [22] https://github.com/uriparser/uriparser/blob/uriparser-1.0.3/ChangeLog
 
 □ Questions and inquiries
-o Korea Internet & Security Agency Cyber Complaint Center: 118 (no area code needed)
+o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
 
-□ Prepared by: Vulnerability Management Center, Digital Threat Response Headquarters
+□ Written by: Digital Threat Response Headquarters Vulnerability Management Center

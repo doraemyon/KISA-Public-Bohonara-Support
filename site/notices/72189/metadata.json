@@ -14,13 +14,20 @@
   "source_expected_title": "추석 명절 대비 기업 보안점검·모니터링 강화",
   "source_published_date": "2026-09-17",
   "source_body_sha256": "95043141ddf5152e88f210b2271d5454f21d047ff40725b5c9f911906761f1d1",
-  "source_body_checked_at": "2026-12-12T18:52:18.705Z",
-  "source_body_verified_at": "2026-12-12T18:52:18.705Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "95043141ddf5152e88f210b2271d5454f21d047ff40725b5c9f911906761f1d1",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-12T18:52:18.705Z",
   "source_revision_baseline_version": 1,
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "c2c16c92f1e20cbace11b484fe6b3e4e3e968d4f65dbfc0de562f5776dbb84c5",
-  "source_observed_content_sha256": "c2c16c92f1e20cbace11b484fe6b3e4e3e968d4f65dbfc0de562f5776dbb84c5"
+  "source_observed_content_sha256": "c2c16c92f1e20cbace11b484fe6b3e4e3e968d4f65dbfc0de562f5776dbb84c5",
+  "source_archive_only": true,
+  "source_identity_verified_for": "121942b562eb57ecc671024fcf2d88116b5eb0e696dbeb3928c91f0b1799d5bc",
+  "source_revision_baseline_body_sha256": "95043141ddf5152e88f210b2271d5454f21d047ff40725b5c9f911906761f1d1",
+  "source_images": [
+    "https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=path%3D2026%2F09%2F%26physical%3D202609170955454a5ef39e-f469-4bad-a603-cebff7b732ab.png%26contentType%3Dimage%2Fpng",
+    "https://www.boho.or.kr/utl/web/imageSrc.do?urlEncrypt=path%3D2026%2F09%2F%26physical%3D2026091709560702eed6d5-f639-46c4-b31d-f88e9df86f64.png%26contentType%3Dimage%2Fpng"
+  ]
 }

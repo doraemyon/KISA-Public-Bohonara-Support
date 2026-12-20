@@ -13,5 +13,17 @@
   "source_status": "active",
   "source_expected_title": "Git 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-16",
-  "source_body_sha256": "b7caeb1372c6d9fb215911d563266fbe3c915bf964bbba69420742b71e2e6e8f"
+  "source_body_sha256": "b7caeb1372c6d9fb215911d563266fbe3c915bf964bbba69420742b71e2e6e8f",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
+  "source_current_body_sha256": "b7caeb1372c6d9fb215911d563266fbe3c915bf964bbba69420742b71e2e6e8f",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "e2e01ad73848e1e80f6aef5f264ff20cca5aa030a2bd5a7c1a19d77db2b9966e",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "8a06b9976971f1783777a5771ca49222e0393383f06172f5378122294ade02fd",
+  "source_revision_baseline_body_sha256": "b7caeb1372c6d9fb215911d563266fbe3c915bf964bbba69420742b71e2e6e8f",
+  "source_observed_content_sha256": "8a06b9976971f1783777a5771ca49222e0393383f06172f5378122294ade02fd"
 }

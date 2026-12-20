@@ -13,5 +13,17 @@
   "source_status": "active",
   "source_expected_title": "React 서버 컴포넌트 보안 업데이트 권고",
   "source_published_date": "2026-11-12",
-  "source_body_sha256": "53f68b4437835270facfadfa1f773b10f89fab07532644bf8fd53d32f508f8f8"
+  "source_body_sha256": "53f68b4437835270facfadfa1f773b10f89fab07532644bf8fd53d32f508f8f8",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
+  "source_current_body_sha256": "53f68b4437835270facfadfa1f773b10f89fab07532644bf8fd53d32f508f8f8",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "23b841c6166529f7954c58e962b88ee6d29e8c3ca8d915765e404b1df8c260b5",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "16205269e2b7d9a41319de91c9c2764d29a65269f37b84178e32167c030f299b",
+  "source_revision_baseline_body_sha256": "53f68b4437835270facfadfa1f773b10f89fab07532644bf8fd53d32f508f8f8",
+  "source_observed_content_sha256": "16205269e2b7d9a41319de91c9c2764d29a65269f37b84178e32167c030f299b"
 }

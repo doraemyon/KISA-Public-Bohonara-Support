@@ -14,8 +14,8 @@
   "source_expected_title": "Apache 제품 보안 업데이트 권고",
   "source_published_date": "2026-09-30",
   "source_body_sha256": "d56a6233ec8cde417f9a0eff331da8e09bb08fbca1d74ec4465b992eb2b7f56d",
-  "source_body_checked_at": "2026-12-13T07:57:12.405Z",
-  "source_body_verified_at": "2026-12-13T07:57:12.405Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "d56a6233ec8cde417f9a0eff331da8e09bb08fbca1d74ec4465b992eb2b7f56d",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-13T07:57:12.405Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "6fef3895c58b8678b13f6bb518d693c9941621acba2fe51d245415d7fca405ce",
   "source_revision_baseline_body_sha256": "d56a6233ec8cde417f9a0eff331da8e09bb08fbca1d74ec4465b992eb2b7f56d",
-  "source_observed_content_sha256": "6fef3895c58b8678b13f6bb518d693c9941621acba2fe51d245415d7fca405ce"
+  "source_observed_content_sha256": "6fef3895c58b8678b13f6bb518d693c9941621acba2fe51d245415d7fca405ce",
+  "source_archive_only": true,
+  "source_identity_verified_for": "4ef2af2854ca7e8bee53674578c1ebc9f812357f769faaea468c67c4e11bfb53"
 }

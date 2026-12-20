@@ -14,8 +14,8 @@
   "source_expected_title": "PHP 제품 보안 업데이트 권고",
   "source_published_date": "2026-10-21",
   "source_body_sha256": "0437c628226f588074077aac6d71ed0a7863659b76acec2f57b0f84f7940ba24",
-  "source_body_checked_at": "2026-12-19T02:45:24.041Z",
-  "source_body_verified_at": "2026-12-19T02:45:24.041Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "0437c628226f588074077aac6d71ed0a7863659b76acec2f57b0f84f7940ba24",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-19T02:45:24.041Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "7d5c739ca3f894589a285790718c13cb5840cb5e84cbd39a310fc26bde8e0456",
   "source_revision_baseline_body_sha256": "0437c628226f588074077aac6d71ed0a7863659b76acec2f57b0f84f7940ba24",
-  "source_observed_content_sha256": "7d5c739ca3f894589a285790718c13cb5840cb5e84cbd39a310fc26bde8e0456"
+  "source_observed_content_sha256": "7d5c739ca3f894589a285790718c13cb5840cb5e84cbd39a310fc26bde8e0456",
+  "source_archive_only": true,
+  "source_identity_verified_for": "46d2cc42f7651fa7f28413a23d6c6718626a6bbe45458c2d438207cdce2cb890"
 }

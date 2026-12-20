@@ -10,11 +10,20 @@ o Oracle社는 자사 제품에서 발생하는 취약점을 해결한 보안 �
 o 영향을 받는 버전을 사용 중인 사용자는 해결 방안에 따라 최신 버전으로 업데이트 권고
 
 □ 설명
-o OpenJDK의 Base64 디코더에서 발생하는 Out-of-bounds Write 취약점(CVE-2026-114938) [1][2]
+o Oracle Java SE, Oracle JavaFX의 libxml2에서 발생하는 XML 외부 엔티티(XXE) 주입 및 SSRF 취약점(CVE-2026-86144) [1][2]
+o Oracle Java SE의 Compiler에서 발생하는 Heap-based Buffer Overflow 취약점(CVE-2026-114938) [1][3]
+o Oracle Java SE의 JGSS에서 발생하는 정보 노출 및 데이터 변조 취약점(CVE-2026-114939) [1][4]
+o Oracle Java SE의 JSSE에서 발생하는 정보 노출 및 데이터 변조 취약점(CVE-2026-114940) [1][5]
+o Oracle Java SE의 Compiler에서 발생하는 서비스 거부 및 데이터 변조 취약점(CVE-2026-114941) [1][6]
+o Oracle Java SE의 Libraries에서 발생하는 서비스 거부 및 데이터 변조 취약점(CVE-2026-114942) [1][7]
 
 □ 영향을 받는 제품 및 해결 방안
 취약점 / 제품명 / 영향받는 버전 / 해결 버전
-CVE-2026-114938 / Oracle Java SE / 8u511b33-perf / 8u513 (1.8.0_513-b04)
+CVE-2026-86144 / Oracle Java SE / 8u511b33 / 8u513 (1.8.0_513-b04)
+CVE-2026-86144 / Oracle JavaFX / 21.0.13 / 21.0.13.1
+CVE-2026-86144 / Oracle JavaFX / 25.0.5 / 25.0.5.1
+CVE-2026-86144 / Oracle JavaFX / 27.0.1 / 27.0.1.1
+CVE-2026-114938 / Oracle Java SE / 8u511b33-perf / 8u513-perf (1.8.0_513-perf-b4)
 CVE-2026-114938 / Oracle Java SE / 17.0.21.0.3 / 17.0.21.1
 CVE-2026-114938 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1
 CVE-2026-114938 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1
@@ -22,16 +31,107 @@ CVE-2026-114938 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1
 CVE-2026-114938 / Oracle GraalVM for JDK / 17.0.21.0.3 / 17.0.21.1
 CVE-2026-114938 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1
 CVE-2026-114938 / Oracle GraalVM Enterprise Edition / 21.3.20.0.3 / 21.3.20.1
-※ OpenJDK 기반 배포판(Eclipse Temurin, Amazon Corretto, Azul Zulu, Microsoft OpenJDK, Red Hat OpenJDK 등)은 배포판별 수정 버전 적용
-※ 하단의 참고 사이트를 확인하여 업데이트 수행 [1][3][4]
+CVE-2026-114939 / Oracle Java SE / 8u511b33 / 8u513 (1.8.0_513-b04)
+CVE-2026-114939 / Oracle Java SE / 8u511b33-perf / 8u513-perf (1.8.0_513-perf-b4)
+CVE-2026-114939 / Oracle Java SE / 11.0.33.0.3 / 11.0.33.1
+CVE-2026-114939 / Oracle Java SE / 17.0.21.0.3 / 17.0.21.1
+CVE-2026-114939 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114939 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1
+CVE-2026-114939 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1
+CVE-2026-114939 / Oracle GraalVM for JDK / 17.0.21.0.3 / 17.0.21.1
+CVE-2026-114939 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114939 / Oracle GraalVM Enterprise Edition / 21.3.20.0.3 / 21.3.20.1
+CVE-2026-114940 / Oracle Java SE / 8u511b33 / 8u513 (1.8.0_513-b04)
+CVE-2026-114940 / Oracle Java SE / 8u511b33-perf / 8u513-perf (1.8.0_513-perf-b4)
+CVE-2026-114940 / Oracle Java SE / 11.0.33.0.3 / 11.0.33.1
+CVE-2026-114940 / Oracle Java SE / 17.0.21.0.3 / 17.0.21.1
+CVE-2026-114940 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114940 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1
+CVE-2026-114940 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1
+CVE-2026-114940 / Oracle GraalVM for JDK / 17.0.21.0.3 / 17.0.21.1
+CVE-2026-114940 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114940 / Oracle GraalVM Enterprise Edition / 21.3.20.0.3 / 21.3.20.1
+CVE-2026-114941 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114941 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1
+CVE-2026-114941 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1
+CVE-2026-114941 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114942 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114942 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1
+CVE-2026-114942 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1
+CVE-2026-114942 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1
+※ OpenJDK 기반 배포판(Eclipse Temurin, Amazon Corretto, Azul Zulu, Microsoft OpenJDK, Red Hat OpenJDK 등)은 배포판별 수정 버전 적용 [8][9][10][11][12][13][14][15][16][17]
+※ 영향받는 버전의 이전 버전 또한 취약점 영향이 있을 수 있어, 해결된 버전으로 업데이트 권고
+※ 하단의 참고 사이트를 확인하여 업데이트 수행 [1]
 
 □ 참고사이트
 [1] https://www.oracle.com/security-alerts/cspunov2026.html
-[2] https://www.cve.org/CVERecord?id=CVE-2026-114938
-[3] https://www.oracle.com/java/technologies/javase/17-0-21-1-relnotes.html
-[4] https://docs.oracle.com/en/graalvm/release-calendar.html
+[2] https://nvd.nist.gov/vuln/detail/CVE-2026-86144
+[3] https://nvd.nist.gov/vuln/detail/CVE-2026-114938
+[4] https://nvd.nist.gov/vuln/detail/CVE-2026-114939
+[5] https://nvd.nist.gov/vuln/detail/CVE-2026-114940
+[6] https://nvd.nist.gov/vuln/detail/CVE-2026-114941
+[7] https://nvd.nist.gov/vuln/detail/CVE-2026-114942
+
+□ OpenJDK 기반 배포판 보안 업데이트 참고사이트 (CVE-2026-114938 등 관련)
+[8] Amazon Corretto (17 계열) : https://github.com/corretto/corretto-17/blob/develop/CHANGELOG.md
+[9] Amazon Corretto (21 계열) : https://github.com/corretto/corretto-21/blob/develop/CHANGELOG.md
+[10] Amazon Corretto (25 계열) : https://github.com/corretto/corretto-25/blob/develop/CHANGELOG.md
+[11] Amazon Corretto (27 계열) : https://github.com/corretto/corretto-27/blob/develop/CHANGELOG.md
+[12] Azul Zulu : https://docs.azul.com/core/release-notes.html
+[13] Red Hat OpenJDK : https://access.redhat.com/security/vulnerabilities/RHSB-2026-018
+[14] Eclipse Temurin : https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell
+[15] Microsoft OpenJDK : https://devblogs.microsoft.com/java/java-openjdk-november-2026-critical-patch-update/
+[16] Alpine : https://gitlab.alpinelinux.org/alpine/aports/-/blob/master/community/openjdk17/APKBUILD
+[17] Ubuntu : https://ubuntu.com/security/CVE-2026-114938
+
+□ Java4Shell(CVE-2026-114938) 취약점 대응을 위한 자주 묻는 질문(FAQ)
+
+[Q1] Java4Shell은 어떤 취약점인가요?
+[A1] Java가 Base64 데이터를 디코딩할 때 메모리가 손상될 수 있는 취약점입니다. 영향을 받는 환경에서는 서비스가 중단되거나 공격자가 인증 없이 원격으로 코드를 실행할 수 있습니다.
+
+[Q2] 공지에 나온 버전보다 낮은 버전도 점검해야 하나요?
+[A2] 네. 같은 계열의 이전 버전도 영향을 받을 수 있습니다. 예를 들어 Red Hat OpenJDK 17 계열은 17.0.6부터 점검 대상이므로, 17.0.11을 사용 중이라면 설치한 패키지에 보안 패치가 적용됐는지 확인하십시오.
+
+[Q3] Java 8이나 Java 11도 업데이트해야 하나요?
+[A3] CVE-2026-114938에만 일반 Java 8과 Java 11은 이번 취약점의 영향을 받지 않습니다. 다만 버전명에 -perf가 표시되는 Oracle Java 8 Enterprise Performance Pack은 예외입니다. 8u511b33-perf를 사용 중이라면 8u513-perf로 업데이트하십시오.
+
+[Q4] 공지에 없는 Java 7, 9, 16은 어떻게 조치하나요?
+[A4] 이번 공지에는 해당 버전의 영향 여부가 명시되어 있지 않습니다. 사용 중인 Java 배포판의 공급사에 확인하시고, 보안 지원이 종료된 버전은 호환성을 점검한 뒤 지원 중인 버전으로 전환하십시오.
+
+[Q5] Oracle Java SE와 GraalVM은 어느 버전으로 업데이트해야 하나요?
+[A5] 제품과 계열별 해결 버전은 다음과 같습니다.
+Oracle Java 8 Enterprise Performance Pack → 8u513-perf
+Oracle Java SE 17 또는 Oracle GraalVM for JDK 17 → 17.0.21.1
+Oracle Java SE 21 또는 Oracle GraalVM for JDK 21 → 21.0.13.1
+Oracle Java SE 25 → 25.0.5.1
+Oracle Java SE 27 → 27.0.1.1
+Oracle GraalVM Enterprise Edition 21.3 → 21.3.20.1
+
+[Q6] Oracle Java와 OpenJDK의 업데이트는 어디에서 받나요?
+[A6] Oracle Java는 Oracle 공식 다운로드 페이지에서, OpenJDK는 사용 중인 배포판의 공식 배포처에서 받으십시오. Red Hat, Eclipse Temurin, Amazon Corretto, Alpine 등 배포판별 안내는 이 공지의 ‘OpenJDK 기반 배포판 보안 업데이트 참고사이트’ [8]~[17]에서 확인할 수 있습니다.
+
+[Q7] 서버에서 java -version만 확인하면 되나요?
+[A7] java -version은 현재 명령창에서 실행되는 Java 버전을 보여줍니다. 서비스나 컨테이너가 별도의 Java를 사용할 수 있으므로 실제 실행 경로와 전체 버전을 확인하십시오. 패치 후에는 서비스를 재시작하거나 컨테이너를 재배포한 뒤, 해결 버전으로 실행되는지 확인하십시오.
+
+[Q8] 어떤 CPU 환경에서 영향을 받나요?
+[A8] 현재까지 확인된 환경은 AVX-512 VBMI 명령어를 지원하는 x86-64 CPU 임으로, 취약한 버전과 해당 CPU 환경 모두 만족하는 경우에만 영향을 받습니다.
+
+[Q9] 네트워크 장비나 상용 솔루션에 내장된 Java는 어떻게 조치하나요?
+[A9] 제조사나 유지보수 업체에 제품명, 모델명, 펌웨어 또는 소프트웨어 버전을 알려 영향 여부를 확인하십시오. 영향을 받는 제품에는 제조사가 제공하는 패치나 펌웨어 업데이트를 적용하십시오.
+
+[Q10] 즉시 업데이트하기 어려운 경우 임시 조치가 있나요?
+[A10] Red Hat OpenJDK와 Eclipse Temurin에서는 JVM 시작 옵션에 -XX:-UseBASE64Intrinsics를 추가한 뒤 해당 Java 서비스를 재시작하면 취약한 최적화 기능을 끌 수 있습니다. 사용 중인 배포판의 안내 [13], [14]에 따라 임시 조치하고, 가능한 한 빨리 해결 버전으로 업데이트하십시오.
 
 □ 문의사항
 o 한국인터넷진흥원 사이버민원센터 : 국번없이 118
 
 □ 작성 : 디지털위협대응본부 취약점관리센터
+
+□ 수정 이력
+o (2026.11.18) 최초 게시
+o (2026.11.18) CVE-2026-86144, CVE-2026-114939, CVE-2026-114940, CVE-2026-114941, CVE-2026-114942 추가, CVE-2026-114938 설명 보완
+o (2026.11.18) CVE-2026-114938, CVE-2026-114939, CVE-2026-114940 해결 버전 수정, 이전 버전 영향 안내 문구 추가
+o (2026.11.18) OpenJDK 기반 배포판 보안 업데이트 참고사이트 추가
+o (2026.11.19) OpenJDK 기반 배포판 보안 업데이트 참고사이트(Eclipse Temurin, Microsoft OpenJDK, Alpine, Ubuntu) 추가
+o (2026.11.19) 자주 묻는 질문(FAQ) 추가
+o (2026.11.20) 자주 묻는 질문(FAQ) A3, A8 설명 보완

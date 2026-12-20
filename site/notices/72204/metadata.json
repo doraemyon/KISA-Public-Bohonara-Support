@@ -14,8 +14,8 @@
   "source_expected_title": "Piolink 제품 보안 업데이트 권고",
   "source_published_date": "2026-09-30",
   "source_body_sha256": "84c1377bddb892f32e095a549d98198900086a997c7103984b42ca96aa0e63a4",
-  "source_body_checked_at": "2026-12-13T23:43:37.418Z",
-  "source_body_verified_at": "2026-12-13T23:43:37.418Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "84c1377bddb892f32e095a549d98198900086a997c7103984b42ca96aa0e63a4",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-13T23:43:37.418Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "be0ea0adbb1a0cd81325be0611bd3dd990e9831000ccd539f321ac415d06437d",
   "source_revision_baseline_body_sha256": "84c1377bddb892f32e095a549d98198900086a997c7103984b42ca96aa0e63a4",
-  "source_observed_content_sha256": "be0ea0adbb1a0cd81325be0611bd3dd990e9831000ccd539f321ac415d06437d"
+  "source_observed_content_sha256": "be0ea0adbb1a0cd81325be0611bd3dd990e9831000ccd539f321ac415d06437d",
+  "source_archive_only": true,
+  "source_identity_verified_for": "5038dd6bb62897b9433736d9089328f197dcb77af1a29fcb86a00b40bb7b7617"
 }

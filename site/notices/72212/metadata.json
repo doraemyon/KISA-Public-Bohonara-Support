@@ -14,8 +14,8 @@
   "source_expected_title": "Citrix 제품 보안 업데이트 권고",
   "source_published_date": "2026-10-12",
   "source_body_sha256": "129946c1ce05cbfd8fb0fa4f1764a8722cd94d77095f841f72cc6b154906de61",
-  "source_body_checked_at": "2026-12-13T23:43:37.418Z",
-  "source_body_verified_at": "2026-12-13T23:43:37.418Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "129946c1ce05cbfd8fb0fa4f1764a8722cd94d77095f841f72cc6b154906de61",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-13T23:43:37.418Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "b5965c0d1e0687e4df6d6ba7729eb6cb6d41797d432ff20efbc50d49f44afd70",
   "source_revision_baseline_body_sha256": "129946c1ce05cbfd8fb0fa4f1764a8722cd94d77095f841f72cc6b154906de61",
-  "source_observed_content_sha256": "b5965c0d1e0687e4df6d6ba7729eb6cb6d41797d432ff20efbc50d49f44afd70"
+  "source_observed_content_sha256": "b5965c0d1e0687e4df6d6ba7729eb6cb6d41797d432ff20efbc50d49f44afd70",
+  "source_archive_only": true,
+  "source_identity_verified_for": "fcc29cb966c4b9004db341249344a229a88377aace7791b4c2d800a9e58caedc"
 }

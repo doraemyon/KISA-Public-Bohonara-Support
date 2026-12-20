@@ -5,13 +5,40 @@
   "english_title": "PHP Product Security Update Advisory",
   "published_date": "2026-11-19",
   "source_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=72318",
-  "translation_provider": "mymemory",
+  "translation_provider": "google-translate-web",
   "translation_status": "complete",
   "attachments": [],
-  "board_number": 2644,
   "source_verified_at": "2026-12-04T01:06:28Z",
   "source_status": "active",
   "source_expected_title": "PHP 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-19",
-  "source_body_sha256": "e6ae0a49ff2cce74cebe014fe1a8447536ae8d392ed9c35966b80129e56741e3"
+  "source_body_sha256": "02aa3ec1587b6eece207572b742aeb2616ffcbed044778ebdbf3cab78c547269",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:36:28.766Z",
+  "source_body_verified_at": "2026-12-20T20:36:28.766Z",
+  "source_current_body_sha256": "02aa3ec1587b6eece207572b742aeb2616ffcbed044778ebdbf3cab78c547269",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "b81dc9df3b4c1e8b180cefa53afdc7a6c35390bad0aa69866efcf71f80359fd3",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "d5c0d347f67d963b48fc4666555a79992abd35c851f73877772a9021d2d53193",
+  "source_revision_baseline_body_sha256": "02aa3ec1587b6eece207572b742aeb2616ffcbed044778ebdbf3cab78c547269",
+  "source_observed_content_sha256": "d5c0d347f67d963b48fc4666555a79992abd35c851f73877772a9021d2d53193",
+  "source_refresh_required": false,
+  "source_images": [],
+  "source_body_format": "html-text",
+  "revision_history": [
+    {
+      "observed_at": "2026-12-20T20:35:17.147Z",
+      "before_sha256": "40da1891cc31914580581a5221b599a11087be89c7d8c6583a226a9873954715",
+      "after_sha256": "d5c0d347f67d963b48fc4666555a79992abd35c851f73877772a9021d2d53193",
+      "before_body_sha256": "e6ae0a49ff2cce74cebe014fe1a8447536ae8d392ed9c35966b80129e56741e3",
+      "after_body_sha256": "02aa3ec1587b6eece207572b742aeb2616ffcbed044778ebdbf3cab78c547269",
+      "notify_eligible": false,
+      "published_at": "2026-12-20T20:36:28.766Z"
+    }
+  ],
+  "source_restored_at": "2026-12-20T20:36:28.766Z",
+  "board_number": 2644
 }

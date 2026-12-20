@@ -12,5 +12,17 @@
   "source_status": "active",
   "source_expected_title": "OWASP 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-10",
-  "source_body_sha256": "35b4b151be8cf9795767794575ab6c7ca2aa6373b74438070f7b70ef3934d48b"
+  "source_body_sha256": "35b4b151be8cf9795767794575ab6c7ca2aa6373b74438070f7b70ef3934d48b",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
+  "source_current_body_sha256": "35b4b151be8cf9795767794575ab6c7ca2aa6373b74438070f7b70ef3934d48b",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "2e8484b750fc6fd67c13fbb8e3afe026a6456c8e0939f81c2de08b4129f65165",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "b675fd6cbe898b094f949a6fa537cbbf5dc891e614ac540651f1dc576d33d857",
+  "source_revision_baseline_body_sha256": "35b4b151be8cf9795767794575ab6c7ca2aa6373b74438070f7b70ef3934d48b",
+  "source_observed_content_sha256": "b675fd6cbe898b094f949a6fa537cbbf5dc891e614ac540651f1dc576d33d857"
 }

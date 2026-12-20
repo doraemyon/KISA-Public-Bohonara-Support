@@ -13,5 +13,17 @@
   "source_status": "active",
   "source_expected_title": "Fortinet 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-16",
-  "source_body_sha256": "fb85a8fab0b87c4f1db14118aec0b0d4662ba43f9b274df69ca6e3608965b061"
+  "source_body_sha256": "fb85a8fab0b87c4f1db14118aec0b0d4662ba43f9b274df69ca6e3608965b061",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
+  "source_current_body_sha256": "fb85a8fab0b87c4f1db14118aec0b0d4662ba43f9b274df69ca6e3608965b061",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "a39753401de5c156721ac5d54907228bcaf6b7e5afcebae4959e2e998b5aa74f",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "a1abcc93525efb3fbe93807f534a5d127980e92de0af76c2488e01a6da6bd4d0",
+  "source_revision_baseline_body_sha256": "fb85a8fab0b87c4f1db14118aec0b0d4662ba43f9b274df69ca6e3608965b061",
+  "source_observed_content_sha256": "a1abcc93525efb3fbe93807f534a5d127980e92de0af76c2488e01a6da6bd4d0"
 }

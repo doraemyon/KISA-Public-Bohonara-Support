@@ -14,8 +14,8 @@
   "source_expected_title": "Vercel 제품 보안 업데이트 권고",
   "source_published_date": "2026-10-20",
   "source_body_sha256": "a272fe36aecdf5096f4f70a9157bf83e980d57e51fcfd74f7332b88806839ade",
-  "source_body_checked_at": "2026-12-18T23:50:35.547Z",
-  "source_body_verified_at": "2026-12-18T23:50:35.547Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "a272fe36aecdf5096f4f70a9157bf83e980d57e51fcfd74f7332b88806839ade",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-18T23:50:35.547Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "4914cba15af0456deeaabe28fb7f3b0f8e276b846e6e6b524d5403595805f5c3",
   "source_revision_baseline_body_sha256": "a272fe36aecdf5096f4f70a9157bf83e980d57e51fcfd74f7332b88806839ade",
-  "source_observed_content_sha256": "4914cba15af0456deeaabe28fb7f3b0f8e276b846e6e6b524d5403595805f5c3"
+  "source_observed_content_sha256": "4914cba15af0456deeaabe28fb7f3b0f8e276b846e6e6b524d5403595805f5c3",
+  "source_archive_only": true,
+  "source_identity_verified_for": "05aa53d6c2dd7d19bbb3bec831099e1f1a5e0fb55f83fa849a3b9409d94f248f"
 }

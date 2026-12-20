@@ -6,15 +6,24 @@ Today, we will spread the contents of the KISA notice "Oracle Product Security U
 
 Body:
 □ Overview
-o Oracle has released security updates to address vulnerabilities in its products [1]
-o Users running affected versions are advised to update to the latest version according to the mitigation measures
+o Oracle announces security update that addresses vulnerabilities in its products [1]
+o Users using the affected version are advised to update to the latest version as per the resolution.
 
 □ Description
-o Out-of-bounds Write vulnerability occurring in the Base64 decoder of OpenJDK (CVE-2026-114938) [1][2]
+o XML External Entity (XXE) Injection and SSRF Vulnerabilities in libxml2 of Oracle Java SE, Oracle JavaFX (CVE-2026-86144) [1][2]
+o Heap-based Buffer Overflow vulnerability occurring in Oracle Java SE Compiler (CVE-2026-114938) [1][3]
+o Information disclosure and data corruption vulnerability in JGSS of Oracle Java SE (CVE-2026-114939) [1][4]
+o Information disclosure and data corruption vulnerability in JSSE of Oracle Java SE (CVE-2026-114940) [1][5]
+o Denial of service and data corruption vulnerabilities in Compiler of Oracle Java SE (CVE-2026-114941) [1][6]
+o Denial of service and data corruption vulnerabilities in Libraries in Oracle Java SE (CVE-2026-114942) [1][7]
 
 □ Affected Products and Solutions
 Vulnerability / Product Name / Affected Version / Fixed Version
-CVE-2026-114938 / Oracle Java SE / 8u511b33-perf / 8u513 (1.8.0_513-b04)
+CVE-2026-86144 / Oracle Java SE / 8u511b33 / 8u513 (1.8.0_513-b04)
+CVE-2026-86144 / Oracle JavaFX / 21.0.13 / 21.0.13.1
+CVE-2026-86144 / Oracle JavaFX / 25.0.5 / 25.0.5.1
+CVE-2026-86144 / Oracle JavaFX / 27.0.1 / 27.0.1.1
+CVE-2026-114938 / Oracle Java SE / 8u511b33-perf / 8u513-perf (1.8.0_513-perf-b4)
 CVE-2026-114938 / Oracle Java SE / 17.0.21.0.3 / 17.0.21.1
 CVE-2026-114938 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1
 CVE-2026-114938 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1
@@ -22,16 +31,107 @@ CVE-2026-114938 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1
 CVE-2026-114938 / Oracle GraalVM for JDK / 17.0.21.0.3 / 17.0.21.1
 CVE-2026-114938 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1
 CVE-2026-114938 / Oracle GraalVM Enterprise Edition / 21.3.20.0.3 / 21.3.20.1
-※ For OpenJDK-based distributions (Eclipse Temurin, Amazon Corretto, Azul Zulu, Microsoft OpenJDK, Red Hat OpenJDK, etc.), apply the patched version provided by each distribution
-※ Check the reference sites below and perform the update [1][3][4]
+CVE-2026-114939 / Oracle Java SE / 8u511b33 / 8u513 (1.8.0_513-b04)
+CVE-2026-114939 / Oracle Java SE / 8u511b33-perf / 8u513-perf (1.8.0_513-perf-b4)
+CVE-2026-114939 / Oracle Java SE / 11.0.33.0.3 / 11.0.33.1
+CVE-2026-114939 / Oracle Java SE / 17.0.21.0.3 / 17.0.21.1
+CVE-2026-114939 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114939 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1
+CVE-2026-114939 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1
+CVE-2026-114939 / Oracle GraalVM for JDK / 17.0.21.0.3 / 17.0.21.1
+CVE-2026-114939 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114939 / Oracle GraalVM Enterprise Edition / 21.3.20.0.3 / 21.3.20.1
+CVE-2026-114940 / Oracle Java SE / 8u511b33 / 8u513 (1.8.0_513-b04)
+CVE-2026-114940 / Oracle Java SE / 8u511b33-perf / 8u513-perf (1.8.0_513-perf-b4)
+CVE-2026-114940 / Oracle Java SE / 11.0.33.0.3 / 11.0.33.1
+CVE-2026-114940 / Oracle Java SE / 17.0.21.0.3 / 17.0.21.1
+CVE-2026-114940 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114940 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1
+CVE-2026-114940 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1
+CVE-2026-114940 / Oracle GraalVM for JDK / 17.0.21.0.3 / 17.0.21.1
+CVE-2026-114940 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114940 / Oracle GraalVM Enterprise Edition / 21.3.20.0.3 / 21.3.20.1
+CVE-2026-114941 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114941 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1
+CVE-2026-114941 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1
+CVE-2026-114941 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114942 / Oracle Java SE / 21.0.13.0.3 / 21.0.13.1
+CVE-2026-114942 / Oracle Java SE / 25.0.5.0.3 / 25.0.5.1
+CVE-2026-114942 / Oracle Java SE / 27.0.1.0.3 / 27.0.1.1
+CVE-2026-114942 / Oracle GraalVM for JDK / 21.0.13.0.3 / 21.0.13.1
+※ OpenJDK-based distributions (Eclipse Temurin, Amazon Corretto, Azul Zulu, Microsoft OpenJDK, Red Hat OpenJDK, etc.) apply modified versions for each distribution. [8][9][10][11][12][13][14][15][16][17]
+※ Previous versions of the affected version may also be affected by the vulnerability, so it is recommended to update to the resolved version.
+※ Check the reference site below to perform updates [1]
 
 □ Reference sites
 [1] https://www.oracle.com/security-alerts/cspunov2026.html
-[2] https://www.cve.org/CVERecord?id=CVE-2026-114938
-[3] https://www.oracle.com/java/technologies/javase/17-0-21-1-relnotes.html
-[4] https://docs.oracle.com/en/graalvm/release-calendar.html
+[2] https://nvd.nist.gov/vuln/detail/CVE-2026-86144
+[3] https://nvd.nist.gov/vuln/detail/CVE-2026-114938
+[4] https://nvd.nist.gov/vuln/detail/CVE-2026-114939
+[5] https://nvd.nist.gov/vuln/detail/CVE-2026-114940
+[6] https://nvd.nist.gov/vuln/detail/CVE-2026-114941
+[7] https://nvd.nist.gov/vuln/detail/CVE-2026-114942
+
+□ OpenJDK-based distribution security update reference site (CVE-2026-114938 etc.)
+[8] Amazon Corretto (17 series): https://github.com/corretto/corretto-17/blob/develop/CHANGELOG.md
+[9] Amazon Corretto (21 series): https://github.com/corretto/corretto-21/blob/develop/CHANGELOG.md
+[10] Amazon Corretto (25 series): https://github.com/corretto/corretto-25/blob/develop/CHANGELOG.md
+[11] Amazon Corretto (27 series): https://github.com/corretto/corretto-27/blob/develop/CHANGELOG.md
+[12] Azul Zulu : https://docs.azul.com/core/release-notes.html
+[13] Red Hat OpenJDK : https://access.redhat.com/security/vulnerabilities/RHSB-2026-018
+[14] Eclipse Temurin : https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell
+[15] Microsoft OpenJDK : https://devblogs.microsoft.com/java/java-openjdk-november-2026-critical-patch-update/
+[16] Alpine : https://gitlab.alpinelinux.org/alpine/aports/-/blob/master/community/openjdk17/APKBUILD
+[17] Ubuntu : https://ubuntu.com/security/CVE-2026-114938
+
+□ Java4Shell(CVE-2026-114938) Frequently Asked Questions (FAQ) for Vulnerability Response
+
+[Q1] What vulnerability is Java4Shell?
+[A1] A vulnerability that may cause memory corruption when Java decodes Base64 data. An affected environment could cause a service outage or allow an attacker to remotely execute code without authentication.
+
+[Q2] Do I need to check versions lower than the ones in the notice?
+[A2] Yes. Previous versions of the same family may also be affected. For example, Red Hat OpenJDK 17 series 17.0.6 Since it is subject to inspection, 17.0.11 If you are using , make sure the security patches have been applied to the packages you installed.
+
+[Q3] Do I also need to update Java 8 or Java 11?
+[A3] CVE-2026-114938 Only regular Java 8 and Java 11 are not affected by this vulnerability. The exception is Oracle Java 8 Enterprise Performance Pack, which has -perf in the version name. If you are using 8u511b33-perf, update to 8u513-perf.
+
+[Q4] What should I do about Java 7, 9, and 16 that are not notified?
+[A4] This notice does not specify whether this version will be affected. Check with the vendor of the Java distribution you are using, and if the security support for the version has ended, check compatibility and switch to a supported version.
+
+[Q5] Which version should I update Oracle Java SE and GraalVM to?
+[A5] The resolved versions by product and series are as follows.
+Oracle Java 8 Enterprise Performance Pack → 8u513-perf
+Oracle Java SE 17 or Oracle GraalVM for JDK 17 → 17.0.21.1
+Oracle Java SE 21 or Oracle GraalVM for JDK 21 → 21.0.13.1
+Oracle Java SE 25 → 25.0.5.1
+Oracle Java SE 27 → 27.0.1.1
+Oracle GraalVM Enterprise Edition 21.3 → 21.3.20.1
+
+[Q6] Where do I get updates for Oracle Java and OpenJDK?
+[A6] Download Oracle Java from Oracle's official download page and OpenJDK from the official distribution site of the distribution you are using. Information on distributions such as Red Hat, Eclipse Temurin, Amazon Corretto, and Alpine can be found in this notice at the ‘OpenJDK-based distribution security update reference site’. [8]~[17]You can check it here.
+
+[Q7] Can I just check java -version on the server?
+[A7] java -version shows the version of Java currently running in the command window. Your service or container may use a separate Java, so check the actual execution path and full version. After patching, restart the service or redeploy the container and make sure it runs with the resolved version.
+
+[Q8] What CPU environments are affected?
+[A8] The environment confirmed so far is an x86-64 CPU that supports AVX-512 VBMI instructions, so it is only affected if both the vulnerable version and the corresponding CPU environment are satisfied.
+
+[Q9] What should I do about Java embedded in network equipment or commercial solutions?
+[A9] Please inform the manufacturer or maintenance company of the product name, model name, firmware or software version to check whether it is affected. For affected products, apply patches or firmware updates provided by the manufacturer.
+
+[Q10] Are there any temporary measures if it is difficult to update immediately?
+[A10] In Red Hat OpenJDK and Eclipse Temurin, weak optimizations can be turned off by adding -XX:-UseBASE64Intrinsics to the JVM startup options and then restarting the corresponding Java service. Instructions for the distribution you are using [13], [14]Please take temporary action accordingly and update to the resolved version as soon as possible.
 
 □ Questions and inquiries
-o Korea Internet & Security Agency (KISA) Cyber Civil Center: Dial 118 without area code
+o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
 
-□ Written by: Vulnerability Management Center, Digital Threat Response Division
+□ Written by: Digital Threat Response Headquarters Vulnerability Management Center
+
+□ Edit history
+o (2026.11.18) first published
+o (2026.11.18) CVE-2026-86144, CVE-2026-114939, CVE-2026-114940, CVE-2026-114941, CVE-2026-114942 addition, CVE-2026-114938 Description supplement
+o (2026.11.18) CVE-2026-114938, CVE-2026-114939, CVE-2026-114940 Fixed version, added notice of impact on previous version
+o (2026.11.18) OpenJDK-based distribution security update reference site added
+o (2026.11.19) OpenJDK-based distribution security update reference site (Eclipse Temurin, Microsoft OpenJDK, Alpine, Ubuntu) added
+o (2026.11.19) Add frequently asked questions (FAQ)
+o (2026.11.20) Frequently Asked Questions (FAQ) A3, A8 Supplementary explanation

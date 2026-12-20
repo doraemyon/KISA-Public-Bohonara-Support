@@ -16,13 +16,21 @@
   "source_expected_title": "추석 명절 연휴기간 스미싱, 피싱 등 사이버사기 주의",
   "source_published_date": "2026-09-17",
   "source_body_sha256": "608747b2bf1e55458934f79e628ec2e314d7b87c72f8822f578a98ac86c9af7f",
-  "source_body_checked_at": "2026-12-12T18:52:18.705Z",
-  "source_body_verified_at": "2026-12-12T18:52:18.705Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "608747b2bf1e55458934f79e628ec2e314d7b87c72f8822f578a98ac86c9af7f",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-12T18:52:18.705Z",
   "source_revision_baseline_version": 1,
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "0d318522fbb99bd67fd1d34dd1841845c08b15bb51dde9ecd9e14443bc718346",
-  "source_observed_content_sha256": "0d318522fbb99bd67fd1d34dd1841845c08b15bb51dde9ecd9e14443bc718346"
+  "source_observed_content_sha256": "0d318522fbb99bd67fd1d34dd1841845c08b15bb51dde9ecd9e14443bc718346",
+  "source_archive_only": true,
+  "source_identity_verified_for": "11d3a57e8e8b3af9e982ce35e5e642496a383caac608a0c5a0a1eea2509c67b4",
+  "source_revision_baseline_body_sha256": "608747b2bf1e55458934f79e628ec2e314d7b87c72f8822f578a98ac86c9af7f",
+  "source_images": [
+    "../images/c4ed2c443fbd918e3febffa53b0d37dc8108d5aa5b6a45519d34bd6a1454ca5d.png",
+    "../images/02c84c7eb0c609f8c4b84abd4de25dd0a446e53c536cda259e9cbd371bc6ca0c.png",
+    "../images/a35a9a95a44356921019192c9767504d43fed8947d938ba9b24ddc0d6f449b21.png"
+  ]
 }

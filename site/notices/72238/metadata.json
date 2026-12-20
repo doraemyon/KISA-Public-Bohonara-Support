@@ -14,8 +14,8 @@
   "source_expected_title": "Google 제품 보안 업데이트 권고",
   "source_published_date": "2026-10-26",
   "source_body_sha256": "17555463b6b205bfbd3c6f3735ea5398fc3b757a852dad4cbf996a3c538fe917",
-  "source_body_checked_at": "2026-12-19T09:04:57.429Z",
-  "source_body_verified_at": "2026-12-19T09:04:57.429Z",
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
   "source_current_body_sha256": "17555463b6b205bfbd3c6f3735ea5398fc3b757a852dad4cbf996a3c538fe917",
   "source_verification_pending": false,
   "source_revision_baseline_at": "2026-12-19T09:04:57.429Z",
@@ -23,5 +23,7 @@
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
   "source_revision_baseline_sha256": "10fa866e87be501a77627084a855a2c0e3a93bec75150f7980de1261d390efa8",
   "source_revision_baseline_body_sha256": "17555463b6b205bfbd3c6f3735ea5398fc3b757a852dad4cbf996a3c538fe917",
-  "source_observed_content_sha256": "10fa866e87be501a77627084a855a2c0e3a93bec75150f7980de1261d390efa8"
+  "source_observed_content_sha256": "10fa866e87be501a77627084a855a2c0e3a93bec75150f7980de1261d390efa8",
+  "source_archive_only": true,
+  "source_identity_verified_for": "7f9519fabf10134e5a4207fe337178ff161562abfab1d7c9e11514c01726702b"
 }

@@ -5,30 +5,34 @@ Summary:
 Today, we will spread the contents of the KISA notice "IBM Product Security Update Advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
 
 Body:
+□ Subject: IBM Product Security Update Advisory
 □ Overview
-o IBM announces security updates that address vulnerabilities in its products [1] - [4]
-o Users with affected versions are advised to update to the latest version as a workaround
+o IBM announces security update that addresses vulnerabilities in its products [1]~[4]
+o Users using the affected version are advised to update to the latest version as per the resolution.
 
 □ Description
-o Improper Input Validation vulnerability in IBM MQ (CVE-2026-11724) [1] [5]
-o Unrestricted Upload of File with Dangerous Type vulnerability (CVE-2026-17399) in IBM API Connect [2] [3] [6]
-o Improper Authentication vulnerability in IBM API Connect (CVE-2026-16720) [2] [3] [7]
-o Incorrect Authorization vulnerability in IBM Aspera Faspex (CVE-2026-123218) [4] [8]
+o Improper Input Validation vulnerability in IBM MQ (CVE-2026-11724) [1][5]
+o Unrestricted Upload of File with Dangerous Type vulnerability in IBM API Connect (CVE-2026-17399) [2][3][6]
+o Improper Authentication vulnerability in IBM API Connect (CVE-2026-16720) [2][3][7]
+o OS Command Injection vulnerability occurring in IBM API Connect (CVE-2026-17408) [2][3][8]
+o Incorrect Authorization vulnerability in IBM Aspera Faspex (CVE-2026-123218) [4][9]
 
 □ Affected Products and Solutions
-Vulnerability / product name / Affected version / Resolved version
-CVE-2026-11724 / MQ / 9.2.0.0 and above 9.2.0.44 and below LTS / 9.2.0.46 and above
-CVE-2026-11724 / MQ / 9.3.0.0 and above 9.3.0.42 and below LTS / 9.3.0.43 and above
-CVE-2026-11724 / MQ / 9.4.0.0 or more 9.4.0.26 or less LTS / 9.4.0.30 and above
-CVE-2026-11724 / MQ / 9.4.0.0 and above 9.4.5.1 and below CD / 10.0.1.0 and above
-CVE-2026-11724 / MQ / 10.0.0.0 or more 10.0.0.5 or less LTS / 10.0.0.6 and above
-CVE-2026-11724 / MQ / 10.0.0.0 and above 10.0.0.5 and below CD / 10.0.1.0 and above
-CVE-2026-17399 / API Connect / 10.0.8.0 or more and 10.0.8.12 or less / 10.0.8.13 and above
-CVE-2026-17399 / API Connect / 12.1.0.0 or more and 12.1.1.2 or less / 12.1.1.3 and above
-CVE-2026-16720 / API Connect / 10.0.8.0 and above 10.0.8.12 and below / 10.0.8.13 and above
-CVE-2026-16720 / API Connect / 12.1.0.0 or more and 12.1.1.2 or less / 12.1.1.3 and above
-CVE-2026-123218 / Aspera Faspex / 5.0.0 or more and 5.0.19 or less / 5.0.19 PL1 or higher
-※ Check the reference site below to perform the update [1] - [4]
+Vulnerability / Product Name / Affected Version / Fixed Version
+CVE-2026-11724 / MQ / 9.2.0.0 or later and 9.2.0.44 or earlier LTS / 9.2.0.46 or later
+CVE-2026-11724 / MQ / 9.3.0.0 or later and 9.3.0.42 or earlier LTS / 9.3.0.43 or later
+CVE-2026-11724 / MQ / 9.4.0.0 or later and 9.4.0.26 or earlier LTS / 9.4.0.30 or later
+CVE-2026-11724 / MQ / 9.4.0.0 or later and 9.4.5.1 or earlier CD / 10.0.1.0 or later
+CVE-2026-11724 / MQ / 10.0.0.0 or later and 10.0.0.5 or earlier LTS / 10.0.0.6 or later
+CVE-2026-11724 / MQ / 10.0.0.0 or later and 10.0.0.5 or earlier CD / 10.0.1.0 or later
+CVE-2026-17399 / API Connect / 10.0.8.0 or later and 10.0.8.12 or earlier / 10.0.8.13 or later
+CVE-2026-17399 / API Connect / 12.1.0.0 or later and 12.1.1.2 or earlier / 12.1.1.3 or later
+CVE-2026-16720 / API Connect / 10.0.8.0 or later and 10.0.8.12 or earlier / 10.0.8.13 or later
+CVE-2026-16720 / API Connect / 12.1.0.0 or later and 12.1.1.2 or earlier / 12.1.1.3 or later
+CVE-2026-17408 / API Connect / 10.0.8.0 or later and 10.0.8.12 or earlier / 10.0.8.13 or later
+CVE-2026-17408 / API Connect / 12.1.0.0 or later and 12.1.1.2 or earlier / 12.1.1.3 or later
+CVE-2026-123218 / Aspera Faspex / 5.0.0 or later and 5.0.19 or earlier / 5.0.19 PL1 or later
+※ Check the reference site below to perform updates [1]~[4]
 
 □ Reference sites
 [1] https://www.ibm.com/support/pages/node/7294503
@@ -38,9 +42,10 @@ CVE-2026-123218 / Aspera Faspex / 5.0.0 or more and 5.0.19 or less / 5.0.19 PL1 
 [5] https://nvd.nist.gov/vuln/detail/CVE-2026-11724
 [6] https://nvd.nist.gov/vuln/detail/CVE-2026-17399
 [7] https://nvd.nist.gov/vuln/detail/CVE-2026-16720
-[8] https://nvd.nist.gov/vuln/detail/CVE-2026-123218
+[8] https://nvd.nist.gov/vuln/detail/CVE-2026-17408
+[9] https://nvd.nist.gov/vuln/detail/CVE-2026-123218
 
 □ Questions and inquiries
-o Korea Internet & Security Agency Cyber Complaint Center: 118 without area code
+o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
 
-□ Created by Vulnerability Management Center, Digital Threat Response Center
+□ Written by: Digital Threat Response Headquarters Vulnerability Management Center

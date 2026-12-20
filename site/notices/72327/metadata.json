@@ -13,5 +13,17 @@
   "source_status": "active",
   "source_expected_title": "HPE 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-25",
-  "source_body_sha256": "411f2f1bec4c0a86020a2232e88eaad8b90b787241a0ec30f223c74670449669"
+  "source_body_sha256": "411f2f1bec4c0a86020a2232e88eaad8b90b787241a0ec30f223c74670449669",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
+  "source_current_body_sha256": "411f2f1bec4c0a86020a2232e88eaad8b90b787241a0ec30f223c74670449669",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "b713055b22d57924db089fb3e77fa1465517499b5bc88d589934df5cb4d308e7",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "0d3b3f1e7e0ae6236be0fe23c17a28a6c35769a440b5c00f1dc64a073306caf8",
+  "source_revision_baseline_body_sha256": "411f2f1bec4c0a86020a2232e88eaad8b90b787241a0ec30f223c74670449669",
+  "source_observed_content_sha256": "0d3b3f1e7e0ae6236be0fe23c17a28a6c35769a440b5c00f1dc64a073306caf8"
 }

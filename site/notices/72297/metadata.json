@@ -13,5 +13,17 @@
   "source_status": "active",
   "source_expected_title": "Ivanti 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-11",
-  "source_body_sha256": "ab4a24b0e21dfb8cf30a279d9b250adc5419fd6b3cc9d39be318a529c03beaab"
+  "source_body_sha256": "ab4a24b0e21dfb8cf30a279d9b250adc5419fd6b3cc9d39be318a529c03beaab",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
+  "source_current_body_sha256": "ab4a24b0e21dfb8cf30a279d9b250adc5419fd6b3cc9d39be318a529c03beaab",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "4044aefce6bf518e88849b35b5397b353c4b091d24c3c8c66e1c94706526c379",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "7e4f38cad9aa9ee6c1c55400b0d29324863754c795571c163ca0d1fa6cdf10b8",
+  "source_revision_baseline_body_sha256": "ab4a24b0e21dfb8cf30a279d9b250adc5419fd6b3cc9d39be318a529c03beaab",
+  "source_observed_content_sha256": "7e4f38cad9aa9ee6c1c55400b0d29324863754c795571c163ca0d1fa6cdf10b8"
 }

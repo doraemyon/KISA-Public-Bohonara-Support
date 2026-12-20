@@ -16,7 +16,7 @@ o BIG-IP, BIG-IP CNF, BIG-IP Next for Kubernetes에서 발생하는 Stack-based 
 o BIG-IP, BIG-IP CNF, BIG-IP Next for Kubernetes에서 발생하는 Stack-based Buffer Overflow 취약점(CVE-2026-120285) [4][16]
 o BIG-IP, BIG-IP CNF, BIG-IP Next for Kubernetes에서 발생하는 Stack-based Buffer Overflow 취약점(CVE-2026-116953) [5][17]
 o BIG-IP DNS, BIG-IP CNF, BIG-IP Next for Kubernetes에서 발생하는 Stack-based Buffer Overflow 취약점(CVE-2026-120722) [6][18]
-o BIG-IP에서 발생하는 취약점(CVE-2026-120718) [7][19]
+o BIG-IP에서 발생하는 Insufficient Session Timeout Value 취약점(CVE-2026-120718) [7][19]
 o BIG-IP, BIG-IQ Centralized Management에서 발생하는 CRLF Injection 취약점(CVE-2026-125274) [8][20]
 o BIG-IP Access Policy Manager(APM)에서 발생하는 Stack-based Buffer Overflow 취약점(CVE-2026-125272) [9][21]
 o BIG-IP Access Policy Manager(APM)에서 발생하는 Integer Underflow (Wrap or Wraparound) 취약점(CVE-2026-126822) [10][22]

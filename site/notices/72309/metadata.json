@@ -13,5 +13,17 @@
   "source_status": "active",
   "source_expected_title": "MongoDB 제품 보안 업데이트 권고",
   "source_published_date": "2026-11-17",
-  "source_body_sha256": "f32084feaf3627180f77f6991ea39998ffe5aebf84f2954a04fe99f43cb3fabd"
+  "source_body_sha256": "f32084feaf3627180f77f6991ea39998ffe5aebf84f2954a04fe99f43cb3fabd",
+  "source_archive_only": true,
+  "source_body_checked_at": "2026-12-20T20:35:17.147Z",
+  "source_body_verified_at": "2026-12-20T20:35:17.147Z",
+  "source_current_body_sha256": "f32084feaf3627180f77f6991ea39998ffe5aebf84f2954a04fe99f43cb3fabd",
+  "source_verification_pending": false,
+  "source_identity_verified_for": "078257c668b5d86ae57176e17a06ebc418e502815596edf6985d5077ae5309f7",
+  "source_revision_baseline_at": "2026-12-20T20:35:17.147Z",
+  "source_revision_baseline_version": 1,
+  "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
+  "source_revision_baseline_sha256": "0f17f51639d8ad0896ce6a2418341fea8f388e9a6ac6cac9841ab1405acf0b75",
+  "source_revision_baseline_body_sha256": "f32084feaf3627180f77f6991ea39998ffe5aebf84f2954a04fe99f43cb3fabd",
+  "source_observed_content_sha256": "0f17f51639d8ad0896ce6a2418341fea8f388e9a6ac6cac9841ab1405acf0b75"
 }
