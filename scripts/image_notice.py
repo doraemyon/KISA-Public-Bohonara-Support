@@ -5,10 +5,46 @@ import urllib.parse
 import base64
 import binascii
 from hashlib import sha256
+from pathlib import Path
 import re
 
 LOCAL_IMAGE = re.compile(r"\.\./images/([0-9a-f]{64})\.(png|jpg|gif|webp)")
 MAX_INLINE_BYTES = 1_200_000
+
+
+def local_image_paths(directory: Path, sources: list[str]) -> list[Path]:
+    return [
+        directory / "images" / source.removeprefix("../images/")
+        for source in sources
+        if LOCAL_IMAGE.fullmatch(source)
+    ]
+
+
+def read_original_image(path: Path) -> bytes:
+    raw = path.read_bytes()
+    if not 0 < len(raw) <= MAX_INLINE_BYTES or sha256(raw).hexdigest() != path.stem:
+        raise ValueError(f"Original image does not match its filename: {path.name}")
+    return raw
+
+
+def has_missing_images(directory: Path, sources: list[str]) -> bool:
+    try:
+        for path in local_image_paths(directory, sources):
+            read_original_image(path)
+    except (OSError, ValueError):
+        return True
+    return False
+
+
+def save_original_images(directory: Path, images: dict[str, bytes]) -> None:
+    for name, raw in images.items():
+        if not LOCAL_IMAGE.fullmatch("../images/" + name) or sha256(raw).hexdigest() != Path(name).stem:
+            raise ValueError("Original image filename does not match its content.")
+        path = directory / "images" / name
+        if path.is_file() and path.read_bytes() == raw:
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
 
 
 def embedded_image(value: str) -> tuple[str, bytes] | None:

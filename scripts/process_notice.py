@@ -383,6 +383,8 @@ def parse_notice_document(document: str) -> NoticeDocument:
             name, raw = inline
             embedded[name] = raw
             source = "../images/" + name
+        elif image_notice.LOCAL_IMAGE.fullmatch(source):
+            continue  # Archive-relative image paths must come from decoded bytes.
         url = image_notice.image_url(source)
         if url and url not in images:
             images.append(url)
@@ -1644,12 +1646,7 @@ def write_notice(
     source_images: list[str] | None = None,
     embedded_images: dict[str, bytes] | None = None,
 ) -> None:
-    for name, raw in (embedded_images or {}).items():
-        if not image_notice.LOCAL_IMAGE.fullmatch("../images/" + name):
-            fail("Invalid original image filename.")
-        target = SITE_ROOT / "notices" / notice_id / "images" / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(raw)
+    image_notice.save_original_images(SITE_ROOT / "notices" / notice_id, embedded_images or {})
     previous = notice_retention.metadata_for(SITE_ROOT, notice_id)
     previous_body_digest = previous.get("source_body_sha256", "")
     previous_body = ""

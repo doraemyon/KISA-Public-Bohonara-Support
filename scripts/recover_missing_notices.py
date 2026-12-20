@@ -15,6 +15,7 @@ import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+import image_notice
 
 import notice_catalog
 import notice_retention
@@ -77,6 +78,7 @@ def is_complete(notice_id: str) -> bool:
         and not metadata.get("source_refresh_required")
         and metadata.get("notice_id") == notice_id
         and metadata.get("translation_status", "complete") == "complete"
+        and not image_notice.has_missing_images(root, metadata.get("source_images", []))
     )
 
 
@@ -110,11 +112,13 @@ def reconcile(full_scan: bool, *, rss_only: bool = False) -> list[tuple[str, str
             discovered = recent_notices()
 
     # A retained document can be edited after it leaves the RSS/recent-discovery
-    # window. Body rechecks must still enqueue that document for translation.
+    # window. Include changed bodies and any missing or damaged original images.
     for path in (process_notice.SITE_ROOT / "notices").glob("*/metadata.json"):
         metadata = notice_retention.metadata_for(process_notice.SITE_ROOT, path.parent.name)
-        if (not metadata.get("source_refresh_required") or notice_source.withdrawn(metadata) or
-                notice_retention.is_expired(metadata)):
+        if notice_source.withdrawn(metadata) or notice_retention.is_expired(metadata):
+            continue
+        if (not metadata.get("source_refresh_required") and
+                not image_notice.has_missing_images(path.parent, metadata.get("source_images", []))):
             continue
         try:
             source_url, notice_id = process_notice.validate_notice_url(str(metadata.get("source_url") or ""))

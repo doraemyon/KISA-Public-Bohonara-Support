@@ -9,6 +9,7 @@ import re
 from types import SimpleNamespace
 import urllib.error
 import urllib.request
+import image_notice
 import notice_retention
 import notice_revisions
 import process_notice
@@ -184,14 +185,16 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
                     fingerprints[current] = entry.notice_id
                 if restored or current != cached or metadata.get("title") != entry.title:
                     metadata["source_refresh_required"] = True
-                elif (document.attachments != process_notice.stored_attachments(before) or
-                      document.source_images != before.get("source_images",[])):
-                    # Attachment-only edits update the footer without retranslation,
-                    # a body-change marker, or a subscriber notification.
-                    metadata["attachments"] = document.attachments
-                    metadata["source_images"] = document.source_images
-                    notice_revisions.mark_published(metadata, current_content, stamp)
-                    process_notice.render_stored_notice_pages(path, metadata)
+                else:
+                    # Persist the bytes before publishing references, including
+                    # when a previous check already wrote the same image paths.
+                    image_notice.save_original_images(path, document.embedded_images)
+                    if (document.attachments != process_notice.stored_attachments(before) or
+                            document.source_images != before.get("source_images", [])):
+                        metadata["attachments"] = document.attachments
+                        metadata["source_images"] = document.source_images
+                        notice_revisions.mark_published(metadata, current_content, stamp)
+                        process_notice.render_stored_notice_pages(path, metadata)
             elif verify:
                 metadata.update(source_verification_pending=True, source_refresh_required=True)
             else:

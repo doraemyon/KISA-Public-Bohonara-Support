@@ -66,4 +66,43 @@ class NoticeRetentionTests(unittest.TestCase):
             self.assertEqual(calls[0]["expired"],[{"id":"111","publishedDate":"2025-12-03"}])
             self.assertNotIn('data-notice-id="111"',calls[0]["html"])
 
+    def test_missing_image_defers_only_its_notice_and_keeps_existing_public_links(self):
+        with tempfile.TemporaryDirectory() as temp:
+            site = Path(temp) / "site"
+            image = "../images/" + "a" * 64 + ".png"
+            for notice_id, images in (("111", [image]), ("222", []), ("333", [image])):
+                directory = site / "notices" / notice_id
+                directory.mkdir(parents=True)
+                metadata = {"notice_id": notice_id, "title": notice_id,
+                            "published_date": "2026-12-04", "source_images": images}
+                (directory / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+                for relative in notice_retention.FILES:
+                    path = directory / relative
+                    path.parent.mkdir(exist_ok=True)
+                    path.write_text("body", encoding="utf-8")
+            calls = []
+
+            def request(url, token, body=None, *, stage):
+                if stage == "GitHub OIDC token request":
+                    return {"value": "jwt"}
+                if stage == "D1 archive manifest":
+                    return {"documents": {"111": "old"}, "index": "", "retentionDay": "2026-12-04"}
+                calls.append(json.loads(body))
+                return {"ok": True}
+
+            env = {"PUBLIC_BASE_URL": "https://alerts.example.test",
+                   "ACTIONS_ID_TOKEN_REQUEST_URL": "https://oidc.example.test",
+                   "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "test"}
+            with (mock.patch.dict("os.environ", env),
+                  mock.patch.object(process_notice, "SITE_ROOT", site),
+                  mock.patch.object(notice_retention, "today", return_value=date(2026, 12, 4)),
+                  mock.patch.object(publish_archive, "request_json", side_effect=request)):
+                publish_archive.main()
+
+            self.assertEqual([call["id"] for call in calls if call["kind"] == "document"], ["222"])
+            index = next(call["html"] for call in calls if call["kind"] == "index")
+            self.assertIn('data-notice-id="111"', index)
+            self.assertIn('data-notice-id="222"', index)
+            self.assertNotIn('data-notice-id="333"', index)
+
 if __name__ == "__main__": unittest.main()

@@ -1,4 +1,5 @@
 from datetime import date, datetime, timedelta, timezone
+from hashlib import sha256
 import json
 from pathlib import Path
 import tempfile
@@ -208,6 +209,27 @@ class NoticeSourceTests(unittest.TestCase):
   self.assertFalse(meta.get("source_refresh_required",False))
   self.assertEqual(meta.get("revision_history",[]),[])
   self.assertTrue(recover_missing_notices.is_complete("333"))
+
+ def test_source_recheck_saves_and_restores_original_images_when_body_is_unchanged(self):
+  self.save("333")
+  folder = self.site / "notices/333"
+  original = b"\x89PNG\r\n\x1a\noriginal image"
+  filename = sha256(original).hexdigest() + ".png"
+  url = "../images/" + filename
+  path = folder / "images" / filename
+  self.probe.side_effect = None
+  self.probe.return_value = notice_source.SourceProbe("present", process_notice.NoticeDocument(
+   "Spring", "CVE-1 / version 1 / version 2", "2026-12-03", [], [url], {filename: original}))
+  self.reconcile([self.entry()])
+  self.assertEqual(path.read_bytes(), original)
+  self.assertEqual(self.meta("333")["source_images"], [url])
+  self.assertEqual(self.meta("333").get("revision_history", []), [])
+  path.unlink()
+  self.assertFalse(recover_missing_notices.is_complete("333"))
+  self.reconcile([self.entry()], 1800)
+  self.assertEqual(path.read_bytes(), original)
+  self.assertTrue(recover_missing_notices.is_complete("333"))
+  self.assertEqual(self.meta("333").get("revision_history", []), [])
 
  def test_same_title_image_only_notices_are_not_assumed_to_have_identical_contents(self):
   self.save("111",body="");self.save("333",body="")

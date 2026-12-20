@@ -14,6 +14,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import image_notice
 
 import process_notice
 import notice_retention
@@ -136,6 +137,7 @@ def main() -> None:
     pending: list[bytes] = []
     images: list[bytes] = []
     known_images = set(manifest.get("images", []))
+    deferred = set()
     versions: list[bytes] = []
     known_versions = set(manifest.get("versions", []))
     total = 0
@@ -158,15 +160,27 @@ def main() -> None:
             continue
         digest, body = document(path)
         total += 1
+        notice_images = []
+        try:
+            for image in image_notice.local_image_paths(path, metadata.get("source_images", [])):
+                if f"{path.name}:{image.stem}" in known_images:
+                    continue
+                raw = image_notice.read_original_image(image)
+                extension = image.suffix.removeprefix(".")
+                notice_images.append(package({
+                    "kind": "image",
+                    "id": path.name,
+                    "sha256": image.stem,
+                    "publishedDate": metadata.get("published_date", ""),
+                    "contentType": "image/" + ("jpeg" if extension == "jpg" else extension),
+                    "base64": base64.b64encode(raw).decode("ascii"),
+                })[1])
+        except (OSError, ValueError) as error:
+            deferred.add(path.name)
+            print(f"::warning::Notice {path.name} is waiting for an original image: {error}", flush=True)
+            continue
+        images.extend(notice_images)
         if manifest["documents"].get(path.name) != digest:
-            for source in metadata.get("source_images", []):
-                match = process_notice.image_notice.LOCAL_IMAGE.fullmatch(source)
-                if match and f"{path.name}:{match[1]}" not in known_images:
-                    raw = (path / "images" / source.rsplit("/",1)[-1]).read_bytes()
-                    images.append(package({"kind":"image","id":path.name,"sha256":match[1],
-                        "publishedDate":metadata.get("published_date", ""),
-                        "contentType":"image/" + ("jpeg" if match[2] == "jpg" else match[2]),
-                        "base64":base64.b64encode(raw).decode("ascii")})[1])
             pending.append(body)
         for event in metadata.get("revision_history", []) or []:
             if not process_notice.notice_revisions.body_revision(event) or not event.get("published_at") or f"{path.name}:{event.get('observed_at', '')}" in known_versions:
@@ -192,7 +206,10 @@ def main() -> None:
             if result.get("ok") is not True:
                 raise RuntimeError("Worker did not acknowledge the previous version.")
     # Rebuild from retained records, even if a stale checkout still contains expired files.
-    index = process_notice.render_notice_index(process_notice.stored_notice_entries())
+    unpublished = deferred.difference(manifest["documents"])
+    entries = [entry for entry in process_notice.stored_notice_entries()
+               if entry["notice_id"] not in unpublished]
+    index = process_notice.render_notice_index(entries)
     digest, body = package({"kind": "index", "html": index})
     unseen_expiry = any(item["id"] not in manifest.get("expired", []) for item in expired)
     cleanup = manifest.get("retentionDay") != notice_retention.today().isoformat() or unseen_expiry
@@ -211,7 +228,8 @@ def main() -> None:
             raise RuntimeError("The retained index and expiry batch exceed the publication limit.")
     if (manifest["index"] != digest or cleanup or source_changes or refresh_changes) and request_json(url, jwt, body, stage="D1 index and retention publication").get("ok") is not True:
         raise RuntimeError("Worker did not acknowledge the index and retention cleanup.")
-    print(f"Published {len(pending)} changed bilingual notices; {len(versions)} previous versions; {total} ready in D1.")
+    print(f"Published {len(pending)} changed bilingual notices; {len(versions)} previous versions; "
+          f"{total - len(unpublished)} ready in D1; {len(deferred)} waiting for images.")
 
 
 if __name__ == "__main__":
