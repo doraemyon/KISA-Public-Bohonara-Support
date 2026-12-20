@@ -275,20 +275,70 @@ class NoticeSourceTests(unittest.TestCase):
   self.assertEqual(self.probe.call_count,5)
   self.assertTrue(all(self.meta(row.notice_id).get("source_body_checked_at") for row in rows))
 
- def test_body_checks_cover_retained_documents_outside_the_recent_board_range(self):
+ def test_daily_check_covers_old_documents_outside_the_recent_board_range(self):
   self.save("333");self.save("444",published="2026-11-01",number=2600)
   self.probe.side_effect=lambda url:notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","Updated old notice with affected-version information","2026-11-01",[])) if url.endswith("nttId=444") else self.source_response(url)
   self.reconcile([self.entry()])
+  self.assertFalse(any(call.args[0].endswith("nttId=444") for call in self.probe.call_args_list))
+  self.probe.reset_mock()
+  notice_source.reconcile([self.entry()], date(2026,11,28), date(2026,12,4), now=self.now, archive_only=True)
+  self.probe.assert_called_once_with(self.entry("444",2600).url)
   self.assertTrue(self.meta("444")["source_refresh_required"])
   self.assertNotEqual(self.meta("444").get("source_status"),"withdrawn")
   self.assertEqual(len(self.meta("444")["revision_history"]),1)
+  self.assertFalse(self.meta("444")["revision_history"][0]["notify_eligible"])
 
- def test_an_edited_old_document_is_queued_even_when_absent_from_rss_and_recent_discovery(self):
+ def test_an_edited_old_document_stays_in_the_daily_recovery_queue(self):
   self.save("333");self.save("444",published="2026-11-01",number=2600)
+  old = self.entry("444",2600,published=date(2026,11,1))
   self.probe.side_effect=lambda url:notice_source.SourceProbe("present",process_notice.NoticeDocument("Spring","Updated old notice with affected-version information","2026-11-01",[])) if url.endswith("nttId=444") else self.source_response(url)
-  with mock.patch.object(notice_catalog,"fetch_page",return_value=[self.entry()]),mock.patch.object(recover_missing_notices,"recent_notices",return_value=[]),mock.patch.object(recover_missing_notices.recovery_queue,"QUEUE_PATH",Path(self.temp.name)/"queue.json"):
+  with (mock.patch.object(notice_catalog,"official_notices",return_value=[self.entry(),old]),
+        mock.patch.object(notice_catalog,"fetch_page",return_value=[self.entry()]),
+        mock.patch.object(recover_missing_notices,"recent_notices",return_value=[old.request()]),
+        mock.patch.object(recover_missing_notices.recovery_queue,"QUEUE_PATH",Path(self.temp.name)/"queue.json")):
+   self.assertEqual(recover_missing_notices.reconcile(False,archive_only=True),[old.request()])
    requests=recover_missing_notices.reconcile(False,rss_only=True)
-   self.assertIn("444",[item[0] for item in requests])
+   self.assertNotIn("444",[item[0] for item in requests])
+   self.assertEqual(recover_missing_notices.recovery_queue.load_queue(),[old.request()])
+   with mock.patch.object(recover_missing_notices.subprocess,"run") as translate:
+    recover_missing_notices.main(queued_only=True)
+    translate.assert_not_called()
+   self.assertIn("444",[entry["notice_id"] for entry in process_notice.stored_notice_entries()])
+  process_notice.write_notice(
+   "444",old.url,"Spring","Spring","2026-11-01",
+   process_notice.korean_document("Spring","Updated old notice with affected-version information"),
+   "Title:\nSpring\n\nSummary:\nEnglish summary\n\nBody:\nUpdated English body","test",attachments=[])
+  directory = self.site / "notices/444"
+  published = json.loads(publish_archive.document(directory)[1])
+  self.assertFalse(published["revision"]["notify"])
+  self.assertIn("Updated old notice",published["koText"])
+  self.assertIn("Updated English body",published["enText"])
+  self.assertIn("notice-history",published["koHtml"])
+  self.assertIn("notice-history",published["enHtml"])
+  # Even a legacy notification flag cannot override archive-only publication.
+  metadata = self.meta("444")
+  metadata["revision_history"][0]["notify_eligible"] = True
+  notice_source.write(directory / "metadata.json",metadata)
+  with mock.patch.object(process_notice.notice_revisions,"same_day_revision",return_value=True):
+   self.assertFalse(json.loads(publish_archive.document(directory)[1])["revision"]["notify"])
+
+ def test_daily_archive_checks_more_than_the_recent_limit_and_skips_same_day_rechecks(self):
+  rows = [self.entry()]
+  self.save("333")
+  for index in range(25):
+   notice_id = str(1000+index)
+   self.save(notice_id,published="2026-11-01",number=2600+index)
+   rows.append(self.entry(notice_id,2600+index,published=date(2026,11,1)))
+  self.probe.side_effect = None
+  self.probe.return_value = notice_source.SourceProbe("present",process_notice.NoticeDocument(
+   "Spring","CVE-1 / version 1 / version 2","2026-11-01",[]))
+  notice_source.reconcile(rows,date(2026,11,1),date(2026,12,4),now=self.now,archive_only=True)
+  self.assertEqual(self.probe.call_count,25)
+  self.assertTrue(all(not call.args[0].endswith("nttId=333") for call in self.probe.call_args_list))
+  self.probe.reset_mock()
+  notice_source.reconcile(rows,date(2026,11,1),date(2026,12,4),
+                          now=self.now+timedelta(hours=1),archive_only=True)
+  self.probe.assert_not_called()
 
  def test_repost_verification_takes_priority_over_regular_body_checks(self):
   rows=[]

@@ -88,6 +88,7 @@ def document(path: Path) -> tuple[str, bytes]:
                 payload["revision"] = {"id": sha256(identity.encode("utf-8")).hexdigest(),
                                        "observedAt": observed, "title": meta["title"],
                                        "notify": event.get("notify_eligible") is True and process_notice.notice_revisions.body_revision(event)
+                                                 and not notice_retention.is_archived(meta)
                                                  and process_notice.notice_revisions.same_day_revision(meta.get("published_date"),observed,
                                                      datetime.now(timezone.utc).isoformat())
                                                  and os.environ.get("NOTICE_SILENT","").lower() != "true"}
@@ -144,6 +145,7 @@ def main() -> None:
     expired = []
     withdrawn = []
     updating = []
+    archived_waiting = 0
     for path in sorted((site / "notices").iterdir()):
         if not path.is_dir() or not re.fullmatch(r"[0-9]{1,20}", path.name):
             continue
@@ -156,7 +158,11 @@ def main() -> None:
             expired.append({"id": path.name, "publishedDate": metadata["published_date"]})
             continue
         if metadata.get("source_refresh_required"):
-            updating.append({"id": path.name, "at": metadata["source_hold_at"]})
+            if notice_retention.is_archived(metadata):
+                archived_waiting += 1
+                total += int(path.name in manifest["documents"])
+            else:
+                updating.append({"id": path.name, "at": metadata["source_hold_at"]})
             continue
         digest, body = document(path)
         total += 1
@@ -191,7 +197,7 @@ def main() -> None:
             else:
                 print(f"Previous version unavailable for {path.name}: no matching bilingual Git record.", flush=True)
 
-    if not total and not expired and not withdrawn and not updating:
+    if not total and not expired and not withdrawn and not updating and not archived_waiting:
         raise RuntimeError("There are no notice records to publish safely.")
 
     # Never advance the public index until every listed document has been stored.

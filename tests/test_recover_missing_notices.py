@@ -92,6 +92,7 @@ class RecoverMissingNoticesTests(unittest.TestCase):
             with (
                 mock.patch.object(recovery_queue, "QUEUE_PATH", queue_path),
                 mock.patch.object(process_notice, "SITE_ROOT", Path(temporary_directory) / "site"),
+                mock.patch.object(recover_missing_notices.notice_retention, "today", return_value=date(2026, 11, 12)),
                 mock.patch.object(
                     notice_catalog, "official_notices",
                     return_value=[notice_catalog.Notice(*notice, date(2026, 11, 12), 1)],
@@ -124,6 +125,7 @@ class RecoverMissingNoticesTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as temporary_directory,
             mock.patch.object(recovery_queue, "QUEUE_PATH", Path(temporary_directory) / "queue.json"),
+            mock.patch.object(process_notice, "SITE_ROOT", Path(temporary_directory) / "site"),
             mock.patch.object(notice_catalog, "official_notices", return_value=[]),
             mock.patch.object(recover_missing_notices, "is_complete", return_value=False),
             mock.patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("formatter", 120)),

@@ -75,7 +75,9 @@ def record_change(metadata: dict, previous_digest: str, current_digest: str, obs
         "after_sha256": current_digest,
         "before_body_sha256": before_body,
         "after_body_sha256": after_body,
-        "notify_eligible": eligible and before_body != after_body and same_day_revision(metadata.get("published_date"), observed_at),
+        "notify_eligible": eligible and metadata.get("source_archive_only") is not True
+                           and before_body != after_body
+                           and same_day_revision(metadata.get("published_date"), observed_at),
     })
 
 

@@ -11,6 +11,7 @@ on:
       - "scripts/notice_retention.py"
       - "scripts/notice_source.py"
       - "scripts/notice_catalog.py"
+      - "scripts/recover_missing_notices.py"
       - "scripts/image_notice.py"
       - "src/github-oidc.ts"
       - "site/notices/**"
@@ -54,6 +55,7 @@ jobs:
       NOTICE_URL: ${{ inputs.notice_url }}
       NOTICE_TITLE: ${{ inputs.notice_title }}
       NOTICE_SILENT: ${{ inputs.silent }}
+      ARCHIVE_CHECK: ${{ github.event_name == 'schedule' && github.event.schedule == '17 17 * * *' }}
 
     steps:
       - name: Check out the latest archive
@@ -66,11 +68,13 @@ jobs:
         id: discover
         if: github.event_name != 'push' && env.NOTICE_URL == ''
         env:
-          FULL_SCAN: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '17 17 * * *' }}
+          FULL_SCAN: ${{ github.event_name == 'workflow_dispatch' }}
           RSS_ONLY: ${{ github.event.schedule == '3-58/5 * * * *' }}
         run: |
           args=(--discover-only)
-          if [[ "$FULL_SCAN" == "true" ]]; then
+          if [[ "$ARCHIVE_CHECK" == "true" ]]; then
+            args+=(--archive-check)
+          elif [[ "$FULL_SCAN" == "true" ]]; then
             args+=(--full-scan)
           elif [[ "$RSS_ONLY" == "true" ]]; then
             args+=(--rss-only)
@@ -106,7 +110,12 @@ jobs:
 
       - name: Recover pending notices
         if: steps.discover.outcome == 'success' && steps.discover.outputs.pending != '0'
-        run: python3 scripts/recover_missing_notices.py --queued-only --limit 12
+        run: |
+          args=(--queued-only --limit 12)
+          if [[ "$ARCHIVE_CHECK" == "true" ]]; then
+            args+=(--archive-check)
+          fi
+          python3 scripts/recover_missing_notices.py "${args[@]}"
 
       - name: Apply the one-year archive policy
         run: python3 scripts/notice_retention.py

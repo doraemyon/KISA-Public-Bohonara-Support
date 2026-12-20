@@ -1365,9 +1365,12 @@ def stored_notice_entries() -> list[dict[str, str | bool]]:
         except (OSError, json.JSONDecodeError):
             metadata = {}
 
-        current_difference = stored_body_differs_from_source(metadata_path.parent, metadata)
+        archived = notice_retention.is_archived(metadata)
+        current_difference = not archived and stored_body_differs_from_source(metadata_path.parent, metadata)
+        retained_pair = archived and all((metadata_path.parent / language / "index.html").is_file()
+                                         for language in ("ko", "en"))
         if (notice_retention.is_expired(metadata) or metadata.get("source_status") == "withdrawn" or
-                (metadata.get("source_refresh_required") and not current_difference)):
+                (metadata.get("source_refresh_required") and not current_difference and not retained_pair)):
             continue
         title = str(metadata.get("title", "")).strip()
         korean_text = metadata_path.parent / "ko" / "notice.txt"
@@ -1672,6 +1675,8 @@ def write_notice(
     }
     # Keep authoritative-source evidence across retranslation and file regeneration.
     metadata.update({key: value for key, value in previous.items() if key.startswith("source_")})
+    if notice_retention.is_archived(previous):
+        metadata["source_archive_only"] = True
     metadata["source_images"] = source_images or []
     current_body = korean_document_parts(korean)[1]
     metadata["source_body_format"] = ("mixed-content" if current_body else "original-images") if source_images else "html-text"

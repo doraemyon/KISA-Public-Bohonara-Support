@@ -1,11 +1,13 @@
 """Verify withdrawals and reused board numbers during each periodic check."""
 from __future__ import annotations
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import time
 from types import SimpleNamespace
 import urllib.error
 import urllib.request
@@ -16,7 +18,8 @@ import process_notice
 
 MAX_SOURCE_PROBES = 20
 BODY_RECHECK_INTERVAL = timedelta(minutes=30)
-OLDER_BODY_RECHECK_INTERVAL = timedelta(days=1)
+ARCHIVE_PROBE_WORKERS = 4
+ARCHIVE_PROBE_BUDGET_SECONDS = 360
 
 @dataclass(frozen=True)
 class SourceProbe:
@@ -84,7 +87,8 @@ def remove_public_files(path: Path) -> None:
         if not target.resolve().is_relative_to(path.resolve()): raise RuntimeError("Invalid notice file path.")
         target.unlink(missing_ok=True)
 
-def reconcile(entries, since: date, until: date, *, now: datetime | None = None) -> list[str]:
+def reconcile(entries, since: date, until: date, *, now: datetime | None = None,
+              archive_only: bool = False) -> list[str]:
     if not entries: raise RuntimeError("An empty source snapshot cannot remove notices.")
     identities = [entry.notice_id for entry in entries]
     ordinals = [entry.ordinal for entry in entries if entry.ordinal is not None]
@@ -102,9 +106,13 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
         if type(number) is int:
             owners.setdefault(number, set()).add(notice_id)
     active = {entry.notice_id: entry for entry in entries}
-    body_entries = list(entries)
+    body_entries = [
+        entry for entry in entries
+        if notice_retention.is_archived(saved.get(entry.notice_id, {}), until) == archive_only
+    ]
     for notice_id, metadata in saved.items():
-        if (notice_id in active or metadata.get("source_status") not in (None, "active") or
+        if (notice_retention.is_archived(metadata, until) != archive_only or
+                notice_id in active or metadata.get("source_status") not in (None, "active") or
                 metadata.get("source_refresh_required") or notice_retention.is_expired(metadata)):
             continue
         try:
@@ -120,6 +128,11 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
     candidates = []
     for entry in body_entries:
         metadata = saved.get(entry.notice_id, {})
+        if notice_retention.is_expired(metadata, until):
+            continue
+        checked = notice_revisions.timestamp(metadata.get("source_body_checked_at")) or notice_revisions.timestamp(metadata.get("source_body_verified_at"))
+        if archive_only and checked is not None and checked.astimezone(notice_retention.KOREA).date() == until:
+            continue
         reused = bool(owners.get(entry.ordinal, set()) - {entry.notice_id})
         changed = bool(metadata) and any(metadata.get(key) != value for key, value in (
             ("title", entry.title), ("board_number", entry.ordinal), ("published_date", entry.published.isoformat())))
@@ -128,16 +141,34 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
         if required:
             mandatory.add(entry.notice_id)
         elif metadata and not metadata.get("source_refresh_required") and not notice_retention.is_expired(metadata):
-            checked = notice_revisions.timestamp(metadata.get("source_body_checked_at")) or notice_revisions.timestamp(metadata.get("source_body_verified_at"))
-            recent = entry.published >= until-timedelta(days=14)
-            interval = BODY_RECHECK_INTERVAL if recent else OLDER_BODY_RECHECK_INTERVAL
-            if not notice_revisions.has_baseline(metadata) or checked is None or checked > now or now - checked >= interval:
-                candidates.append((0 if recent else 1, checked or datetime.min.replace(tzinfo=timezone.utc), entry.notice_id))
+            if archive_only or not notice_revisions.has_baseline(metadata) or checked is None or checked > now or now - checked >= BODY_RECHECK_INTERVAL:
+                candidates.append((checked or datetime.min.replace(tzinfo=timezone.utc), entry.notice_id))
     # Reposts take priority. Regular checks rotate through the oldest checked
     # documents and share the existing bounded source-request budget.
-    regular = {notice_id for _, _, notice_id in sorted(candidates)[:max(0, MAX_SOURCE_PROBES-len(mandatory))]}
-    probes: dict[str, SourceProbe] = {}
-    def probe(notice_id: str, url: str) -> SourceProbe:
+    candidates.sort()
+    if not archive_only:
+        candidates = candidates[:max(0, MAX_SOURCE_PROBES - len(mandatory))]
+    regular = {notice_id for _, notice_id in candidates}
+    probes: dict[str, SourceProbe | None] = {}
+    if archive_only:
+        by_id = {entry.notice_id: entry for entry in body_entries}
+        targets = [entry for entry in body_entries if entry.notice_id in mandatory]
+        targets.extend(by_id[notice_id] for _, notice_id in candidates)
+        deadline = time.monotonic() + ARCHIVE_PROBE_BUDGET_SECONDS
+
+        def check_archive(entry) -> SourceProbe | None:
+            if time.monotonic() < deadline:
+                return probe_source(entry.url)
+            return None
+
+        with ThreadPoolExecutor(max_workers=ARCHIVE_PROBE_WORKERS) as workers:
+            probes = dict(zip((entry.notice_id for entry in targets), workers.map(check_archive, targets)))
+        attempted = sum(result is not None for result in probes.values())
+        print(f"Daily archive source checks: {attempted}/{len(targets)} completed.")
+        if attempted < len(targets):
+            print("::warning::Archive source check reached its time budget. Unchecked notices remain eligible for the next daily run.")
+
+    def probe(notice_id: str, url: str) -> SourceProbe | None:
         if notice_id not in probes:
             if len(probes) >= MAX_SOURCE_PROBES: return SourceProbe("unknown", evidence="verification budget")
             probes[notice_id] = probe_source(url)
@@ -151,6 +182,8 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
         verification_key = identity_key(entry)
         verify = entry.notice_id in mandatory
         if not metadata and not verify: continue  # The normal generator validates a new ID before publication.
+        if archive_only:
+            metadata["source_archive_only"] = True
         facts = dict(source_status="active", source_expected_title=entry.title,
                      source_published_date=entry.published.isoformat(), board_number=entry.ordinal)
         if entry.notice_id in active:
@@ -164,6 +197,8 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
         cached = stored_fingerprint(path)
         if verify or entry.notice_id in regular:
             result = probe(entry.notice_id, entry.url)
+            if result is None:
+                continue
             metadata["source_body_checked_at"] = stamp
             document = result.document
             valid = (result.state == "present" and document is not None and
@@ -209,7 +244,8 @@ def reconcile(entries, since: date, until: date, *, now: datetime | None = None)
             process_notice.render_stored_notice_pages(path, metadata)
     removed = []
     for notice_id, original in sorted(saved.items()):
-        if notice_id in active: continue
+        if notice_id in active or notice_retention.is_archived(original, until) != archive_only:
+            continue
         metadata = dict(original)
         try: published = date.fromisoformat(metadata.get("published_date", ""))
         except (TypeError, ValueError): continue

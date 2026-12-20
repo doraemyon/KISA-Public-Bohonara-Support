@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 KOREA = timezone(timedelta(hours=9))
+RECENT_NOTICE_DAYS = 14
 FILES = ("ko/index.html", "ko/notice.txt", "en/index.html", "en/notice.txt")
 
 def today() -> date:
@@ -17,6 +18,15 @@ def today() -> date:
 def cutoff(day: date | None = None) -> date:
     day = day or today()
     return date(day.year - 1, day.month, min(day.day, calendar.monthrange(day.year - 1, day.month)[1]))
+
+def is_archived(metadata: dict, day: date | None = None) -> bool:
+    if metadata.get("source_archive_only") is True:
+        return True
+    try:
+        published = date.fromisoformat(metadata.get("published_date", ""))
+    except (TypeError, ValueError):
+        return False
+    return published < (day or today()) - timedelta(days=RECENT_NOTICE_DAYS)
 
 def is_expired(metadata: dict, day: date | None = None) -> bool:
     value = metadata.get("published_date")
