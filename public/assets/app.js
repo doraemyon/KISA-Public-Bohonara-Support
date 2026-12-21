@@ -105,7 +105,7 @@ function setupAttachmentMode(template) {
   for (const [start, end] of ranges) {
     if (start < cursor || start >= end || end > original.length) return;
     for (; cursor < start; cursor++) short.push(original[cursor].textContent);
-    if (short.length && short.at(-1)) short.push("");
+    while (short.length && !short.at(-1).trim()) short.pop();
     short.push(en ? "- See the attachment" : "- 첨부파일 참조");
     if (original[end]?.textContent) short.push("");
     cursor = end;
@@ -113,15 +113,13 @@ function setupAttachmentMode(template) {
   for (; cursor < original.length; cursor++) short.push(original[cursor].textContent);
 
   const button = template.content.querySelector("button");
-  const separator = menu.previousElementSibling.cloneNode(true);
-  menu.after(separator, button);
+  template.parentElement.querySelector(".table-export__bar").after(button);
   const fullCount = count.textContent;
   function render() {
     const on = location.hash === "#attachment";
     if (button.getAttribute("aria-checked") === String(on)) return;
     resetCopyFeedback();
     button.setAttribute("aria-checked", String(on));
-    button.querySelector("span").textContent = on ? "O" : "X";
     if (on) {
       const compact = document.createDocumentFragment();
       short.forEach((text, i) => {

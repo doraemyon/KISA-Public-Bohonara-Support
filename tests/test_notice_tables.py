@@ -65,6 +65,8 @@ class NoticeTableTests(unittest.TestCase):
             for lang in ("ko", "en"):
                 page = (path / lang / "index.html").read_text("utf-8")
                 lines = (path / lang / "notice.txt").read_text("utf-8").splitlines()
+                label = "첨부파일 사용" if lang == "ko" else "Use attachment"
+                self.assertIn(f'{label}<span aria-hidden="true"></span>', page)
                 ranges = json.loads(re.search(r'data-attachment-mode="([^"]+)"', page)[1])
                 self.assertEqual(len(ranges), 2)
                 for (start, end), size in zip(ranges, [30, 31]):

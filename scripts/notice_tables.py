@@ -318,12 +318,12 @@ def panel(language, stem, tables, binary, text, ranges):
     xml = base64.b64encode(zlib.compress(text.encode("utf-8"))).decode("ascii")
     variant = ""
     if ranges:
-        label_mode = "Attachment" if en else "첨부파일"
+        label_mode = "Use attachment" if en else "첨부파일 사용"
         hint = "Refer to the attachment instead of including the table" if en else "표를 ‘첨부파일 참조’로 표시"
         variant = f'''<template data-attachment-mode="{json.dumps(ranges)}">
           <button type="button" class="attachment-mode" role="switch" aria-checked="false"
                   aria-controls="notice-text" aria-label="{label_mode} · {hint}" title="{hint}">
-            {label_mode}<span aria-hidden="true">X</span>
+            {label_mode}<span aria-hidden="true"></span>
           </button>
         </template>'''
     help_text = ("Paste the copied XML into Notepad. Choose Save As → All files, select UTF-8 and save as table.xml. "

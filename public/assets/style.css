@@ -114,23 +114,25 @@ a {
 }
 
 .attachment-mode {
+  grid-area: 2 / 2;
+  justify-self: end;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 30px;
-  padding: 3px 6px;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--fg-default);
+  color: var(--fg-muted);
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .attachment-mode:hover {
-  background: var(--border-muted);
+  color: var(--fg-default);
 }
 
 .attachment-mode:focus-visible {
@@ -139,23 +141,18 @@ a {
 }
 
 .attachment-mode span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
   position: relative;
-  width: 39px;
-  height: 20px;
-  padding: 0 6px;
+  width: 32px;
+  height: 18px;
   border-radius: 10px;
   background: #57616d;
-  color: white;
-  font: 700 10px/1 Arial, sans-serif;
 }
 
 .attachment-mode span::before {
   content: "";
   position: absolute;
-  left: 3px;
+  top: 2px;
+  left: 2px;
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -163,12 +160,11 @@ a {
 }
 
 .attachment-mode[aria-checked="true"] span {
-  justify-content: flex-start;
   background: #1f7d3b;
 }
 
 .attachment-mode[aria-checked="true"] span::before {
-  transform: translateX(19px);
+  transform: translateX(14px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -383,6 +379,21 @@ a {
   padding: 12px 16px;
   border-bottom: 1px solid var(--border-muted);
   font-size: 13px;
+}
+
+.table-export:has(.attachment-mode):not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: start;
+}
+
+.table-export > :not(.attachment-mode) {
+  grid-column: 1 / -1;
+}
+
+.table-export:has(.attachment-mode) details {
+  grid-area: 2 / 1;
 }
 
 .table-export__bar {
@@ -893,16 +904,8 @@ a {
     margin-bottom: 12px;
   }
 
-  .breadcrumbs:has(.attachment-mode) {
-    font-size: 13px;
-    gap: 2px;
-    flex-wrap: wrap;
-  }
-
-  .breadcrumbs:has(.attachment-mode) .language-menu__summary,
-  .attachment-mode {
-    padding-inline: 3px;
-    min-height: 36px;
+  .table-export:has(.attachment-mode) details {
+    grid-area: 3 / 1 / auto / -1;
   }
 
   .notice-card__header,
@@ -1009,22 +1012,6 @@ a {
 
   .pending-card__actions .button--primary {
     grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 365px) {
-  html[lang="en"] .breadcrumbs:has(.attachment-mode) {
-    font-size: 12px;
-    gap: 0;
-  }
-
-  html[lang="en"] .breadcrumbs:has(.attachment-mode) svg {
-    width: 12px;
-  }
-
-  html[lang="en"] .attachment-mode {
-    gap: 4px;
-    padding-right: 0;
   }
 }
 
