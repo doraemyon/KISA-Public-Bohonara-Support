@@ -25,5 +25,9 @@
   "source_body_verified_at": "2026-12-21T00:30:33.553Z",
   "source_body_checked_at": "2026-12-21T00:30:33.553Z",
   "source_identity_verified_for": "0ca0d34a4512960f2691428d143dbaaaf88cb01ada73c64123985a91de305003",
-  "board_number": 2700
+  "board_number": 2700,
+  "source_verified_at": "2026-12-21T00:43:38.278Z",
+  "source_status": "active",
+  "source_expected_title": "Ascensio System 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-21"
 }
