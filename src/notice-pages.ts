@@ -6,6 +6,7 @@ import { noticeIdFromLink } from "./rss";
 import { renderSiteHeader, SITE_SHELL_STYLESHEET } from "./site-header";
 import type { Env, InlineKeyboard } from "./types";
 import { NOTICE_IMAGE_PATH, serveNoticeImage } from "./notice-images";
+import { renderServiceUpdates } from "./service-updates";
 
 type Language = "ko" | "en";
 
@@ -121,6 +122,7 @@ function renderArchiveHtml(response: Response, source: URL, base: URL, language?
           renderSiteHeader(archiveLabel(language), "/notice", {
             alignWithArchive: !language,
             link: language ? undefined : "subscribe",
+            english: language === "en",
           }),
           { html: true },
         );
@@ -210,7 +212,7 @@ function pendingNotice(id: string, language: Language, status: number): Response
 <title>${title} · ${archiveLabel(language)}</title>
 <link rel="icon" href="${NOTICE_ICON_PATH}"><link rel="stylesheet" href="${STYLE_PATH}">${SITE_SHELL_STYLESHEET}
 <script src="${STATUS_PATH}" defer></script></head><body>
-${renderSiteHeader(archiveLabel(language), "/notice")}
+${renderSiteHeader(archiveLabel(language), "/notice", { english })}
 <main class="page-shell public-content"><section class="pending-card">
 <div class="pending-card__mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm-.75 2.25h1.5v3l2 1.5-.9 1.2-2.6-1.95Z"/></svg></div>
 <p class="pending-card__eyebrow">Security notice</p><h1>${title}</h1>
@@ -241,7 +243,7 @@ function expiredNotice(id: string, language: Language, plain = false, removal?:{
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} · ${archiveLabel(language)}</title>
 <link rel="icon" href="${NOTICE_ICON_PATH}"><link rel="stylesheet" href="${STYLE_PATH}">${SITE_SHELL_STYLESHEET}
-</head><body>${renderSiteHeader(archiveLabel(language), "/notices/")}
+</head><body>${renderSiteHeader(archiveLabel(language), "/notices/", { english })}
 <main class="page-shell public-content"><section class="pending-card">
 <p class="pending-card__eyebrow">Notice archive</p><h1>${title}</h1>
 <p class="pending-card__description">${description}</p><div class="pending-card__actions">
@@ -259,6 +261,13 @@ function publicationResponse(status: 200 | 404 | 410 | 503, withdrawn = false): 
 
 export async function serveNoticePage(url: URL, env: Env): Promise<Response | null> {
   const path = url.pathname;
+  // Service updates are read-only pages. They never enter the notice archive or delivery queue.
+  if (path === "/updates" || path.startsWith("/updates/")) {
+    const html = renderServiceUpdates(path);
+    if (!html) return null;
+    if (!path.endsWith("/")) return new Response(null, { status: 308, headers: { Location: path + "/" } });
+    return new Response(html, { headers: archiveHeaders("text/html") });
+  }
   if (path === "/notice" || path === "/notice/") {
     return new Response(null, { status: 308, headers: { Location: "/notices/" + url.search } });
   }

@@ -86,3 +86,35 @@ main.public-content {
     padding: 32px 0 40px;
   }
 }
+
+.subscribe-link svg {
+  display: none;
+}
+
+@media (max-width: 400px) {
+  .topbar .topbar__inner {
+    gap: 6px;
+  }
+
+  .topbar .site-header__actions {
+    gap: 12px;
+  }
+
+  .topbar .brand {
+    font-size: 13px;
+    gap: 5px;
+  }
+
+  .topbar .topbar-link {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 365px) {
+  html, body { min-width: 0; }
+  .subscribe-link span { display: none; }
+  .subscribe-link svg { display: block; }
+  .topbar .site-header__actions { gap: 6px; }
+  .subscribe-link { width: 28px; justify-content: center; }
+  .topbar .brand { font-size: 12px; }
+}
