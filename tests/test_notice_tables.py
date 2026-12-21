@@ -76,6 +76,43 @@ class NoticeTableTests(unittest.TestCase):
         sheet = nt.grid(parse("<table>" + header + data * 30 + "</table>").tables[0])
         self.assertEqual(sheet[0], ["Product", "Versions · From", "Versions · To"])
 
+    def test_english_preserves_blank_cells_and_single_cell_rows(self):
+        header = "<tr><th>제품명</th><th>영향받는 버전</th><th>해결 버전</th></tr>"
+        pair = ("<tr><td rowspan='2'>제품 A / B</td><td rowspan='2'>001</td><td>제품 2</td></tr>"
+                "<tr><td>제품 3</td></tr>")
+        blank = "<tr><td>제품 4</td><td></td><td>제품 5</td></tr>"
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = parse("<table>" + header + pair * 15 + blank + "</table>")
+            path = write(Path(tmp), doc)
+            page = (path / "en/index.html").read_text("utf-8")
+            _, xml = unpack(page)
+            rows = ET.fromstring(xml).findall(".//{*}Row")
+            def cells(row):
+                return [v.text or "" for v in row.findall(".//{*}Data")]
+            self.assertEqual(cells(rows[1]), ["Product name", "Affected version", "Fixed version"])
+            self.assertEqual(cells(rows[3]), ["Product A / B", "001", "Product 3"])
+            self.assertEqual(cells(rows[-1]), ["Product 4", "", "Product 5"])
+
+    def test_paragraph_wrapping_does_not_shift_english_table(self):
+        translations = nt.translated_rows(
+            "\n\n본문:\n앞 문단\n제품명 / 버전\n제품 가 / 1\n2 이상\n제품 나 / 3",
+            "\n\nBody:\nIntroductory\nparagraph\nProduct / Version\nA / 1\n2 or later\nB / 3",
+        )
+        self.assertEqual(nt.translate_cells(["2 이상"], translations), ["2 or later"])
+        self.assertEqual(nt.translate_cells(["제품 나", "3"], translations), ["B", "3"])
+
+    def test_invalid_english_mapping_is_never_replaced_by_korean(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write(Path(tmp), parse(table(30)))
+            metadata = json.loads((path / "metadata.json").read_text("utf-8"))
+            english = path / "en/notice.txt"
+            english.write_text(english.read_text("utf-8").replace(" / ", " | "), "utf-8")
+            with patch.object(sys, "stderr") as warnings:
+                panels = nt.panels(path, metadata, pn.safe_text_filename)
+            self.assertIn("ko", panels)
+            self.assertNotIn("en", panels)
+            self.assertIn("English table export unavailable", str(warnings.write.call_args_list))
+
     def test_only_new_notices_opt_in_and_later_revisions_can_cross_threshold(self):
         with tempfile.TemporaryDirectory() as tmp:
             site = Path(tmp)
@@ -105,6 +142,8 @@ class NoticeTableTests(unittest.TestCase):
                 page = (path / lang / "index.html").read_text("utf-8")
                 self.assertNotIn("data-xlsx", (path / lang / "notice.txt").read_text("utf-8"))
                 self.assertLess(page.index("data-xlsx"), page.index('id="notice-text"'))
+                self.assertIn("엑셀용 XML 복사" if lang == "ko" else "Copy Excel XML", page)
+                self.assertNotIn("data-save-xml", page)
                 binary, xml = unpack(page)
                 with ZipFile(BytesIO(binary)) as archive:
                     self.assertIsNone(archive.testzip())
@@ -113,19 +152,30 @@ class NoticeTableTests(unittest.TestCase):
                         ET.fromstring(archive.read(key))
                     sheet = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
                     self.assertIsNone(sheet.find(".//{*}f"))
-                    self.assertEqual(sheet.find(".//{*}autoFilter").get("ref"), "B5:E35")
-                    self.assertEqual(sheet.find(".//{*}pane").get("ySplit"), "5")
+                    self.assertEqual(sheet.find(".//{*}autoFilter").get("ref"), "B2:E32")
+                    self.assertEqual(sheet.find(".//{*}pane").get("ySplit"), "2")
+                    self.assertEqual(sheet.find(".//{*}row").get("ht"), "6")
+                    self.assertEqual(sheet.find(".//{*}col").get("width"), "2")
+                    self.assertEqual(sheet.find(".//{*}c").get("r"), "B2")
                     cells = [c.text for c in sheet.findall(".//{*}t")]
                     self.assertIn(product + " A / B & C", cells)
                     self.assertIn("=1+1", cells)
                     self.assertIn("001.02", cells)
                     self.assertIn(nt.FONT, archive.read("xl/styles.xml").decode())
+                    self.assertIn(nt.HEADER_FILL, archive.read("xl/styles.xml").decode())
+                    self.assertEqual(cells[0], "제품명" if lang == "ko" else "Product name")
+                    if lang == "en":
+                        self.assertNotRegex("".join(cells), "[가-힣]")
                 root = ET.fromstring(xml)
                 self.assertNotIn("ss:Formula", xml)
-                self.assertIn(nt.NAVY, xml)
+                self.assertIn(nt.HEADER_FILL, xml)
                 self.assertIn(nt.FONT, xml)
                 legacy = root.findall("{*}Worksheet")
                 self.assertEqual(len(legacy), 2)
+                self.assertIn('ss:Index="1" ss:Height="6"', xml)
+                self.assertIn('ss:Width="10"', xml)
+                self.assertIn('x:Range="R2C2:R32C5"', xml)
+                self.assertEqual(legacy[0].find(".//{*}Cell").get(f"{{{nt.XMLSS}}}Index"), "2")
                 self.assertEqual(cells, [v.text for v in legacy[0].findall(".//{*}Data")])
             notice_retention.retire(site, "99999", notice_retention.metadata_for(site, "99999"))
             self.assertNotIn("export_tables", notice_retention.metadata_for(site, "99999"))

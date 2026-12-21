@@ -118,26 +118,47 @@ async function setupTableExport(panel) {
   const details = panel.querySelector("details");
   const status = panel.querySelector('[role="status"]');
   const en = document.documentElement.lang === "en";
+  const copyXml = panel.querySelector("[data-copy-xml]");
+  const textLink = document.querySelector(".toolbar a[download]");
+  // Only replace the text download when this page actually includes a table.
+  // Older notices and size-limited publications keep the original toolbar.
+  copyXml.disabled = true;
+  textLink?.replaceWith(copyXml);
   details.hidden = true;
   panel.hidden = false;
   // Decode before the user clicks to keep the clipboard call within the user gesture.
   try {
     const stream = new Blob([bytes("[data-xml]")]).stream().pipeThrough(new DecompressionStream("deflate"));
     const xml = await new Response(stream).text();
-    panel.querySelector("[data-save-xml]").addEventListener("click", () => {
-      saveTableFile(new Blob([xml], { type: "text/plain;charset=utf-8" }), stem + ".xml.txt");
+    let clearStatus;
+    copyXml.addEventListener("click", async () => {
+      window.clearTimeout(clearStatus);
+      if (await copyText(xml)) {
+        panel.querySelector("textarea")?.remove();
+        status.textContent = en ? "Excel XML copied." : "엑셀용 XML을 복사했습니다.";
+        clearStatus = window.setTimeout(() => { status.textContent = ""; }, 3500);
+        return;
+      }
+      status.textContent = en
+        ? "Automatic copy is unavailable. Copy the selected XML below."
+        : "자동 복사가 차단됐습니다. 아래 선택된 XML을 직접 복사하세요.";
+      const field = panel.querySelector("textarea") || document.createElement("textarea");
+      field.readOnly = true;
+      field.spellcheck = false;
+      field.setAttribute("aria-label", en ? "Excel XML" : "엑셀용 XML");
+      field.value = xml;
+      panel.appendChild(field);
+      field.focus();
+      field.select();
     });
-    panel.querySelector("[data-copy-xml]").addEventListener("click", async () => {
-      const copied = await copyText(xml);
-      status.textContent = copied
-        ? (en ? "XML copied." : "서식이 포함된 XML을 복사했습니다.")
-        : (en ? "Copy failed. Save the text file instead." : "복사하지 못했습니다. 서식 텍스트를 저장해 주세요.");
-    });
+    copyXml.disabled = false;
     details.hidden = false;
   } catch {
     // The native Excel download is independent of browser decompression support.
+    if (textLink) copyXml.replaceWith(textLink);
+    else copyXml.remove();
     const hint = document.createElement("p");
-    hint.textContent = en ? "Use a current browser to copy formatted text." : "서식 텍스트 복사는 최신 브라우저에서 이용할 수 있습니다.";
+    hint.textContent = en ? "Use a current browser to copy Excel XML." : "엑셀용 XML 복사는 최신 브라우저에서 이용할 수 있습니다.";
     panel.appendChild(hint);
   }
 }
