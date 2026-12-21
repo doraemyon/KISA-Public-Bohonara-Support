@@ -4,6 +4,8 @@ const copyButton = document.getElementById("copy-all");
 const noticeText = document.getElementById("notice-text");
 const copyStatus = document.getElementById("copy-status");
 const copyLabel = copyButton?.querySelector("span");
+const copyCaption = copyLabel?.textContent || copyButton?.textContent;
+let copyReset;
 
 function getNoticeValue() {
   const lines = noticeText.querySelectorAll(".line-content");
@@ -61,7 +63,14 @@ async function copyText(value) {
   return copied;
 }
 
+function resetCopyFeedback() {
+  window.clearTimeout(copyReset);
+  if (copyButton) (copyLabel || copyButton).textContent = copyCaption;
+  if (copyStatus) copyStatus.textContent = "";
+}
+
 async function copyNotice() {
+  resetCopyFeedback();
   const copied = await copyText(getNoticeValue());
   if (!copied) {
     const selection = window.getSelection();
@@ -73,27 +82,69 @@ async function copyNotice() {
     }
   }
 
-  const original = copyLabel?.textContent || copyButton.textContent;
   const resultText = copied ? copyButton.dataset.success : copyButton.dataset.failure;
-  if (copyLabel) {
-    copyLabel.textContent = resultText;
-  } else {
-    copyButton.textContent = resultText;
-  }
+  (copyLabel || copyButton).textContent = resultText;
   copyStatus.textContent = resultText;
-
-  window.setTimeout(() => {
-    if (copyLabel) {
-      copyLabel.textContent = original;
-    } else {
-      copyButton.textContent = original;
-    }
-    copyStatus.textContent = "";
-  }, 2200);
+  copyReset = window.setTimeout(resetCopyFeedback, 2200);
 }
 
 if (copyButton && noticeText && copyStatus) {
   copyButton.addEventListener("click", copyNotice);
+}
+
+function setupAttachmentMode(template) {
+  const menu = document.querySelector(".breadcrumbs .language-menu");
+  const count = document.querySelector(".notice-card__status > span");
+  if (!template || !menu || !noticeText || !count) return;
+
+  const original = Array.from(noticeText.querySelectorAll(".code-line"));
+  const ranges = JSON.parse(template.dataset.attachmentMode);
+  const en = document.documentElement.lang === "en";
+  const short = [];
+  let cursor = 0;
+  for (const [start, end] of ranges) {
+    if (start < cursor || start >= end || end > original.length) return;
+    for (; cursor < start; cursor++) short.push(original[cursor].textContent);
+    if (short.length && short.at(-1)) short.push("");
+    short.push(en ? "- See the attachment" : "- 첨부파일 참조");
+    if (original[end]?.textContent) short.push("");
+    cursor = end;
+  }
+  for (; cursor < original.length; cursor++) short.push(original[cursor].textContent);
+
+  const button = template.content.querySelector("button");
+  const separator = menu.previousElementSibling.cloneNode(true);
+  menu.after(separator, button);
+  const fullCount = count.textContent;
+  function render() {
+    const on = location.hash === "#attachment";
+    if (button.getAttribute("aria-checked") === String(on)) return;
+    resetCopyFeedback();
+    button.setAttribute("aria-checked", String(on));
+    button.querySelector("span").textContent = on ? "O" : "X";
+    if (on) {
+      const compact = document.createDocumentFragment();
+      short.forEach((text, i) => {
+        const line = original[0].cloneNode(true);
+        line.dataset.line = String(i + 1);
+        line.querySelector(".line-content").textContent = text;
+        compact.appendChild(line);
+      });
+      noticeText.replaceChildren(compact);
+    } else {
+      noticeText.replaceChildren(...original);
+    }
+    count.textContent = on ? fullCount.replace(/\d+ lines$/, short.length + " lines") : fullCount;
+    for (const link of menu.querySelectorAll("a")) link.hash = on ? "attachment" : "";
+  }
+  button.addEventListener("click", () => {
+    const url = new URL(location.href);
+    url.hash = url.hash === "#attachment" ? "" : "attachment";
+    history.replaceState(history.state, "", url);
+    render();
+  });
+  window.addEventListener("hashchange", render);
+  render();
 }
 
 function saveTableFile(file, name) {
@@ -164,7 +215,10 @@ async function setupTableExport(panel) {
 }
 
 const tablePanel = document.querySelector(".table-export");
-if (tablePanel) setupTableExport(tablePanel);
+if (tablePanel) {
+  setupTableExport(tablePanel);
+  setupAttachmentMode(tablePanel.querySelector("[data-attachment-mode]"));
+}
 
 const noticeSearch = document.getElementById("notice-search");
 const noticeCount = document.getElementById("notice-count");

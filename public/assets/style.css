@@ -113,6 +113,70 @@ a {
   position: relative;
 }
 
+.attachment-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-default);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.attachment-mode:hover {
+  background: var(--border-muted);
+}
+
+.attachment-mode:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 2px;
+}
+
+.attachment-mode span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  width: 39px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #57616d;
+  color: white;
+  font: 700 10px/1 Arial, sans-serif;
+}
+
+.attachment-mode span::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+}
+
+.attachment-mode[aria-checked="true"] span {
+  justify-content: flex-start;
+  background: #1f7d3b;
+}
+
+.attachment-mode[aria-checked="true"] span::before {
+  transform: translateX(19px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .attachment-mode span::before {
+    transition: transform .15s ease;
+  }
+}
+
 .language-menu__summary {
   display: inline-flex;
   min-height: 28px;
@@ -829,6 +893,18 @@ a {
     margin-bottom: 12px;
   }
 
+  .breadcrumbs:has(.attachment-mode) {
+    font-size: 13px;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+
+  .breadcrumbs:has(.attachment-mode) .language-menu__summary,
+  .attachment-mode {
+    padding-inline: 3px;
+    min-height: 36px;
+  }
+
   .notice-card__header,
   .notice-card__status {
     padding-inline: 12px;
@@ -933,6 +1009,22 @@ a {
 
   .pending-card__actions .button--primary {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 365px) {
+  html[lang="en"] .breadcrumbs:has(.attachment-mode) {
+    font-size: 12px;
+    gap: 0;
+  }
+
+  html[lang="en"] .breadcrumbs:has(.attachment-mode) svg {
+    width: 12px;
+  }
+
+  html[lang="en"] .attachment-mode {
+    gap: 4px;
+    padding-right: 0;
   }
 }
 

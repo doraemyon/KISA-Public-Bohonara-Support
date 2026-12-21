@@ -56,6 +56,61 @@ def unpack(page):
 
 
 class NoticeTableTests(unittest.TestCase):
+    def test_attachment_ranges_only_cover_complete_exported_tables_in_each_language(self):
+        doc = parse("<p>□ 영향을 받는 제품 및 해결 방안</p>" + table(30) +
+                    "<p>※ [1] / [2]</p>" + table(3) + "<p>□ 기타 제품</p>" + table(31) +
+                    "<p>□ 참고사이트</p><p>[1] https://example.com/</p>")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write(Path(tmp), doc)
+            for lang in ("ko", "en"):
+                page = (path / lang / "index.html").read_text("utf-8")
+                lines = (path / lang / "notice.txt").read_text("utf-8").splitlines()
+                ranges = json.loads(re.search(r'data-attachment-mode="([^"]+)"', page)[1])
+                self.assertEqual(len(ranges), 2)
+                for (start, end), size in zip(ranges, [30, 31]):
+                    self.assertTrue(lines[start].startswith("제품명 / " if lang == "ko" else "Product name / "))
+                    self.assertEqual(sum("CVE-2026-" in line for line in lines[start:end]), size)
+                    self.assertTrue(lines[end - 1].endswith("001.02 / 1.10"))
+                for start, end in reversed(ranges):
+                    del lines[start:end]
+                self.assertEqual(sum("CVE-2026-" in line for line in lines), 3)
+                self.assertIn("※ [1] / [2]", lines)
+                self.assertIn("[1] https://example.com/", lines)
+
+    def test_adjacent_tables_share_one_reference_and_unknown_text_is_never_removed(self):
+        doc = parse(table(30) + table(31))
+        ko = pn.korean_document(doc.title, doc.body)
+        self.assertEqual(len(nt.table_ranges(ko, doc.tables)), 1)
+        unexpected = ko.replace("제품 7 / ", "설명을 보존해야 합니다.\n제품 7 / ")
+        self.assertEqual(nt.table_ranges(unexpected, doc.tables), [])
+
+    def test_thin_grid_and_thick_perimeter_in_both_excel_formats(self):
+        rows = parse(table(30)).tables[0]
+        narrow = {"headers": 1, "rows": [row[:1] for row in rows["rows"]]}
+        binary, xml = nt.workbooks([rows, narrow])
+        legacy = ET.fromstring(xml)
+        ss = "{" + nt.XMLSS + "}"
+        legacy_styles = {s.get(ss + "ID"): s for s in legacy.findall("./{*}Styles/{*}Style")}
+        with ZipFile(BytesIO(binary)) as archive:
+            styles = ET.fromstring(archive.read("xl/styles.xml"))
+            borders = styles.find("{*}borders")
+            formats = styles.find("{*}cellXfs")
+            for sheet_no, sheet in enumerate(legacy.findall("{*}Worksheet"), 1):
+                modern = ET.fromstring(archive.read(f"xl/worksheets/sheet{sheet_no}.xml"))
+                data = modern.findall(".//{*}row")[1:]
+                xml_rows = sheet.findall(".//{*}Row")[1:]
+                for r, row in enumerate(data):
+                    for c, cell in enumerate(row):
+                        xf = formats[int(cell.get("s"))]
+                        border = borders[int(xf.get("borderId"))]
+                        style = legacy_styles[xml_rows[r][c].get(ss + "StyleID")]
+                        weights = {b.get(ss + "Position").lower(): b.get(ss + "Weight")
+                                   for b in style.findall(".//{*}Border")}
+                        edges = {"left": c == 0, "top": r == 0, "right": c == len(row) - 1, "bottom": r == len(data) - 1}
+                        for side, outer in edges.items():
+                            self.assertEqual(border.find("{*}" + side).get("style"), "thick" if outer else "thin")
+                            self.assertEqual(weights[side], "3" if outer else "1")
+
     def test_threshold_per_table_not_cve_count_and_no_history(self):
         self.assertFalse(parse(table(29) + table(29)).tables)
         self.assertFalse(parse(table(33), "2026-12-19").tables)
@@ -118,6 +173,7 @@ class NoticeTableTests(unittest.TestCase):
             site = Path(tmp)
             path = write(site, parse(table(29)))
             self.assertNotIn("data-xlsx", (path / "ko/index.html").read_text("utf-8"))
+            self.assertNotIn("data-attachment-mode", (path / "ko/index.html").read_text("utf-8"))
             write(site, parse(table(30)))
             self.assertIn("data-xlsx", (path / "ko/index.html").read_text("utf-8"))
             write(site, parse(table(29)))
@@ -200,6 +256,7 @@ class NoticeTableTests(unittest.TestCase):
             for lang in ("ko", "en"):
                 page = json.loads(reduced)[lang + "Html"]
                 self.assertNotIn("data-xlsx", page)
+                self.assertNotIn("data-attachment-mode", page)
                 self.assertIn("CVE-2026-12345", page)
             with patch.object(publish_archive, "MAX_PUBLICATION_BYTES", 100):
                 with self.assertRaises(RuntimeError):

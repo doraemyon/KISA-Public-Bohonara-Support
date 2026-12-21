@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import html
 from io import BytesIO
+import json
 import re
 import sys
 import unicodedata
@@ -17,8 +18,8 @@ HEADER_FILL = "D9F2E4"
 HEADER_COLOR = "124537"
 STRIPE = "F1F8F5"
 BODY_COLOR = "20342F"
-RULE = "E2EDE8"
-HEADER_RULE = "79C7AA"
+SIDES = ("left", "right", "top", "bottom")
+StyleIds = dict[tuple[int, tuple[str, ...]], int]
 NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 XMLSS = "urn:schemas-microsoft-com:office:spreadsheet"
@@ -145,7 +146,7 @@ def escaped(value: str) -> str:
     return html.escape(value, quote=False)
 
 
-def sheets(rows: list[list[str]], name: str) -> tuple[str, str]:
+def sheets(rows: list[list[str]], name: str, style_ids: StyleIds) -> tuple[str, str]:
     """Build OOXML and Excel 2003 XML from the very same text cells and dimensions."""
     widths = [max(22, min(60, max(map(display_width, col)) + 6)) for col in zip(*rows)]
     end = column(len(widths) + 1)
@@ -155,11 +156,14 @@ def sheets(rows: list[list[str]], name: str) -> tuple[str, str]:
     modern_rows = ['<row r="1" ht="6" customHeight="1"/>']
     legacy_rows = ['<Row ss:Index="1" ss:Height="6" ss:AutoFitHeight="0"/>']
     for n, row in enumerate(rows, 2):
-        style = 1 if n == 2 else 2 if n % 2 else 3
+        band = 1 if n == 2 else 2 if n % 2 else 3
         lines = max(display_width(v) // (w - 4) + 1 for v, w in zip(row, widths))
         height = min(405, max(27 if n == 2 else 21, 18 * lines))
         modern, legacy = [], []
         for i, value in enumerate(row, 2):
+            edges = (i == 2, i == len(row) + 1, n == 2, n == len(rows) + 1)
+            outer = tuple(side for side, edge in zip(SIDES, edges) if edge)
+            style = style_ids.setdefault((band, outer), len(style_ids) + 1)
             text = escaped(value)
             # OOXML reserves strings such as _x000D_. Keep them literal.
             literal = re.sub(r"_(?=x[0-9a-fA-F]{4}_)", "_x005F_", text)
@@ -186,22 +190,30 @@ def sheets(rows: list[list[str]], name: str) -> tuple[str, str]:
     return modern, legacy.replace("</Row>", "</Row>\n")
 
 
-def styles() -> tuple[str, str]:
-    fonts, xfs, legacy = [], [], []
+def styles(style_ids: StyleIds) -> tuple[str, str]:
+    fonts, xfs, legacy, borders = [], [], [], ["<border/>"]
     for color, bold in [(BODY_COLOR, False), (HEADER_COLOR, True)]:
         fonts.append(f'<font>{"<b/>" if bold else ""}<sz val="11"/><color rgb="FF{color}"/><name val="{FONT}"/></font>')
-    # Normal, header, then alternating rows. Keep the two file formats in sync.
-    for i, (fill, rule) in enumerate([("", ""), (HEADER_FILL, HEADER_RULE), ("", RULE), (STRIPE, RULE)]):
-        bold = i == 1
+    # Share each combination of row shading and perimeter edges across all sheets.
+    for (band, outer), i in [((0, ()), 0), *style_ids.items()]:
+        bold = band == 1
+        fill = HEADER_FILL if bold else STRIPE if band == 3 else ""
         color = HEADER_COLOR if bold else BODY_COLOR
         align = "center" if bold else "left"
         fill_id = 2 if bold else 3 if fill else 0
-        border_id = 1 if bold else 2 if rule else 0
-        xfs.append(f'<xf numFmtId="{49 if i else 0}" fontId="{int(bold)}" fillId="{fill_id}" borderId="{border_id}" xfId="0" '
+        xfs.append(f'<xf numFmtId="{49 if i else 0}" fontId="{int(bold)}" fillId="{fill_id}" borderId="{i}" xfId="0" '
                    f'applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1" applyAlignment="1">'
                    f'<alignment horizontal="{align}" vertical="center" wrapText="{int(i>0)}"/></xf>')
-        border = (f'<Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#{rule}"/></Borders>'
-                  if rule else "")
+        border = ""
+        if i:
+            modern_edges = "".join(
+                f'<{side} style="{"thick" if side in outer else "thin"}"><color rgb="FF000000"/></{side}>'
+                for side in SIDES)
+            borders.append(f"<border>{modern_edges}</border>")
+            legacy_edges = "".join(
+                f'<Border ss:Position="{side.capitalize()}" ss:LineStyle="Continuous" '
+                f'ss:Weight="{3 if side in outer else 1}" ss:Color="#000000"/>' for side in SIDES)
+            border = f"<Borders>{legacy_edges}</Borders>"
         interior = f'<Interior ss:Color="#{fill}" ss:Pattern="Solid"/>' if fill else ""
         style_id = f'ss:ID="s{i}"' if i else 'ss:ID="Default" ss:Name="Normal"'
         number_format = '<NumberFormat ss:Format="@"/>' if i else ""
@@ -209,34 +221,34 @@ def styles() -> tuple[str, str]:
                       f'{border}<Font ss:FontName="{FONT}" ss:Size="11" ss:Bold="{int(bold)}" ss:Color="#{color}"/>'
                       f'{interior}{number_format}</Style>')
     fills = "".join(f'<fill><patternFill patternType="solid"><fgColor rgb="FF{c}"/></patternFill></fill>' for c in (HEADER_FILL, STRIPE))
-    borders = "".join(f'<border><bottom style="thin"><color rgb="FF{c}"/></bottom></border>' for c in (HEADER_RULE, RULE))
     modern = (f'<styleSheet xmlns="{NS}"><fonts count="2">{"".join(fonts)}</fonts>'
               '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
-              f'{fills}</fills><borders count="3"><border/>{borders}</borders>'
+              f'{fills}</fills><borders count="{len(borders)}">{"".join(borders)}</borders>'
               '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-              f'<cellXfs count="4">{"".join(xfs)}</cellXfs>'
+              f'<cellXfs count="{len(xfs)}">{"".join(xfs)}</cellXfs>'
               '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>')
     return modern, "<Styles>" + "".join(legacy) + "</Styles>"
 
 
 def workbooks(tables: list[dict], translations: dict | None = None) -> tuple[bytes, str]:
     """Produce a reproducible Excel package and a UTF-8, macro-free text representation."""
-    modern_style, legacy_style = styles()
+    style_ids: StyleIds = {}
     legacy = ['<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'
-              f'<Workbook xmlns="{XMLSS}" xmlns:ss="{XMLSS}" xmlns:x="urn:schemas-microsoft-com:office:excel">',
-              legacy_style]
-    parts = {"xl/styles.xml": modern_style}
+              f'<Workbook xmlns="{XMLSS}" xmlns:ss="{XMLSS}" xmlns:x="urn:schemas-microsoft-com:office:excel">']
+    parts = {}
     sheet_list = []
     types = {"workbook.xml": "sheet.main", "styles.xml": "styles"}
     relations = {"styles.xml": "styles"}
     for i, table in enumerate(tables, 1):
         name = ("Table " if translations is not None else "표 ") + str(i)
-        modern, xml = sheets(grid(table, translations), name)
+        modern, xml = sheets(grid(table, translations), name, style_ids)
         legacy.append(xml)
         path = f"worksheets/sheet{i}.xml"
         types[path] = relations[path] = "worksheet"
         parts["xl/" + path] = modern
         sheet_list.append(f'<sheet name="{name}" sheetId="{i}" r:id="rId{i+1}"/>')
+    parts["xl/styles.xml"], legacy_style = styles(style_ids)
+    legacy.insert(1, legacy_style)
     legacy.append("</Workbook>")
     parts["xl/workbook.xml"] = (f'<workbook xmlns="{NS}" xmlns:r="{REL}"><sheets>{"".join(sheet_list)}</sheets></workbook>')
     parts["[Content_Types].xml"] = (
@@ -256,19 +268,71 @@ def workbooks(tables: list[dict], translations: dict | None = None) -> tuple[byt
     return stream.getvalue(), "\n".join(legacy)
 
 
-def panel(language, stem, tables, binary, text):
+def table_ranges(document: str, tables: list[dict], translations: dict | None = None) -> list[list[int]]:
+    """Locate only complete exported tables in the displayed text, before span expansion.
+
+    Ranges are zero-based and half-open. Do not abbreviate a notice if the
+    original rows cannot be matched without also removing unrelated text.
+    """
+    marker = "Body:" if translations is not None else "본문:"
+    lines = document.rstrip().splitlines()
+    if marker not in lines:
+        return []
+    body = lines.index(marker) + 1
+    visible = [(i, line) for i, line in enumerate(lines)
+               if i >= body and line.strip(" /")]
+    cursor = 0
+    ranges = []
+    for table in tables:
+        expected = []
+        for row in table["rows"]:
+            line = re.sub(" +", " ", " / ".join(cell[0] for cell in row)).strip()
+            if translations is not None:
+                line = translations.get(line, line)
+            if line.strip(" /"):
+                expected.append(line)
+        if not expected:
+            return []
+        while cursor + len(expected) <= len(visible):
+            if visible[cursor][1] == expected[0] and all(
+                    visible[cursor + j][1] == line for j, line in enumerate(expected)):
+                break
+            cursor += 1
+        else:
+            return []
+        start = visible[cursor][0]
+        cursor += len(expected)
+        end = visible[cursor - 1][0] + 1
+        if ranges and not any(lines[ranges[-1][1]:start]):
+            ranges[-1][1] = end
+        else:
+            ranges.append([start, end])
+    return ranges
+
+
+def panel(language, stem, tables, binary, text, ranges):
     en = language == "en"
     count = sum(len(t["rows"]) - t["headers"] for t in tables)
     label = (f"Tables · {count:,} rows" if en else f"표 데이터 · {count:,}행")
     xlsx = base64.b64encode(binary).decode("ascii")
     xml = base64.b64encode(zlib.compress(text.encode("utf-8"))).decode("ascii")
+    variant = ""
+    if ranges:
+        label_mode = "Attachment" if en else "첨부파일"
+        hint = "Refer to the attachment instead of including the table" if en else "표를 ‘첨부파일 참조’로 표시"
+        variant = f'''<template data-attachment-mode="{json.dumps(ranges)}">
+          <button type="button" class="attachment-mode" role="switch" aria-checked="false"
+                  aria-controls="notice-text" aria-label="{label_mode} · {hint}" title="{hint}">
+            {label_mode}<span aria-hidden="true">X</span>
+          </button>
+        </template>'''
     help_text = ("Paste the copied XML into Notepad. Choose Save As → All files, select UTF-8 and save as table.xml. "
                  "Open it in Excel. For older versions, save as Excel 97–2003 Workbook (.xls)."
                  if en else "복사한 XML을 메모장에 붙여넣고 ‘다른 이름으로 저장’을 누르세요. "
                  "파일 형식은 ‘모든 파일’, 인코딩은 UTF-8로 선택해 표.xml로 저장하세요. "
                  "Excel에서 열고 필요하면 ‘Excel 97–2003 통합 문서(.xls)’로 저장하세요.")
     return f'''<section class="table-export" hidden data-name="{html.escape(stem, quote=True)}">
-        <template data-xlsx>{xlsx}</template><template data-xml>{xml}</template>
+        <template data-xlsx>{xlsx}</template><template data-xml>{xml}</template>{variant}
         <div class="table-export__bar"><strong>{label}</strong>
           <button type="button" class="button" data-save-xlsx>{"Download Excel" if en else "엑셀 저장"} (.xlsx)</button>
         </div>
@@ -290,11 +354,13 @@ def panels(directory, metadata, safe_filename):
         ko, en = [(directory / lang / "notice.txt").read_text(encoding="utf-8") for lang in ("ko", "en")]
         title = metadata["title"]
         korean = workbooks(tables)
-        result = {"ko": panel("ko", safe_filename(title)[:-4], tables, *korean)}
+        result = {"ko": panel("ko", safe_filename(title)[:-4], tables, *korean, table_ranges(ko, tables))}
         try:
             title_en = metadata["english_title"]
-            english = workbooks(tables, translated_rows(ko, en))
-            result["en"] = panel("en", safe_filename(title_en)[:-4], tables, *english)
+            translations = translated_rows(ko, en)
+            english = workbooks(tables, translations)
+            result["en"] = panel("en", safe_filename(title_en)[:-4], tables, *english,
+                                 table_ranges(en, tables, translations))
         except ValueError as error:
             # Never serve the Korean workbook as the English download.
             print(f"::warning::English table export unavailable for {directory.name}: {error}", file=sys.stderr)
