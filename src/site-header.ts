@@ -11,16 +11,22 @@ export function renderSiteHeader(
   } = {},
 ): string {
   const subscribe = english ? "Subscribe" : "구독하기";
+  const updates = english ? "Service updates" : "서비스 업데이트";
   const navigation = [
     link === "archive" || link === "updates"
       ? `<a class="topbar-link" href="/notices/">${english ? "Notices" : "공지 목록"}</a>` : "",
-    link !== "updates"
-      ? `<a class="topbar-link" href="/updates/" title="${english ? "Service updates" : "서비스 업데이트"}">${english ? "Updates" : "업데이트"}</a>` : "",
     link === "subscribe" || link === "updates"
       ? `<a class="topbar-link subscribe-link" href="/" aria-label="${subscribe}" title="${subscribe}">
           <span>${subscribe}</span>
-          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 9a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 21h4M12 3V2"/>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="7.5" r="4"/>
+            <path d="M2 21v-1.5A4.5 4.5 0 0 1 6.5 15h5a4.5 4.5 0 0 1 4.5 4.5V21M19 7v6m-3-3h6"/>
+          </svg>
+        </a>` : "",
+    link !== "updates"
+      ? `<a class="topbar-link updates-link" href="/updates/" aria-label="${updates}" title="${updates}">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18.5 9a6.5 6.5 0 0 0-13 0c0 3.4-.8 5.1-2 6.7a1.1 1.1 0 0 0 .9 1.8h15.2a1.1 1.1 0 0 0 .9-1.8c-1.2-1.6-2-3.3-2-6.7ZM10 20.5a2.4 2.4 0 0 0 4 0"/>
           </svg>
         </a>` : "",
   ].join("");

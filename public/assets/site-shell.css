@@ -91,6 +91,29 @@ main.public-content {
   display: none;
 }
 
+.topbar .site-header__actions:has(.updates-link) {
+  gap: 4px;
+}
+
+.updates-link {
+  width: 36px;
+  justify-content: center;
+}
+
+.topbar-link + .updates-link {
+  margin-left: 8px;
+}
+
+.updates-link:hover svg {
+  stroke-width: 2;
+}
+
+.updates-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
 @media (max-width: 400px) {
   .topbar .topbar__inner {
     gap: 6px;

@@ -39,6 +39,16 @@ describe("web-only service updates", () => {
     expect(page).toContain('data-theme-toggle');
   });
 
+  it.each([false, true])("uses a labelled outline bell with no visible text (English: %s)", english => {
+    const header = renderSiteHeader("Notice", "/notices/", { link: "subscribe", english });
+    const bell = header.match(/<a [^>]*href="\/updates\/"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
+    const label = english ? "Service updates" : "서비스 업데이트";
+    expect(bell).toContain(`aria-label="${label}"`);
+    expect(bell).toContain(`title="${label}"`);
+    expect(bell).toContain('fill="none" stroke="currentColor"');
+    expect(bell.replace(/<[^>]+>/g, "").trim()).toBe("");
+  });
+
   it.each(["ko", "en"])("serves the Excel update in %s with navigation and no delivery side effects", async lang => {
     const result = await request(`/updates/1/${lang}/`);
     expect(result.status).toBe(200);
