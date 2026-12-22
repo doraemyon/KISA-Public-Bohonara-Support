@@ -1132,5 +1132,9 @@
   "source_body_verified_at": "2026-12-22T10:40:44.805Z",
   "source_body_checked_at": "2026-12-22T10:40:44.805Z",
   "source_identity_verified_for": "5f2f9ca92d33d17201bbd60d6c6991b9c35bb52a5d1037c475686ee6c75d8007",
-  "board_number": 2703
+  "board_number": 2703,
+  "source_verified_at": "2026-12-22T11:30:46.763Z",
+  "source_status": "active",
+  "source_expected_title": "VMware 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-22"
 }
