@@ -11,19 +11,33 @@
   "source_table_exports_enabled": true,
   "source_images": [],
   "source_body_format": "html-text",
-  "revision_history": [],
-  "source_refresh_required": false,
+  "revision_history": [
+    {
+      "observed_at": "2026-12-24T15:06:36.830Z",
+      "before_sha256": "56d4dd87c49b9cb73f9546a212d2714403f5ef6f3f3af0ea58c4ff2d83090d1c",
+      "after_sha256": "49adca0149b27c50ef1700ecaeb0a184de0ce3822d6a777417f06ccccc087aba",
+      "before_body_sha256": "5fb862e9eeec1fd95319786f7b0b2dbc134bd9f6f294b7e0ad514c490b46ddfa",
+      "after_body_sha256": "9224549ce1e3b87287d601c2a455d48046e565cbaa614eca508fcd56a9872e9f",
+      "notify_eligible": false
+    }
+  ],
+  "source_refresh_required": true,
   "source_verification_pending": false,
   "source_body_sha256": "5fb862e9eeec1fd95319786f7b0b2dbc134bd9f6f294b7e0ad514c490b46ddfa",
-  "source_current_body_sha256": "5fb862e9eeec1fd95319786f7b0b2dbc134bd9f6f294b7e0ad514c490b46ddfa",
+  "source_current_body_sha256": "9224549ce1e3b87287d601c2a455d48046e565cbaa614eca508fcd56a9872e9f",
   "source_revision_baseline_at": "2026-12-24T08:06:28.676Z",
   "source_revision_baseline_version": 1,
   "source_revision_baseline_repository": "doraemyon/KISA-Public-Bohonara-Support",
-  "source_revision_baseline_sha256": "56d4dd87c49b9cb73f9546a212d2714403f5ef6f3f3af0ea58c4ff2d83090d1c",
-  "source_revision_baseline_body_sha256": "5fb862e9eeec1fd95319786f7b0b2dbc134bd9f6f294b7e0ad514c490b46ddfa",
-  "source_observed_content_sha256": "56d4dd87c49b9cb73f9546a212d2714403f5ef6f3f3af0ea58c4ff2d83090d1c",
-  "source_body_verified_at": "2026-12-24T08:06:28.676Z",
-  "source_body_checked_at": "2026-12-24T08:06:28.676Z",
-  "source_identity_verified_for": "39cd6194d14bcb10a80761adaa6e17d89c5b758c858e609080299fa98952446a",
-  "board_number": 2705
+  "source_revision_baseline_sha256": "49adca0149b27c50ef1700ecaeb0a184de0ce3822d6a777417f06ccccc087aba",
+  "source_revision_baseline_body_sha256": "9224549ce1e3b87287d601c2a455d48046e565cbaa614eca508fcd56a9872e9f",
+  "source_observed_content_sha256": "49adca0149b27c50ef1700ecaeb0a184de0ce3822d6a777417f06ccccc087aba",
+  "source_body_verified_at": "2026-12-24T15:06:36.830Z",
+  "source_body_checked_at": "2026-12-24T15:06:36.830Z",
+  "source_identity_verified_for": "b2667981cd67d6d3baacc69ecc719e98382cd52ed7431f4311c6eab1f4547c62",
+  "board_number": null,
+  "source_verified_at": "2026-12-24T15:06:36.830Z",
+  "source_status": "active",
+  "source_expected_title": "연말연시·설 연휴 기간 사이버공격 대비 주의사항",
+  "source_published_date": "2026-12-24",
+  "source_hold_at": "2026-12-24T15:06:36.830Z"
 }
