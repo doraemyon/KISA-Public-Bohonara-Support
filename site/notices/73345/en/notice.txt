@@ -1,0 +1,89 @@
+Title:
+Precautions against cyber attacks during the year-end and New Year holidays
+
+Summary:
+We are disseminating today's KISA announcement "Precautions against cyber attacks during the year-end and New Year holidays". Please reply if you have any specific issues.
+
+Body:
+Overview of information on strengthening cyber security during the year-end and New Year holidays
+Requests for each company to strengthen cyber security in preparation for various cyber threats during the year-end and New Year holidays and guidance on security rules to the public
+※ (Companies) Concerns about an increase in breaches such as account and authentication key theft and ransomware aimed at the year-end and New Year holidays, when security management is easily neglected.
+※ (Citizens) Need to be careful of smishing that impersonates e-commerce, courier delivery, and year-end tax settlement during the year-end and New Year holidays.
+Major security enhancement measures
+Corporate version
+① Comply with daily security management rules
+Key Actions
+- Authentication keys should be stored safely and replaced periodically.
+- Implement authentication and authority verification procedures before distributing API
+- Partner company access rights are limited to the minimum scope necessary for work
+- Backups are stored separately from the operating network
+caution
+- Hard coding of authentication keys in source code is prohibited.
+- Prohibit distribution of API without authentication/authority verification
+- Prohibition of always opening partner VPNs
+- Access to the backup system using the operating account is prohibited.
+② Strengthening account/authentication key and API security
+- Apply multi-factor authentication (MFA) to administrator/remote access accounts and set a limit on the number of login failures
+- Strengthened account management, including changing the default administrator password and recovering retired and unused accounts.
+- Check whether the authentication key is exposed in the source code or configuration file, and immediately discard or replace the exposed key and check the usage history.
+- Verification of authentication and authority for each API request and blocking external access to diagnostic and development paths such as actuator and swagger
+③ Ransomware infection prevention measures
+- Strengthen external access management, such as identifying the status of systems that are open to the outside of corporate assets and blocking unnecessary system connections
+- Block external exposure of the virtualization/backup management console and separate management accounts from operational accounts.
+- If it is necessary to allow external access, apply access IP/terminal restrictions and multi-authentication, and periodically check the log for abnormal connections.
+- Enhanced backup management, including storing important data in storage separate from the network and checking whether regular backup and recovery are possible
+④ Beware of supply chain (partner) hacking and hacking emails
+- Minimize partner account and access rights, and immediately retrieve rights from companies whose contracts have ended.
+- Remote access for maintenance is not always open but is allowed only when necessary.
+- Accurately check the sender of the email and prohibit viewing of unknown emails and attachments
+- Refrain from clicking on site addresses from unknown sources, and check whether linked sites match normal sites.
+- Check the extension of attached files and avoid clicking on executable files (.exe) disguised as document icons.
+- Use email security solutions to check for harmfulness and block malicious emails
+⑤ Apply the latest security updates
+- Apply the latest security patches to the operating system and software
+- Install antivirus and keep it updated
+How to check for the latest security update information
+① Boho Nara website (boho.or.kr) > Notification page > Security notice
+② Check major exploit information through the US CISA website*
+* www.cisa.gov/known-exploited-vulnerabilities-catalog
+③ Check the latest update information through the manufacturer’s website for each equipment used.
+⑥ Check and report signs of suspected infringement
+Signs of suspected infringement
+- (Account/authentication key) Abnormal login/authentication key use, unauthorized administrator account creation
+- (API) Abnormal mass inquiry, unauthorized access to other user information
+- (Supply chain/cloud service) Unauthorized remote access, access by contract terminated company
+- (Virtualization/Backup) Abnormal console access, abnormal backup deletion/modification
+- Strengthened monitoring of the above suspicious signs during the holiday season
+- Inspection of emergency contact system and response procedures for personnel and maintenance companies during the holiday period
+- If an infringement incident occurs or is suspected, immediately report it to the Korea Internet & Security Agency.
+※ Boho Country website (www.boho.or.kr) > Infringement incident report > Report
+※ Korea Internet & Security Agency Internet Infringement Response Center Comprehensive Situation Room (02-405-4911~5, certgen@krcert.or.kr)
+Personal version
+① Security recommendations to prevent Telegram account hijacking and phishing damage
+Telegram phishing main cases
+- Account hijacking by distributing fake Mini App links in group rooms with the message “Chat room will be transferred” and encouraging users to enter a 5-digit login code received from Telegram
+- The same phishing message is re-spread to other contacts and chat rooms using the hijacked account.
+- Do not click on the link in the previous message in the chat room and check the facts through other means.
+- Login code must not be entered into Mini App, chat room, etc. or passed on to others.
+- If you click the link, further progress, such as entering the login verification code, will be stopped.
+- If you enter a code or a message is sent to your account, immediately end the suspicious session, change your password, and set up two-step authentication.
+- Enhanced authentication settings such as 2-step authentication to prevent account takeover
+※ (2-step verification) Settings → Privacy and security → 2-step verification
+※ (Passkey) Settings → Personal information and security → Passkey → Add passkey
+※ (Check connected device) Settings → Personal information and security → Device → End session on unknown device
+② Security recommendations to prevent smishing damage
+Smishing main cases
+- (E-commerce impersonation) Smishing and voice phishing attempts impersonating the victim company with phrases such as ‘damage compensation’, ‘damage inquiry’, and ‘refund’
+- (Impersonating a courier) Inducing access to a fake site with phrases such as ‘Delivery cannot proceed’ and ‘Information needs to be modified’
+- When receiving a text message, refrain from clicking on site addresses from unknown sources and delete them immediately.
+- Information related to refunds, delivery, fines, and year-end tax settlement can be checked directly on the institution’s official website or app, not through the link in the text message.
+- Enter your mobile phone number, ID, password, card information, etc. only on trusted sites, and check the authentication number once more as it may be linked to mobile payment.
+- If installation of a malicious app is suspected, check the smartphone, including deleting the malicious app*
+* Use of mobile anti-virus, check and manually delete malicious app download path, visit service center, etc.
+- When receiving a suspected smishing text, report it and determine whether it is malicious through the ‘Smishing/Phishing Verification Service’ within Bohanara (KakaoTalk channel)
+③ Security recommendations to prevent phishing damage through email, SNS, etc.
+- Users must accurately check the sender and do not view unknown emails or attachments.
+- Refrain from clicking on site addresses of unknown origin confirmed through email or SNS.
+- In the case of sites connected through email or SNS, check whether they match the normal site.
+- If your account is hijacked due to phishing damage, immediately change your account information such as password.
+※ Change passwords for other sites that use the same password, and set up secondary authentication if secondary authentication is available.
