@@ -25,5 +25,9 @@
   "source_body_verified_at": "2026-12-24T06:01:18.447Z",
   "source_body_checked_at": "2026-12-24T06:01:18.447Z",
   "source_identity_verified_for": "875ebdccef4f9fb9352cae1c451fdfa5dd7fa98fad7bae7bd89852da1e470587",
-  "board_number": 2704
+  "board_number": 2704,
+  "source_verified_at": "2026-12-24T07:22:05.530Z",
+  "source_status": "active",
+  "source_expected_title": "ServiceNow 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-24"
 }
