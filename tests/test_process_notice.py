@@ -429,6 +429,52 @@ class ProcessNoticeTests(unittest.TestCase):
                 valid.replace("CVE-2026-111357", "the vulnerability"),
             )
 
+    def test_plain_overview_survives_translation_and_archive_rebuild(self) -> None:
+        title = "연휴 주의사항"
+        body = "개요\n※ 연휴 안내\n작성 : 상황관제팀"
+        translations = {
+            title: "Holiday precautions",
+            "연휴 안내": "Holiday guidance",
+            "작성 : 상황관제팀": "Author: Situation Monitoring Team",
+        }
+        english_title, document, provider = process_notice.translate_document_linewise(
+            title, body, [("test", translations.__getitem__)]
+        )
+        korean = process_notice.korean_document(title, body)
+        self.assertIn("\nBody:\nOverview\n※ Holiday guidance\n", document)
+        with self.assertRaisesRegex(RuntimeError, "structure markers"):
+            process_notice.validate_english_document(
+                korean, english_title, document.replace("\nOverview", "\n□ Overview")
+            )
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+            process_notice, "SITE_ROOT", Path(tmp)
+        ):
+            process_notice.write_notice(
+                "73345", "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&nttId=73345",
+                title, english_title, "2026-12-24", korean, document, provider, attachments=[],
+            )
+            process_notice.refresh_stored_notice_pages()
+            stored = Path(tmp) / "notices" / "73345" / "en" / "notice.txt"
+            self.assertEqual(stored.read_text(encoding="utf-8"), document)
+
+    def test_provider_headings_follow_source_markers_per_occurrence(self) -> None:
+        body = "개요\n□설명\n□ 개요\n개요\n□ 참고사이트\n[1] https://example.com"
+        translated = (
+            "Title:\nOverview\n\nSummary:\nNotice\n\nBody:\n"
+            "□ Overview\nDescription\nOverview\nCourse Overview\n"
+            "Reference site\n[1] https://example.com\n"
+        )
+        _, document = process_notice.finalize_english_document(
+            "개요", body, "Overview", translated
+        )
+        self.assertTrue(document.startswith("Title:\nOverview\n"))
+        self.assertIn(
+            "\nBody:\nOverview\n□ Description\n□ Overview\nOverview\n□ Reference sites\n",
+            document,
+        )
+        korean = process_notice.korean_document("개요", body)
+        self.assertEqual(process_notice.normalize_english_sections(document, korean), document)
+
     def test_translation_validation_rejects_missing_structure_markers(self) -> None:
         korean = (
             "제목:\n제품 업데이트\n\n요약:\n공지입니다.\n\n본문:\n"

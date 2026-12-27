@@ -5,7 +5,7 @@ Summary:
 We are disseminating today's KISA announcement "Precautions against cyber attacks during the year-end and New Year holidays". Please reply if you have any specific issues.
 
 Body:
-Overview of information on strengthening cyber security during the year-end and New Year holidays
+Overview
 Requests for each company to strengthen cyber security in preparation for various cyber threats during the year-end and New Year holidays and guidance on security rules to the public
 ※ (Companies) Concerns about an increase in breaches such as account and authentication key theft and ransomware aimed at the year-end and New Year holidays, when security management is easily neglected.
 ※ (Citizens) Need to be careful of smishing that impersonates e-commerce, courier delivery, and year-end tax settlement during the year-end and New Year holidays.
@@ -87,3 +87,4 @@ Smishing main cases
 - In the case of sites connected through email or SNS, check whether they match the normal site.
 - If your account is hijacked due to phishing damage, immediately change your account information such as password.
 ※ Change passwords for other sites that use the same password, and set up secondary authentication if secondary authentication is available.
+Author: Threat Response Unit Situation Monitoring Team

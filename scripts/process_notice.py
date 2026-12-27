@@ -14,7 +14,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections import Counter
+from collections import Counter, defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import date
 from functools import cache
@@ -578,7 +578,7 @@ def finalize_english_document(
     document = replace_english_summary(
         document, english_summary(korean_title, english_title, body)
     )
-    document = normalize_english_sections(document)
+    document = normalize_english_sections(document, korean)
     document = enforce_standard_section_headings(korean, document)
     document = repair_legacy_english_bullets(korean, document)
     validate_english_document(korean, english_title, document)
@@ -752,15 +752,21 @@ def translate_table_label(cell: str) -> str | None:
     return None
 
 
+def standard_section_heading(line: str) -> str | None:
+    """Translate the section name without inventing a bullet for plain headings."""
+    label = STANDARD_SECTION_TRANSLATIONS.get(line.removeprefix("□").strip())
+    if not label:
+        return None
+    return label if line.startswith("□") else label.removeprefix("□ ")
+
+
 def translate_text_linewise(value: str, translator: Callable[[str], str]) -> str:
     """Translate a document line-by-line while retaining table and security structure."""
     translate_fragment = cache(translator)
     translated_lines: list[str] = []
     for line in value.splitlines():
         stripped = line.strip()
-        standard_heading = STANDARD_SECTION_TRANSLATIONS.get(
-            re.sub(r"^□\s*", "", stripped)
-        )
+        standard_heading = standard_section_heading(stripped)
         if standard_heading:
             translated_lines.append(standard_heading)
             continue
@@ -782,8 +788,8 @@ def translate_text_linewise(value: str, translator: Callable[[str], str]) -> str
     return "\n".join(translated_lines).strip()
 
 
-def normalize_english_sections(document: str) -> str:
-    """Normalize stable KISA section labels without hard-coding notice content."""
+def normalize_english_sections(document: str, korean: str | None = None) -> str:
+    """Normalize translated headings using the original marker for each occurrence."""
     aliases = {
         "overview": "□ Overview",
         "course overview": "□ Overview",
@@ -802,13 +808,32 @@ def normalize_english_sections(document: str) -> str:
         "questions and inquiries": "□ Questions and inquiries",
         "question and inquiries": "□ Questions and inquiries",
     }
+    headings: dict[str, deque[str]] = defaultdict(deque)
+    if korean is not None:
+        for source in korean.partition("\n\n본문:\n")[2].splitlines():
+            heading = standard_section_heading(source.strip())
+            if heading:
+                headings[heading.removeprefix("□ ").casefold()].append(heading)
+
+    # A title can itself be "Overview". Only rewrite headings in the body.
+    prefix, marker, body = document.partition("\n\nBody:\n")
+    if not marker:
+        if korean is not None:
+            return document
+        prefix, body = "", document
     normalized: list[str] = []
-    for line in document.splitlines():
+    for line in body.splitlines():
         stripped = line.strip()
         without_marker = re.sub(r"^□\s*", "", stripped)
         replacement = aliases.get(without_marker.casefold())
-        normalized.append(replacement if replacement else line)
-    return "\n".join(normalized).strip() + "\n"
+        key = (replacement or without_marker).removeprefix("□ ").casefold()
+        if headings.get(key):
+            normalized.append(headings[key].popleft())
+        elif korean is None or stripped.startswith("□"):
+            normalized.append(replacement or line)
+        else:
+            normalized.append(line)
+    return (prefix + marker + "\n".join(normalized)).strip() + "\n"
 
 
 def enforce_standard_section_headings(korean: str, english: str) -> str:
@@ -881,8 +906,10 @@ def validate_english_document(korean: str, english_title: str, english: str) -> 
     if not looks_like_english_translation(korean, english):
         fail("Final English notice validation failed.")
 
-    source_markers = Counter(re.findall(r"(?m)^(□|o|※)(?=\s)", korean))
-    target_markers = Counter(re.findall(r"(?m)^(□|o|※)(?=\s)", english))
+    # KISA sometimes omits the space in headings such as "□개요".
+    marker_pattern = r"(?m)^(□|[o※](?=\s))"
+    source_markers = Counter(re.findall(marker_pattern, korean))
+    target_markers = Counter(re.findall(marker_pattern, english))
     if source_markers != target_markers:
         fail(
             "English translation changed KISA structure markers: "
@@ -978,7 +1005,7 @@ Korean notice:
                 raise RuntimeError("Gemini returned an invalid translation schema.")
             english_title = restore_protected_tokens(english_title, replacements)
             document = normalize_english_sections(
-                restore_protected_tokens(document, replacements)
+                restore_protected_tokens(document, replacements), korean
             )
             document = enforce_standard_section_headings(korean, document)
             validate_english_document(korean, english_title, document)
@@ -1637,7 +1664,7 @@ def refresh_stored_notice_pages() -> None:
                 korean_path.write_text(korean_text, encoding="utf-8", newline="\n")
             original_english = english_path.read_text(encoding="utf-8")
             english_text = original_english
-            english_text = normalize_english_sections(english_text)
+            english_text = normalize_english_sections(english_text, korean_text)
             english_text = enforce_standard_section_headings(korean_text, english_text)
             english_text = repair_legacy_english_bullets(korean_text, english_text)
             korean_title, body = korean_document_parts(korean_text)
