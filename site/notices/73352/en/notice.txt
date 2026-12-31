@@ -1,0 +1,27 @@
+Title:
+Apache Perl Product Security Update Advisory
+
+Summary:
+Today, we will spread the contents of the KISA notice "Apache Perl Product Security Update Advisory", and we advise those in charge of the affected versions to upgrade to the newest version.
+
+Body:
+□ Overview
+o Apache Foundation announces security update that addresses vulnerabilities in its products [1]
+o Users using the affected version are advised to update to the latest version as per the resolution.
+
+□ Description
+o Heap-based buffer overflow vulnerability occurring in Apache Perl (CVE-2026-151086) [1][2]
+
+□ Affected Products and Solutions
+Vulnerability / Product Name / Affected Version / Fixed Version
+CVE-2026-151086 / Apache Perl / 1.99_11 and above 2.0.14 below / 2.0.15 or later
+※ Check the reference site below to perform updates [1]
+
+□ Reference sites
+[1] https://lists.apache.org/thread.html/8q1ngctpm9wgx9f28tt6ntc805c5jp1v
+[2] https://nvd.nist.gov/vuln/detail/CVE-2026-151086
+
+□ Questions and inquiries
+o Korea Internet & Security Agency Cyber ​​Complaint Center: 118 without area code
+
+□ Written by: Digital Threat Response Headquarters Vulnerability Management Center
