@@ -22,8 +22,12 @@
   "source_revision_baseline_sha256": "10d4a445b1eda980b33b1c4dfa76e872b4d0402ac6cbe753700cdb72d1f581c3",
   "source_revision_baseline_body_sha256": "16935127fab95ec855c5101c4156fcc3acd1c53c75f86ffd40b6e30f9e519640",
   "source_observed_content_sha256": "10d4a445b1eda980b33b1c4dfa76e872b4d0402ac6cbe753700cdb72d1f581c3",
-  "source_body_verified_at": "2026-12-31T09:40:28.399Z",
-  "source_body_checked_at": "2026-12-31T09:40:28.399Z",
+  "source_body_verified_at": "2026-12-31T15:44:08.662Z",
+  "source_body_checked_at": "2026-12-31T15:44:08.662Z",
   "source_identity_verified_for": "29e317947822cb4d09148db2d2a303b14a55dd54cda3cdf0e065ba3376aa6b2c",
-  "board_number": 2713
+  "board_number": 2713,
+  "source_verified_at": "2026-12-31T15:44:08.662Z",
+  "source_status": "active",
+  "source_expected_title": "Linux 제품 보안 업데이트 권고",
+  "source_published_date": "2026-12-31"
 }
